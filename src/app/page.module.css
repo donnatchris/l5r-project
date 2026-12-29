@@ -1,0 +1,9 @@
+/* Isoler les cinq médaillons de la couverture du livre de base. */
+.rings {
+  mask:
+    radial-gradient(ellipse 16.5% 17.5% at 31% 20%, black 94%, transparent 100%),
+    radial-gradient(ellipse 16.5% 17.5% at 67% 20%, black 94%, transparent 100%),
+    radial-gradient(ellipse 16.5% 17.5% at 20% 56%, black 94%, transparent 100%),
+    radial-gradient(ellipse 16.5% 17.5% at 78% 56%, black 94%, transparent 100%),
+    radial-gradient(ellipse 16.5% 17.5% at 50% 79%, black 94%, transparent 100%);
+}

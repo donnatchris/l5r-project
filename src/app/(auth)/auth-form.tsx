@@ -128,7 +128,7 @@ export function AuthForm(props: AuthFormProps) {
         const { error } = await authClient.signIn.email({
           email: data.email,
           password: data.password,
-          callbackURL: "/",
+          callbackURL: "/personnages",
         });
         if (error) {
           if (error.code === "EMAIL_NOT_VERIFIED") {
