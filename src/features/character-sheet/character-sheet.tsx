@@ -2,6 +2,12 @@
 
 import {
   ArrowLeft,
+  Award,
+  Crown,
+  ScrollText,
+  Sparkles,
+  Sun,
+  Swords,
   ChevronDown,
   CircleDot,
   Flame,
@@ -76,11 +82,11 @@ const affiliationSeals = new Map([
 ]);
 
 const ringDisplay = [
-  { key: "AIR", icon: Wind, color: "#bcd6cd" },
-  { key: "EARTH", icon: Mountain, color: "#d8c49b" },
-  { key: "FIRE", icon: Flame, color: "#e5b4a3" },
-  { key: "WATER", icon: Waves, color: "#b7cede" },
-  { key: "VOID", icon: CircleDot, color: "#cec0da" },
+  { key: "AIR", icon: Wind, color: "#387c79" },
+  { key: "EARTH", icon: Mountain, color: "#89652e" },
+  { key: "FIRE", icon: Flame, color: "#ae402d" },
+  { key: "WATER", icon: Waves, color: "#326599" },
+  { key: "VOID", icon: CircleDot, color: "#705489" },
 ] as const;
 
 const socialScoreFormat = new Intl.NumberFormat("fr-FR", {
@@ -155,9 +161,9 @@ export function CharacterSheet({
   const headingName = editor.active ? editor.name.trim() || name : name;
   const { accent, seal } = affiliationSeals.get(affiliation?.slug ?? "") ?? { accent: "#9b8a73" };
   const socialStats = [
-    { label: "Honneur", score: "honor" },
-    { label: "Gloire", score: "glory" },
-    { label: "Statut", score: "status" },
+    { label: "Honneur", score: "honor", icon: Award },
+    { label: "Gloire", score: "glory", icon: Sun },
+    { label: "Statut", score: "status", icon: Crown },
   ] as const;
   const advantages: SheetEntry[] = [];
   const disadvantages: SheetEntry[] = [];
@@ -198,61 +204,66 @@ export function CharacterSheet({
       <article className={styles.sheet} aria-labelledby="character-name">
         <header className={styles.identity}>
           <div className={styles.identityContent}>
-            <div className={styles.clan}>
-              {seal && (
-                <span className={styles.clanSeal} lang="ja" aria-hidden="true">
-                  {seal}
-                </span>
-              )}
-              <p className={styles.affiliation}>{affiliation?.name ?? "Sans affiliation"}</p>
-              {summary && <p className={styles.insightRank}>Rang {summary.insightRank}</p>}
-            </div>
-            <h1
-              id="character-name"
-              className={cinzel.className}
-              aria-label={editor.active ? headingName : undefined}
-            >
-              {editor.active ? (
-                <>
-                  <span className={styles.namePreview}>{headingName}</span>
-                  <input
-                    type="text"
-                    className={styles.nameInput}
-                    aria-label="Nom du personnage"
-                    placeholder="Nom du personnage"
-                    maxLength={100}
-                    value={editor.name}
-                    onChange={(event) => editor.rename(event.target.value)}
-                    disabled={editor.pending}
-                  />
-                </>
-              ) : (
-                name
-              )}
-            </h1>
-            {(familyProfile || initialSchool) && (
-              <dl className={styles.lineage}>
-                {familyProfile && (
-                  <div>
-                    <dt>Famille</dt>
-                    <dd>{familyProfile.family.name}</dd>
-                  </div>
-                )}
-                {initialSchool && (
-                  <div>
-                    <dt>École</dt>
-                    <dd>{character.currentSchool ?? initialSchool.name}</dd>
-                  </div>
-                )}
-              </dl>
+            {seal && (
+              <span className={styles.clanSeal} lang="ja" aria-hidden="true">
+                {seal}
+              </span>
             )}
+            <div className={styles.identityText}>
+              <div className={styles.clan}>
+                <p className={styles.affiliation}>{affiliation?.name ?? "Sans affiliation"}</p>
+                {summary && <p className={styles.insightRank}>Rang {summary.insightRank}</p>}
+              </div>
+              <h1
+                id="character-name"
+                className={cinzel.className}
+                aria-label={editor.active ? headingName : undefined}
+              >
+                {editor.active ? (
+                  <>
+                    <span className={styles.namePreview}>{headingName}</span>
+                    <input
+                      type="text"
+                      className={styles.nameInput}
+                      aria-label="Nom du personnage"
+                      placeholder="Nom du personnage"
+                      maxLength={100}
+                      value={editor.name}
+                      onChange={(event) => editor.rename(event.target.value)}
+                      disabled={editor.pending}
+                    />
+                  </>
+                ) : (
+                  name
+                )}
+              </h1>
+              {(familyProfile || initialSchool) && (
+                <dl className={styles.lineage}>
+                  {familyProfile && (
+                    <div>
+                      <dt>Famille</dt>
+                      <dd>{familyProfile.family.name}</dd>
+                    </div>
+                  )}
+                  {initialSchool && (
+                    <div>
+                      <dt>École</dt>
+                      <dd>{character.currentSchool ?? initialSchool.name}</dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+            </div>
           </div>
         </header>
 
         <dl className={styles.stats}>
-          {socialStats.map(({ label, score }) => (
+          {socialStats.map(({ label, score, icon: Icon }) => (
             <div key={score}>
-              <dt>{label}</dt>
+              <dt>
+                <Icon aria-hidden="true" />
+                {label}
+              </dt>
               <dd>
                 <Stepper
                   label={label}
@@ -266,12 +277,18 @@ export function CharacterSheet({
           ))}
           {summary && (
             <div>
-              <dt>Réputation</dt>
+              <dt>
+                <ScrollText aria-hidden="true" />
+                Réputation
+              </dt>
               <dd>{summary.insight}</dd>
             </div>
           )}
           <div>
-            <dt>XP restants</dt>
+            <dt>
+              <Sparkles aria-hidden="true" />
+              XP restants
+            </dt>
             <dd className={remainingXp < 0 ? styles.negativeXp : undefined}>
               <Stepper label="XP restants" step={stepFor({ kind: "xp" })} disabled={editor.pending}>
                 {remainingXp}
@@ -279,7 +296,10 @@ export function CharacterSheet({
             </dd>
           </div>
           <div>
-            <dt>XP dépensés</dt>
+            <dt>
+              <Swords aria-hidden="true" />
+              XP dépensés
+            </dt>
             <dd>{preview?.spentXp ?? character.spentXp ?? "—"}</dd>
           </div>
         </dl>
@@ -494,8 +514,15 @@ function SkillTable({
                     rank
                   )}
                 </td>
-                <td className={styles.specialization}>
-                  {emphases.join(" · ") || "—"}
+                <td
+                  className={styles.specialization}
+                  data-empty={!emphases.length && !editor.active}
+                >
+                  {emphases.length ? (
+                    emphases.join(" · ")
+                  ) : (
+                    <span className={styles.emptyEmphasis}>—</span>
+                  )}
                   {skillId && editor.active && (
                     <PurchaseControl
                       purchase={{
@@ -519,7 +546,15 @@ function SkillTable({
                 <td className={styles.skillNumber}>
                   {rolls.length
                     ? rolls.map(({ attribute, pool }) => (
-                        <div key={attribute}>{pool ? `${pool.rolled}g${pool.kept}` : "—"}</div>
+                        <div key={attribute}>
+                          {pool ? (
+                            <span className={styles.roll}>
+                              {pool.rolled}g{pool.kept}
+                            </span>
+                          ) : (
+                            "—"
+                          )}
+                        </div>
                       ))
                     : "—"}
                 </td>
@@ -552,10 +587,16 @@ function RingPanel({
       </h2>
       <dl className={styles.ringGrid}>
         {ringDisplay.map(({ key, icon: Icon, color }) => (
-          <div key={key} className={styles.ring}>
-            <dt>{ringLabels[key]}</dt>
-            <dd className={styles.ringRank} style={{ "--element-color": color } as CSSProperties}>
-              <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
+          <div
+            key={key}
+            className={styles.ring}
+            style={{ "--element-color": color } as CSSProperties}
+          >
+            <dt className={cinzel.className}>
+              <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
+              {ringLabels[key]}
+            </dt>
+            <dd className={styles.ringRank}>
               {key === "VOID" ? (
                 <Stepper
                   label="Anneau du Vide"

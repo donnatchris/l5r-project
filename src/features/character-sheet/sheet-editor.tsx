@@ -245,7 +245,11 @@ export function SheetEditToolbar({ editor }: { editor: ReturnType<typeof useShee
             )}
           </>
         ) : (
-          <button type="button" className={styles.actionButton} onClick={editor.begin}>
+          <button
+            type="button"
+            className={`${styles.actionButton} ${styles.saveButton}`}
+            onClick={editor.begin}
+          >
             <Pencil size={16} aria-hidden="true" />
             Modifier la fiche
           </button>

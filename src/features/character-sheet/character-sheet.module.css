@@ -1,13 +1,16 @@
 .page {
-  --paper: #f2f1ed;
-  --ink: #222629;
-  --muted-ink: #565b5e;
-  --line: #cdd0cd;
-  --action-paper: #fffefa;
+  --paper: #f5f3ec;
+  --ink: #202627;
+  --muted-ink: #535b59;
+  --line: #d7d2c6;
+  --action-paper: #fffef9;
+  --gold: #e2bf83;
+  --lacquer: #922f29;
   --clan-ink: color-mix(in srgb, var(--clan-accent) 46%, #172225);
-  --clan-wash: color-mix(in srgb, var(--clan-accent) 22%, #f5f4ed);
-  --clan-night: color-mix(in srgb, var(--clan-accent) 24%, #12191d);
-  --inset: clamp(1.25rem, 5vw, 3.75rem);
+  --clan-wash: color-mix(in srgb, var(--clan-accent) 15%, var(--paper));
+  --clan-night: color-mix(in srgb, var(--clan-accent) 14%, #14191c);
+  --inset: max(calc((100vw - 76rem) / 2), 4vw);
+
   flex: 1;
   width: 100%;
   padding-block-end: 4rem;
@@ -33,7 +36,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  padding: 0.65rem var(--inset);
+  padding: 0.55rem var(--inset);
+  background: #242324;
+  color: var(--paper);
   font-size: 0.875rem;
 }
 
@@ -79,15 +84,20 @@
   border-color: var(--clan-ink);
 }
 
-.saveButton {
-  border-color: var(--clan-night);
-  color: var(--action-paper);
-  background: var(--clan-night);
+.toolbar .actionButton {
+  min-height: 2.4rem;
+  color: var(--paper);
+  background: transparent;
+  border-color: #ffffff47;
 }
-
-.saveButton:hover {
-  border-color: var(--clan-ink);
-  background: var(--clan-ink);
+.toolbar .saveButton {
+  color: var(--ink);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.toolbar .actionButton:hover {
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .actionButton:is(:disabled, [aria-disabled="true"]) {
@@ -103,34 +113,32 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  align-content: end;
-  min-block-size: clamp(12.5rem, 20vw, 15.5rem);
-  padding: 1.4rem var(--inset) 1.5rem;
-  border-block-start: 0.35rem solid var(--clan-ink);
-  background: var(--clan-wash);
+  align-content: center;
+  min-block-size: clamp(13rem, 17vw, 16rem);
+  padding: 1.75rem var(--inset);
+  border-block: 1px solid var(--gold);
+  background: var(--paper);
 }
-
 .identity::before,
 .identity::after {
   content: "";
   position: absolute;
-  inset: 0;
   z-index: -1;
   pointer-events: none;
-}
-
-.identity::before {
-  background: url("/estampe-fiche.webp") 62% 60% / cover no-repeat;
   mix-blend-mode: multiply;
 }
-
+.identity::before {
+  inset: 0;
+  background: url("/estampe-fiche.webp") right 54% / max(68%, 42rem) auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent 32%, #0003 47%, black 70%);
+}
 .identity::after {
-  background: linear-gradient(
-    90deg,
-    var(--clan-wash),
-    color-mix(in srgb, var(--clan-wash) 94%, transparent) 33%,
-    transparent 76%
-  );
+  top: 12%;
+  right: 32%;
+  width: clamp(4rem, 7vw, 7.25rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(#c84430, #df7960aa);
 }
 
 .toolbarActions,
@@ -148,55 +156,54 @@
 }
 
 .identityContent {
-  max-width: 62%;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2vw, 2rem);
+  max-width: 59%;
 }
-
+.identityText {
+  min-width: 0;
+  flex: 1;
+}
 .clan {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 0.65rem;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  color: var(--clan-ink);
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
-
 .clanSeal {
   display: grid;
-  flex: 0 0 2.65rem;
   place-items: center;
-  aspect-ratio: 1;
-  border: 3px double currentColor;
-  border-radius: 50%;
-  background: var(--clan-wash);
-  color: var(--clan-ink);
+  flex: none;
+  width: clamp(4rem, 6.5vw, 5.75rem);
+  aspect-ratio: 0.75;
+  background: var(--clan-ink);
+  color: var(--action-paper);
+  outline: 1px solid var(--gold);
+  outline-offset: -6px;
+  box-shadow: 0 3px 6px #19181826;
   font:
-    600 1.35rem / 1 "Hiragino Mincho ProN",
+    600 clamp(2rem, 4vw, 3.2rem)/1 "Hiragino Mincho ProN",
     "Yu Mincho",
     "Noto Serif CJK JP",
     serif;
 }
-
-.affiliation,
 .insightRank {
-  display: inline-block;
-  padding: 0.32rem 0.65rem;
-  border: 1px solid currentColor;
-  background: var(--clan-wash);
-  color: var(--clan-ink);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.insightRank {
-  border-color: var(--clan-ink);
-  background: var(--clan-ink);
-  color: var(--paper);
+  padding: 0.16rem 0.55rem;
+  background: var(--lacquer);
+  color: white;
+  font-size: 0.71rem;
   white-space: nowrap;
 }
 
 .identity h1 {
   margin-block: 0.65rem 0;
-  font-size: clamp(2.15rem, 5.4vw, 4.65rem);
+  font-size: clamp(2.1rem, 4.25vw, 4rem);
   line-height: 1;
   letter-spacing: -0.035em;
   text-wrap: balance;
@@ -241,7 +248,7 @@
 .lineage dt,
 .stats dt,
 .skillTable thead {
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.105em;
   text-transform: uppercase;
@@ -254,7 +261,7 @@
 .stats {
   display: flex;
   padding-inline: var(--inset);
-  padding-block: 0.95rem;
+  padding-block: 0.65rem;
   color: var(--paper);
   background: var(--clan-night);
 }
@@ -271,19 +278,27 @@
 }
 
 .stats dt {
-  color: color-mix(in srgb, var(--clan-accent) 35%, white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  color: var(--gold);
 }
-
+.stats dt svg {
+  width: 1rem;
+  height: 1rem;
+}
 .stats dd {
-  font-size: 1.65rem;
-  font-weight: 550;
+  margin-top: 0.15rem;
+  font-size: 1.55rem;
+  font-weight: 600;
   line-height: 1.25;
 }
-
 .folio {
   display: grid;
-  gap: clamp(1.75rem, 4vw, 3rem);
-  padding: clamp(1.5rem, 4vw, 2.75rem) var(--inset);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  padding: 1.75rem var(--inset);
 }
 
 .folio:empty {
@@ -291,82 +306,102 @@
 }
 
 .folio h2 {
-  margin-block-end: 0.9rem;
-  color: var(--clan-ink);
-  font-size: clamp(1.15rem, 2.4vw, 1.58rem);
-  line-height: 1.2;
-}
-
-.rings h2 {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-block-end: 1.25rem;
+  gap: 0.85rem;
+  margin-block-end: 0.9rem;
+  font-size: clamp(1.15rem, 2vw, 1.42rem);
+  line-height: 1.25;
 }
-
-.rings h2::before,
-.rings h2::after {
+.folio h2::before {
+  content: "";
+  flex: none;
+  width: 0.55rem;
+  aspect-ratio: 1;
+  background: var(--lacquer);
+  rotate: 45deg;
+}
+.folio h2::after {
   content: "";
   flex: 1;
-  border-block-end: 1px solid var(--line);
+  border-top: 1px solid var(--line);
 }
-
 .ringGrid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-block-end: 1px solid var(--line);
-  padding-block-end: 1.35rem;
+  gap: clamp(0.6rem, 1.2vw, 1rem);
 }
-
 .ring {
-  padding-inline: clamp(0.6rem, 1.45vw, 1.15rem);
-  text-align: center;
-}
-
-.ring + .ring {
-  border-inline-start: 1px solid var(--line);
-}
-
-.ring > dt {
-  color: var(--clan-ink);
-  font-size: 0.76rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-}
-
-.ringRank {
-  --element-ink: color-mix(in srgb, var(--element-color) 33%, var(--ink));
   display: grid;
-  align-content: center;
-  justify-items: center;
-  width: 4.65rem;
-  aspect-ratio: 1;
-  margin: 0.55rem auto 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--element-ink) 70%, var(--element-color));
-  outline: 1px solid color-mix(in srgb, var(--element-ink) 28%, var(--element-color));
-  outline-offset: 3px;
-  border-radius: 50%;
-  color: var(--element-ink);
-  background: radial-gradient(
-    circle at 50% 15%,
-    color-mix(in srgb, var(--element-color) 30%, var(--paper)),
-    var(--element-color)
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem 0.45rem;
+  align-items: center;
+  padding: 0.8rem clamp(0.65rem, 1.3vw, 1.15rem);
+  color: color-mix(in srgb, var(--element-color) 80%, var(--ink));
+  background: linear-gradient(
+    color-mix(in srgb, var(--element-color) 10%, var(--action-paper)),
+    var(--action-paper) 80%
   );
-  font-size: 1.85rem;
-  font-weight: 600;
-  line-height: 1;
+  border: 1px solid color-mix(in srgb, var(--element-color) 30%, var(--paper));
+  border-top: 3px solid var(--element-color);
+  box-shadow: 0 3px 6px #25251b08;
 }
-
+.ring > dt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+}
+.ringRank {
+  grid-area: 1/1;
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 4rem;
+  aspect-ratio: 1;
+  font:
+    bold 2rem/1 Georgia,
+    serif;
+}
+.ringRank::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--element-color);
+  mask: url("/anneau-encre.svg") center/contain no-repeat;
+  pointer-events: none;
+}
+.ringRank:has(.stepper) {
+  width: 5.25rem;
+}
+.ringRank .stepper {
+  position: relative;
+}
+.ringRank button {
+  background: var(--action-paper);
+}
+.ringTraits {
+  grid-column: 1/-1;
+  color: var(--ink);
+}
 .ringTraits dl > div {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.25rem;
-  padding-block: 0.2rem;
+  gap: 0.2rem;
+  min-height: 1.95rem;
+  border-top: 1px solid var(--line);
   font-size: 0.95rem;
-  font-weight: 500;
-  text-align: start;
+}
+.ring:last-child .ringTraits dl > div {
+  flex-direction: column;
+  justify-content: center;
+  min-height: 3.9rem;
+}
+.ringTraits dd {
+  font-size: 1.06rem;
 }
 
 .ringTraits dd,
@@ -378,8 +413,6 @@
 
 .traitsBlock {
   min-width: 0;
-  padding-block-start: 1.25rem;
-  border-block-start: 3px double var(--clan-ink);
 }
 
 .traitColumns,
@@ -411,6 +444,9 @@
 
 .skillScroll {
   overflow-x: auto;
+  background: var(--action-paper);
+  border: 1px solid var(--line);
+  border-bottom: 0;
 }
 
 .skillTable {
@@ -424,6 +460,17 @@
   color: var(--clan-ink);
 }
 
+.roll {
+  display: inline-block;
+  padding-inline: 0.5rem;
+  border-radius: 0.2rem;
+  background: var(--clan-ink);
+  color: white;
+  font-weight: 650;
+}
+.skillTable tbody tr:hover {
+  background: color-mix(in srgb, var(--clan-wash) 45%, transparent);
+}
 .skillTable th,
 .skillTable td {
   padding: 0.55rem 0.75rem;
@@ -605,138 +652,254 @@
   font-size: 0.85rem;
 }
 
-@media screen and (max-width: 49rem) {
-  .identity {
-    min-block-size: 13.5rem;
-    padding-block: 0.85rem 1.2rem;
-  }
-
-  .identityContent {
-    max-width: 100%;
-  }
-
-  .identity::before {
-    background-position: 76% 57%;
-  }
-
-  .identity::after {
-    background: linear-gradient(
-      0deg,
-      var(--clan-wash) 12%,
-      color-mix(in srgb, var(--clan-wash) 94%, transparent) 35%,
-      transparent 80%
-    );
-  }
-
-  .ringGrid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    row-gap: 1.1rem;
-  }
-
+@media screen and (max-width: 70rem) {
   .ring {
-    grid-column: span 2;
+    grid-template-columns: 1fr;
+    justify-items: center;
   }
-
-  .ring:nth-child(4) {
-    grid-column: 2 / span 2;
-    border-inline-start: 0;
+  .ringTraits {
+    width: 100%;
+  }
+  .ringRank {
+    grid-area: 2/1;
+  }
+  .ringTraits dl > div:has(.stepper) {
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.6rem;
+  }
+  .stats dt {
+    letter-spacing: 0.04em;
   }
 }
-
-@media screen and (max-width: 36rem) {
+@media screen and (max-width: 55rem) {
+  .ringGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ring {
+    grid-template-columns: auto 1fr;
+  }
+  .ringRank {
+    grid-area: 1/1;
+  }
+  .ring:last-child {
+    grid-column: 1/-1;
+    grid-template-columns: auto auto 1fr;
+  }
+  .ring:last-child .ringTraits {
+    grid-column: 3;
+  }
+  .ring:last-child .ringTraits dl > div {
+    border: 0;
+    border-left: 1px solid var(--line);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 0.75rem;
+    padding-inline: 0;
+  }
+  .stats > div:nth-child(4) {
+    border: 0;
+  }
+  .identityContent {
+    max-width: 70%;
+  }
+  .identity::after {
+    right: 21%;
+    top: 7%;
+  }
+  .identity::before {
+    background-position: 78% center;
+    mask-image: linear-gradient(90deg, transparent 30%, #0002 60%, black);
+  }
+}
+@media screen and (max-width: 40rem) {
   .page {
     --inset: 1rem;
   }
-
-  .toolbarActions,
-  .editToolbar {
-    justify-content: flex-start;
-  }
-
   .toolbarActions {
-    margin-inline-start: 0;
+    margin: 0;
+    flex: 1 0 100%;
+    justify-content: space-between;
   }
-
+  .editToolbar {
+    justify-content: start;
+  }
+  .toolbar .actionButton {
+    font-size: 0.8rem;
+    padding: 0.45rem 0.6rem;
+  }
+  .identity {
+    padding-block: 4.7rem 1rem;
+    align-content: end;
+  }
+  .identity::before {
+    background-size: cover;
+    background-position: right 55%;
+    mask-image: linear-gradient(165deg, black 10%, #0002 48%, transparent 80%);
+  }
+  .identity::after {
+    right: auto;
+    left: 15%;
+    width: 3.25rem;
+  }
+  .identityContent {
+    max-width: 100%;
+    align-items: start;
+    gap: 0.75rem;
+  }
+  .clanSeal {
+    width: 3rem;
+    font-size: 1.6rem;
+    outline-offset: -4px;
+  }
+  .clan {
+    font-size: 0.7rem;
+    gap: 0.4rem;
+  }
+  .identity h1 {
+    font-size: clamp(1.65rem, 7vw, 2.1rem);
+  }
+  .clanSeal + .identityText .lineage {
+    margin-left: -3.75rem;
+  }
+  .lineage {
+    gap: 0.5rem 1rem;
+    font-size: 0.88rem;
+  }
+  .stats dt {
+    font-size: 0.65rem;
+    gap: 0.2rem;
+  }
+  .stats dd {
+    font-size: 1.3rem;
+  }
+  .stats > div {
+    padding: 0;
+  }
+  .folio {
+    gap: 1.5rem;
+    padding-block: 1.25rem;
+  }
   .traitColumns {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 1.25rem;
+    gap: 1.25rem;
   }
-
-  .stats {
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 0.65rem;
-    padding-inline: 0.25rem;
-  }
-
-  .stats > div {
-    flex: 0 0 33.333%;
-  }
-
-  .stats > div:nth-child(4) {
-    border-inline-start: 0;
-  }
-
   .ring {
-    padding-inline: 0.45rem;
+    padding: 0.6rem;
+    gap: 0.35rem;
   }
-
+  .ring > dt {
+    font-size: 1rem;
+    gap: 0.3rem;
+  }
+  .ringRank {
+    width: 3.25rem;
+    font-size: 1.65rem;
+  }
   .ringTraits dl > div {
     font-size: 0.875rem;
   }
-
-  .ringRank {
-    width: 3.6rem;
-    font-size: 1.45rem;
+  .ringTraits dl > div:has(.stepper) {
+    flex-direction: column;
+    padding-block: 0.3rem;
   }
-
-  .skillTable:has(.specialization) {
-    min-width: 22rem;
+  .skillTable,
+  .skillTable thead,
+  .skillTable tbody {
+    display: block;
   }
-
+  .skillTable tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 5rem 5.5rem 3.5rem;
+    align-items: start;
+  }
   .skillTable :is(th, td) {
-    padding-inline: 0.25rem;
+    padding: 0.65rem 0.2rem;
   }
-
+  .skillTable .skillNumber,
+  .skillTable .skillAttribute {
+    width: auto;
+    text-align: center;
+  }
   .skillTable thead {
     font-size: 0.63rem;
-    letter-spacing: 0.01em;
-    white-space: nowrap;
+    letter-spacing: 0.02em;
   }
-
-  .skillTable tbody tr {
-    font-size: 0.825rem;
+  .skillTable th:first-child {
+    padding-inline-start: 0.6rem;
   }
-
+  .skillTable th.specialization,
+  .specialization[data-empty="true"],
+  .emptyEmphasis {
+    display: none;
+  }
   .skillTable td.specialization {
-    min-width: 6rem;
+    grid-column: 1/-1;
+    grid-row: 2;
+    width: auto;
+    padding: 0.1rem 0.6rem 0.6rem;
+    color: var(--muted-ink);
   }
-
+  .specialization:not(:has(.emptyEmphasis))::before {
+    content: "Spécialisations · ";
+    font-weight: 600;
+  }
+  .skillTable tbody tr {
+    font-size: 0.84rem;
+  }
+  .skillTable .skillAttribute {
+    white-space: normal;
+  }
   .skillTable .entry summary {
-    gap: 0.2rem;
+    gap: 0.15rem;
   }
-
-  .skillTable .entry summary svg {
-    width: 0.75rem;
+  .skillTable tr:has(.entry[open]) th {
+    grid-column: 1/-1;
+  }
+  .skillTable tr:has(.entry[open]) .skillNumber:first-of-type {
+    grid-column: 2;
+  }
+  .skillTable tr:has(.entry[open]) td.specialization {
+    grid-row: 3;
+  }
+  .skillTable:not(:has(.stepper)) tr {
+    grid-template-columns: minmax(0, 1fr) 2.65rem 5.5rem 3.5rem;
   }
 }
-
-@media screen and (max-width: 23.5rem) {
-  .ring {
-    grid-column: span 3;
+@media screen and (max-width: 23rem) {
+  .stats dt svg,
+  .ring > dt svg {
+    display: none;
   }
-
-  .ring:nth-child(odd) {
-    border-inline-start: 0;
+  .skillTable:has(.stepper) tr {
+    grid-template-columns: minmax(0, 1fr) 4.5rem 5rem 3rem;
   }
-
-  .ring:nth-child(4) {
-    grid-column: span 3;
-    border-inline-start: 1px solid var(--line);
+  .skillTable:has(.stepper) tbody th:first-child {
+    grid-column: 1/-1;
   }
-
+  .skillTable:has(.stepper) td.skillNumber:first-of-type {
+    grid-column: 2;
+  }
+  .skillTable:has(.stepper) thead th:first-child {
+    font-size: 0.56rem;
+    padding-inline-start: 0.2rem;
+  }
+  .skillTable:has(.stepper) td.specialization {
+    grid-row: 3;
+  }
+  .toolbar .actionButton {
+    padding-inline: 0.4rem;
+  }
   .ring:last-child {
-    grid-column: 2 / span 4;
+    grid-template-columns: auto 1fr;
+  }
+  .ring:last-child .ringTraits {
+    grid-column: 1/-1;
+  }
+  .ring:last-child .ringTraits dl > div {
+    border: 0;
   }
 }
 
@@ -824,13 +987,29 @@
     break-inside: avoid;
   }
 
-  .ringGrid {
-    padding-block-end: 0.55rem;
+  .stats dt svg,
+  .ring > dt svg,
+  .ringRank::before {
+    display: none;
   }
-
-  .ringRank {
+  .ring {
+    display: block;
+    text-align: center;
+    padding: 0.3rem;
+  }
+  .ringRank,
+  .ringRank:has(.stepper) {
     width: 3.2rem;
     font-size: 15pt;
+    margin: auto;
+    aspect-ratio: auto;
+  }
+  .roll,
+  .clanSeal {
+    color: var(--ink);
+  }
+  .ringGrid {
+    padding-block-end: 0.55rem;
   }
 
   .skillTable :is(th, td),
@@ -942,7 +1121,7 @@
 
 .schoolSkill {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.35rem;
 }
 
@@ -990,10 +1169,6 @@
 @media (max-width: 44rem) {
   .stepper {
     gap: 0.15rem;
-  }
-
-  .ringRank:has(.stepper) {
-    width: 4.35rem;
   }
 }
 
