@@ -1,6 +1,17 @@
 import { Attribute, Ring } from "@/generated/prisma/enums";
-import type { CreationCatalog, OriginCatalog, SpellOption, TraitOption } from "./character-catalog";
-import { defaultDisadvantageCreditLimit, type CharacterDraft } from "./character-schema";
+import { getSpellAffinityModifier, resolveSpellAffinity } from "../spell-rules";
+import type {
+  CreationCatalog,
+  KataOption,
+  OriginCatalog,
+  SpellOption,
+  TraitOption,
+} from "./character-catalog";
+import {
+  defaultDisadvantageCreditLimit,
+  defaultStartingXp,
+  type CharacterDraft,
+} from "./character-schema";
 import {
   evaluateCatalogPrerequisites,
   evaluateKataAccess,
@@ -30,7 +41,6 @@ import {
   skillEmphasisRule,
 } from "./skill-rules";
 
-type School = NonNullable<CreationCatalog["school"]>;
 type TraitSelection = CharacterDraft["traits"][number];
 
 export const ringTraits = {
@@ -62,7 +72,7 @@ const roninEquipment = {
 };
 
 export function startingEquipmentFor(
-  catalog: CreationCatalog,
+  catalog: Pick<CreationCatalog, "school">,
   draft: CharacterDraft,
 ): NonNullable<CreationCatalog["school"]>["equipment"] {
   return draft.path === "RONIN_WITHOUT_SCHOOL"
@@ -91,7 +101,10 @@ export function equipmentOptions(item: string) {
       : { kind: "FIXED" as const };
 }
 
-export function getSchoolSkillOptions(catalog: CreationCatalog, position: number) {
+export function getSchoolSkillOptions(
+  catalog: Pick<CreationCatalog, "school" | "skills">,
+  position: number,
+) {
   const school = catalog.school;
   const choice = school?.skillChoices.find((entry) => entry.position === position);
   if (choice?.kind === "FILTER")
@@ -160,41 +173,38 @@ function evaluateSkillGrants(catalog: CreationCatalog, draft: CharacterDraft, is
   return { ranks, emphases };
 }
 
-function getSpellAffinity(
-  school: School,
-  draft: CharacterDraft,
-  ring: Ring,
-  spell: Pick<SpellOption, "tradition">,
-) {
-  if (school.affinityChoice === "CHUDA") {
-    if (spell.tradition === "MAHO") return ring === "VOID" ? 0 : 1;
-    return draft.affinity === ring ? -1 : 0;
-  }
-  return (
-    (ring === (school.affinityChoice === "ANY" ? draft.affinity : school.affinity) ? 1 : 0) -
-    (ring === school.deficiency ? 1 : 0)
-  );
-}
+export type StartingSpellCatalog = {
+  school: Pick<
+    NonNullable<CreationCatalog["school"]>,
+    "spellRules" | "affinity" | "deficiency" | "affinityChoice" | "types"
+  > | null;
+  spells: CreationCatalog["spells"];
+};
+type StartingSpellDraft = Pick<CharacterDraft, "affinity" | "spells">;
 
 function spellContext(
-  catalog: CreationCatalog,
-  draft: CharacterDraft,
+  catalog: StartingSpellCatalog,
+  draft: StartingSpellDraft,
   traitSlugs: string[],
   honor: number | null,
 ) {
   const school = catalog.school;
+  const affinity = school && resolveSpellAffinity(school, draft.affinity);
   return {
-    deficientRing:
-      school?.affinityChoice === "CHUDA" ? draft.affinity || undefined : school?.deficiency,
+    deficientRing: affinity?.deficiency,
     selectedTraitSlugs: traitSlugs,
     schoolTypes: school?.types ?? [],
     honorRank: honor == null ? undefined : Math.floor(honor),
     effectiveRank: (spell: Pick<SpellOption, "tradition">, ring: Ring) =>
-      school ? 1 + getSpellAffinity(school, draft, ring, spell) : 0,
+      affinity ? 1 + (getSpellAffinityModifier(affinity, ring, spell.tradition) ?? 0) : 0,
   };
 }
 
-export function spellRingsFor(catalog: CreationCatalog, draft: CharacterDraft, position: number) {
+export function spellRingsFor(
+  catalog: StartingSpellCatalog,
+  draft: StartingSpellDraft,
+  position: number,
+) {
   const entry = catalog.school?.spellRules?.entries[position];
   if (!entry || entry.kind === "SPELL" || entry.kind === "SOURCE_TEXT") return [];
   if (entry.kind === "ELEMENT_CHOICE") return [entry.ring];
@@ -212,8 +222,8 @@ export function spellRingsFor(catalog: CreationCatalog, draft: CharacterDraft, p
 }
 
 export function eligibleSpells(
-  catalog: CreationCatalog,
-  draft: CharacterDraft,
+  catalog: StartingSpellCatalog,
+  draft: StartingSpellDraft,
   position: number,
   traitSlugs: string[],
   honor: number | null,
@@ -231,6 +241,91 @@ export function eligibleSpells(
   }
   return catalog.spells.filter(
     (spell) => !startingSpellIssue(spell, ring, tradition, granted, context),
+  );
+}
+
+export function evaluateStartingSpellChoices(
+  catalog: StartingSpellCatalog,
+  draft: StartingSpellDraft,
+  traitSlugs: string[],
+  honor: number | null,
+  allowPartial: boolean,
+) {
+  const school = catalog.school;
+  const spellRules = school?.types.includes("SHUGENJA") ? school.spellRules : undefined;
+  const issues: string[] = [];
+  const spellChoices: Record<number, { spellSlug: string; ring: Ring }[]> = {};
+  for (const [index, choice] of Object.entries(draft.spells)) {
+    const entry = spellRules?.entries[Number(index)];
+    if (entry?.kind !== "ELEMENT_CHOICE" && entry?.kind !== "ELEMENT_GROUP") {
+      if (choice.slugs.length)
+        issues.push("Retirez les sorts qui ne correspondent pas à cette formation.");
+      continue;
+    }
+    if (entry.kind === "ELEMENT_CHOICE" && choice.ring && choice.ring !== entry.ring) {
+      issues.push("L’élément du sort ne correspond pas à celui demandé par l’école.");
+      continue;
+    }
+    const ring = entry.kind === "ELEMENT_CHOICE" ? entry.ring : choice.ring;
+    if (ring) spellChoices[Number(index)] = choice.slugs.map((spellSlug) => ({ spellSlug, ring }));
+    else if (choice.slugs.length) issues.push("Choisissez l’élément du groupe de sorts.");
+  }
+  const spells = spellRules
+    ? evaluateStartingSpells(
+        spellRules,
+        catalog.spells,
+        spellChoices,
+        {
+          ...spellContext(catalog, draft, traitSlugs, honor),
+        },
+        allowPartial,
+      )
+    : { granted: [], issues: [] };
+  for (const issue of spells.issues) {
+    const entry = spellRules?.entries[issue.entryIndex];
+    issues.push(
+      issue.code === "REVIEW" && entry?.kind === "SOURCE_TEXT"
+        ? `Choix de sorts à vérifier dans la source. ${entry.text}`
+        : `Complétez ou corrigez le groupe de sorts n° ${issue.entryIndex + 1}.`,
+    );
+  }
+  return { issues, spells: catalog.spells.filter(({ slug }) => spells.granted.includes(slug)) };
+}
+
+export type StartingSpellAddition = { position: number; ring: Ring; slug: string };
+
+export function addStartingSpellChoices(
+  saved: CharacterDraft["spells"],
+  additions: readonly StartingSpellAddition[],
+) {
+  const choices = { ...saved };
+  for (const { position, ring, slug } of additions) {
+    const group = choices[position];
+    if (group?.ring && group.slugs.length && group.ring !== ring) return null;
+    choices[position] = { ring, slugs: [...(group?.slugs ?? []), slug] };
+  }
+  return choices;
+}
+
+export function remainingStartingSpellChoices(
+  rules: NonNullable<NonNullable<StartingSpellCatalog["school"]>["spellRules"]>,
+  choices: CharacterDraft["spells"],
+) {
+  return rules.entries.reduce((remaining, entry, position) => {
+    if (entry.kind !== "ELEMENT_CHOICE" && entry.kind !== "ELEMENT_GROUP") return remaining;
+    return remaining + Math.max(0, entry.count - (choices[position]?.slugs.length ?? 0));
+  }, 0);
+}
+
+export function eligibleKatasFor(
+  katas: readonly KataOption[],
+  access: Parameters<typeof evaluateKataAccess>[1],
+  prerequisites: Parameters<typeof evaluateCatalogPrerequisites>[1],
+) {
+  return katas.filter(
+    (kata) =>
+      evaluateKataAccess(kata, access).status === "ELIGIBLE" &&
+      evaluateCatalogPrerequisites(kata.prerequisites, prerequisites) === "ELIGIBLE",
   );
 }
 
@@ -276,6 +371,7 @@ export function evaluateCreation(
   catalog: CreationCatalog,
   draft: CharacterDraft,
   disadvantageCreditLimit = defaultDisadvantageCreditLimit,
+  { startingXp = defaultStartingXp, deferSpells = false } = {},
 ) {
   const origin = evaluateOrigin(origins, draft);
   const issues = [...origin.issues];
@@ -527,38 +623,17 @@ export function evaluateCreation(
       }
     : null;
   const eligibleKatas = kataContext
-    ? catalog.katas.filter(
-        (kata) =>
-          evaluateKataAccess(kata, kataContext).status === "ELIGIBLE" &&
-          evaluateCatalogPrerequisites(kata.prerequisites, {
-            ...traitContext,
-            selectedTraitSlugs: traitSlugs,
-          }) === "ELIGIBLE",
-      )
+    ? eligibleKatasFor(catalog.katas, kataContext, {
+        ...traitContext,
+        selectedTraitSlugs: traitSlugs,
+      })
     : [];
   const katas = eligibleKatas.filter(({ id }) => draft.katas.includes(id));
   if (katas.length !== draft.katas.length)
     issues.push("Retirez les katas incompatibles ou en double.");
 
-  const spellRules = school?.types.includes("SHUGENJA") ? school.spellRules : undefined;
-  const spellChoices: Record<number, { spellSlug: string; ring: Ring }[]> = {};
-  for (const [index, choice] of Object.entries(draft.spells)) {
-    const entry = spellRules?.entries[Number(index)];
-    if (entry?.kind !== "ELEMENT_CHOICE" && entry?.kind !== "ELEMENT_GROUP") {
-      if (choice.slugs.length)
-        issues.push("Retirez les sorts qui ne correspondent pas à cette formation.");
-      continue;
-    }
-    const ring = entry.kind === "ELEMENT_CHOICE" ? entry.ring : choice.ring;
-    if (ring) spellChoices[Number(index)] = choice.slugs.map((spellSlug) => ({ spellSlug, ring }));
-  }
-  const spells = spellRules
-    ? evaluateStartingSpells(spellRules, catalog.spells, spellChoices, {
-        ...spellContext(catalog, draft, traitSlugs, honor),
-      })
-    : { granted: [], issues: [] };
-  for (const issue of spells.issues)
-    issues.push(`Complétez ou corrigez le groupe de sorts n° ${issue.entryIndex + 1}.`);
+  const spells = evaluateStartingSpellChoices(catalog, draft, traitSlugs, honor, deferSpells);
+  issues.push(...spells.issues);
 
   const equipment = startingEquipmentFor(catalog, draft);
   const items = equipment.items.flatMap((item, index) => {
@@ -571,7 +646,8 @@ export function evaluateCreation(
     return [];
   });
   const initialBudget =
-    40 + (draft.path === "RONIN_WITHOUT_SCHOOL" ? 25 : draft.path === "RONIN_PATH" ? 10 : 0);
+    startingXp +
+    (draft.path === "RONIN_WITHOUT_SCHOOL" ? 25 : draft.path === "RONIN_PATH" ? 10 : 0);
   const spent =
     traitExperience.spent +
     katas.reduce((sum, kata) => sum + kata.masteryLevel, 0) +
@@ -607,7 +683,7 @@ export function evaluateCreation(
     traitContext,
     traitPriceContext,
     pricedTraits,
-    spells: catalog.spells.filter(({ slug }) => spells.granted.includes(slug)),
+    spells: spells.spells,
     katas,
     eligibleKatas,
     honor,

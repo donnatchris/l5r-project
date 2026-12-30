@@ -1,21 +1,25 @@
 "use client";
 
-import { Pencil } from "lucide-react";
+import { ArrowRight, Pencil, Save } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { cinzel } from "@/app/fonts";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { StartingSpellAddition } from "@/rules-engine/creation/character-rules";
 import { showToast } from "@/components/ui/sonner";
 import {
   emptySheetDraft,
   previewSheetDraft,
+  questionAnswerLimit,
   sheetDraftSchema,
   type EmphasisChoice,
   type SheetDraft,
@@ -33,8 +37,20 @@ import { useSheetNavigation } from "./sheet-navigation";
 type Leave = () => void;
 type Editing = { base: SheetDraftBase; revision: string; draft: SheetDraft; preview: SheetPreview };
 
-export function useSheetEditor(id: string, base: SheetDraftBase, revision: string) {
-  const [editing, setEditing] = useState<Editing | null>(null);
+function beginEditing(base: SheetDraftBase, revision: string) {
+  const preview = previewSheetDraft(base, emptySheetDraft);
+  return preview.error === undefined ? { base, revision, draft: emptySheetDraft, preview } : null;
+}
+
+export function useSheetEditor(
+  id: string,
+  base: SheetDraftBase,
+  revision: string,
+  afterCreation: boolean,
+) {
+  const [editing, setEditing] = useState<Editing | null>(() =>
+    afterCreation ? beginEditing(base, revision) : null,
+  );
   const [destination, setDestination] = useState<Leave | null>(null);
   const [pending, setPending] = useState(false);
   const navigation = useSheetNavigation();
@@ -65,13 +81,8 @@ export function useSheetEditor(id: string, base: SheetDraftBase, revision: strin
   }, [dirty, navigation]);
 
   function begin() {
-    const preview = previewSheetDraft(base, emptySheetDraft);
-    if (preview.error !== undefined) {
-      showToast(preview.error, "error");
-      return;
-    }
     leaving.current = false;
-    setEditing({ base, revision, draft: emptySheetDraft, preview });
+    setEditing(beginEditing(base, revision));
   }
 
   function change(draft: SheetDraft, invalidMessage: string) {
@@ -180,7 +191,58 @@ export function useSheetEditor(id: string, base: SheetDraftBase, revision: strin
       if (editing)
         change({ ...editing.draft, name }, "Le nom peut contenir jusqu’à 100 caractères.");
     },
+    notes: editing?.draft.notes ?? (editing?.base ?? base).notes ?? "",
+    updateNotes: (notes: string) => {
+      if (editing) change({ ...editing.draft, notes }, "Vérifiez le texte des notes.");
+    },
+    questionAnswers: {
+      ...(editing?.base ?? base).questionAnswers,
+      ...editing?.draft.questionAnswers,
+    },
+    answerLimit: (position: number) =>
+      questionAnswerLimit((editing?.base ?? base).questionAnswers?.[position]),
+    answerQuestion: (position: number, text: string) => {
+      if (editing)
+        change(
+          {
+            ...editing.draft,
+            questionAnswers: { ...editing.draft.questionAnswers, [position]: text },
+          },
+          "Vérifiez le texte de la réponse.",
+        );
+    },
     catalog: editing?.base.training?.catalog ?? [],
+    buyKata: (id: string) => {
+      if (editing)
+        change(
+          { ...editing.draft, katas: [...(editing.draft.katas ?? []), id] },
+          "Choisissez un kata disponible.",
+        );
+    },
+    removeKata: (id: string) => {
+      if (editing)
+        change(
+          { ...editing.draft, katas: editing.draft.katas?.filter((kata) => kata !== id) },
+          "Vérifiez les katas.",
+        );
+    },
+    startingSpells: editing?.draft.startingSpells,
+    addStartingSpell: (spell: StartingSpellAddition) =>
+      editing &&
+      change(
+        { ...editing.draft, startingSpells: [...(editing.draft.startingSpells ?? []), spell] },
+        "Choisissez un sort de départ valide.",
+      ),
+    removeStartingSpell: (slug: string) => {
+      if (editing)
+        change(
+          {
+            ...editing.draft,
+            startingSpells: editing.draft.startingSpells?.filter((spell) => spell.slug !== slug),
+          },
+          "Vérifiez les sorts de départ.",
+        );
+    },
     dirty,
     pending,
     destination,
@@ -211,6 +273,46 @@ export function useSheetEditor(id: string, base: SheetDraftBase, revision: strin
           )
         : false,
   };
+}
+
+export function SheetCreationDialog() {
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("creation") !== "1") return;
+    url.searchParams.delete("creation");
+    window.history.replaceState(null, "", url);
+  }, []);
+
+  return (
+    <Dialog defaultOpen disablePointerDismissal>
+      <DialogContent showCloseButton={false} className={styles.creationDialog}>
+        <DialogHeader className={styles.creationHeader}>
+          <DialogTitle className={cinzel.className}>Personnage créé</DialogTitle>
+          <DialogDescription>
+            Votre fiche contient déjà les éléments de base de votre personnage.
+          </DialogDescription>
+        </DialogHeader>
+        <p className={styles.creationInstructions}>
+          Remplissez les champs restants et dépensez vos XP de départ. Vous pouvez avancer à votre
+          rythme et reprendre la fiche plus tard.
+        </p>
+        <div className={styles.creationReminder}>
+          <Save size={22} aria-hidden="true" />
+          <div>
+            <strong>Enregistrez avant de fermer</strong>
+            <p>
+              Cliquez sur « Enregistrer les modifications » pour retrouver votre progression la
+              prochaine fois.
+            </p>
+          </div>
+        </div>
+        <DialogClose render={<Button className={styles.creationContinue} />}>
+          Continuer sur la fiche
+          <ArrowRight aria-hidden="true" />
+        </DialogClose>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 export function SheetEditToolbar({ editor }: { editor: ReturnType<typeof useSheetEditor> }) {

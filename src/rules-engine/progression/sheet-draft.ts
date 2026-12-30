@@ -1,7 +1,14 @@
 import { z } from "zod";
 
-import { Attribute, type SkillCategory, type SkillEmphasisMode } from "@/generated/prisma/enums";
-import { getAttributeRankCost, getRings } from "../creation/character-rules";
+import {
+  Attribute,
+  Ring,
+  type SkillCategory,
+  type SkillEmphasisMode,
+} from "@/generated/prisma/enums";
+import { eligibleKatasFor, getAttributeRankCost, getRings } from "../creation/character-rules";
+import type { KataOption } from "../creation/character-catalog";
+import { characterNotesMaxLength } from "../creation/character-schema";
 import {
   getSkillEmphasisLimit,
   getSkillRankCost,
@@ -18,12 +25,34 @@ const emphasisChoiceSchema = z.union([
   z.strictObject({ name: z.string().trim().min(1).max(100) }),
 ]);
 
+const questionAnswerMaxLength = 1200;
+const legacyAnswerMaxLength = 4000;
+
+export function questionAnswerLimit(savedAnswer?: string) {
+  return Math.max(questionAnswerMaxLength, savedAnswer?.length ?? 0);
+}
+
 export const sheetDraftSchema = z.strictObject({
   name: z.string().max(100).optional(),
+  notes: z.string().max(characterNotesMaxLength).optional(),
+  questionAnswers: z
+    .record(z.string().regex(/^(?:[1-9]|1[0-9]|20)$/), z.string().max(legacyAnswerMaxLength))
+    .optional(),
   xp: z.int().min(-2147483648).max(2147483647),
   social: z.partialRecord(socialScoreSchema, z.int().min(0).max(100)),
   attributes: z.partialRecord(z.enum(Attribute), z.int().min(2).max(10)),
   skills: z.record(key, z.int().min(0).max(10)),
+  katas: z.array(key).max(50).optional(),
+  startingSpells: z
+    .array(
+      z.strictObject({
+        position: z.int().min(0).max(999),
+        ring: z.enum(Ring),
+        slug: key,
+      }),
+    )
+    .max(150)
+    .optional(),
   emphases: z.array(z.strictObject({ skillId: key, choice: emphasisChoiceSchema })).max(500),
 });
 
@@ -62,10 +91,17 @@ type TrainedSkill = DraftSkill & Rank & { schoolSkill: boolean; selectedEmphases
 
 export type SheetDraftBase = {
   name: string | null;
+  notes: string | null;
+  questionAnswers?: Record<string, string>;
   social: Record<SocialScore, number | null>;
   remainingXp: number;
   spentXp: number | null;
   traits: Parameters<typeof getAttributeRankCost>[2];
+  katas?: {
+    access: Omit<Parameters<typeof eligibleKatasFor>[1], "rings">;
+    prerequisites: Parameters<typeof eligibleKatasFor>[2];
+    catalog: KataOption[];
+  };
   training: {
     attributes: (Rank & { attribute: Attribute })[];
     skills: TrainedSkill[];
@@ -175,26 +211,64 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
     });
   }
 
+  const rings = training ? getRings(attributes as Record<Attribute, number>) : undefined;
+  const eligibleKatas =
+    base.katas && rings
+      ? eligibleKatasFor(
+          base.katas.catalog,
+          { ...base.katas.access, rings },
+          {
+            ...base.katas.prerequisites,
+            honorRank: social.honor === null ? undefined : Math.floor(social.honor / 10),
+          },
+        )
+      : [];
+  const katas = eligibleKatas.filter(({ id }) => draft.katas?.includes(id));
+  if (katas.length !== (draft.katas?.length ?? 0))
+    return {
+      error: "Les prérequis d’un kata sélectionné ne sont pas remplis ou le kata est déjà acquis.",
+    } as const;
+
   const rankEdits = [...attributeEdits, ...skillEdits];
   const spent = rankEdits.reduce(
     (total, { purchases, refunds }) =>
       total +
       purchases.reduce((sum, step) => sum + step.cost, 0) -
       refunds.reduce((sum, step) => sum + step.amount, 0),
-    emphases.length * skillEmphasisRule.experienceCost,
+    emphases.length * skillEmphasisRule.experienceCost +
+      katas.reduce((cost, kata) => cost + kata.masteryLevel, 0),
   );
   const remainingXp = base.remainingXp + draft.xp - spent;
+  if (katas.length && remainingXp < 0)
+    return {
+      error: "Le budget d’expérience est insuffisant pour les katas sélectionnés.",
+    } as const;
   const spentXp = base.spentXp === null ? null : base.spentXp + spent;
   const correction = rankEdits.some(({ correction }) => correction !== null);
   const name = draft.name?.trim();
   const nameChange = name !== undefined && name !== (base.name ?? "") ? name : undefined;
+  const notes = draft.notes?.trim();
+  const notesChange = notes !== undefined && notes !== (base.notes ?? "") ? notes : undefined;
+  const answerChanges = Object.entries(draft.questionAnswers ?? {})
+    .map(([position, text]) => ({ position: Number(position), text: text.trim() ? text : "" }))
+    .filter(({ position, text }) => text !== (base.questionAnswers?.[position] ?? ""));
+  if (
+    answerChanges.some(
+      ({ position, text }) => text.length > questionAnswerLimit(base.questionAnswers?.[position]),
+    )
+  )
+    return { error: "Raccourcissez la réponse à la question." } as const;
+
   const dirty =
     nameChange !== undefined ||
+    notesChange !== undefined ||
+    answerChanges.length > 0 ||
     draft.xp !== 0 ||
+    Boolean(draft.startingSpells?.length) ||
     socialScoreSchema.options.some((score) => social[score] !== base.social[score]) ||
     rankEdits.length > 0 ||
-    emphases.length > 0;
-  const rings = training ? getRings(attributes as Record<Attribute, number>) : undefined;
+    emphases.length > 0 ||
+    katas.length > 0;
   const acquired = [...skills.values()].filter(({ rank }) => rank > 0);
   const insight =
     rings &&
@@ -204,6 +278,8 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
     ]);
   return {
     nameChange,
+    notesChange,
+    answerChanges,
     social,
     attributes,
     rings,
@@ -216,6 +292,8 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
     attributeEdits,
     skillEdits,
     emphases,
+    katas,
+    eligibleKatas,
   };
 }
 

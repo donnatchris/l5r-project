@@ -2,13 +2,16 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { loadKataCatalog, loadSpellCatalog } from "@/features/character-builder/catalog-service";
+import { remainingStartingSpellChoices } from "@/rules-engine/creation/character-rules";
 import { readCharacter } from "@/features/character-builder/character-service";
 import styles from "@/features/character-sheet/character-sheet.module.css";
 import { CharacterSheet } from "@/features/character-sheet/character-sheet";
 import { sheetDraftBase, sheetSkillOptions } from "@/features/character-sheet/sheet-service";
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
-export default function SheetPage({ params }: PageProps<"/personnages/[id]">) {
+export default function SheetPage({ params, searchParams }: PageProps<"/personnages/[id]">) {
   return (
     <Suspense
       fallback={
@@ -17,33 +20,58 @@ export default function SheetPage({ params }: PageProps<"/personnages/[id]">) {
         </p>
       }
     >
-      <SheetContent params={params} />
+      <SheetContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function SheetContent({ params }: Pick<PageProps<"/personnages/[id]">, "params">) {
+async function SheetContent({ params, searchParams }: PageProps<"/personnages/[id]">) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/login");
   const { id } = await params;
   const character = await readCharacter(session.user.id, id);
   if (!character) notFound();
 
-  const { honor, glory, status, draftTraining, rankPricingTraits, updatedAt, ...display } =
-    character;
-  const catalog = draftTraining ? await sheetSkillOptions() : [];
+  const {
+    honor,
+    glory,
+    status,
+    draftTraining,
+    rankPricingTraits,
+    questionAnswers,
+    notes,
+    updatedAt,
+    ...display
+  } = character;
+  const starting = display.startingSpells;
+  const [catalog, spellCatalog, kataCatalog, questions, query] = await Promise.all([
+    draftTraining ? sheetSkillOptions() : [],
+    starting && remainingStartingSpellChoices(starting.school.spellRules, starting.choices)
+      ? loadSpellCatalog()
+      : [],
+    display.kataTraining ? loadKataCatalog() : [],
+    prisma.characterQuestion.findMany({
+      select: { position: true, title: true, description: true },
+      orderBy: { position: "asc" },
+    }),
+    searchParams,
+  ]);
   const base = sheetDraftBase(
     {
       name: display.name,
+      notes,
+      questionAnswers,
       honor,
       glory,
       status,
       draftTraining,
       rankPricingTraits,
+      kataTraining: display.kataTraining,
       remainingXp: display.remainingXp,
       spentXp: display.spentXp,
     },
     catalog,
+    kataCatalog,
   );
   return (
     <CharacterSheet
@@ -51,6 +79,9 @@ async function SheetContent({ params }: Pick<PageProps<"/personnages/[id]">, "pa
       id={id}
       character={display}
       base={base}
+      afterCreation={query.creation === "1"}
+      spellCatalog={spellCatalog}
+      questions={questions}
       revision={updatedAt.toISOString()}
     />
   );

@@ -5,12 +5,14 @@ import { Attribute } from "@/generated/prisma/enums";
 import {
   emptySheetDraft,
   previewSheetDraft,
+  sheetDraftSchema,
   type SheetDraft,
   type SheetDraftBase,
 } from "./sheet-draft";
 
 const base: SheetDraftBase = {
   name: "Doji Ren",
+  notes: null,
   social: { honor: 35, glory: 10, status: 10 },
   remainingXp: 1,
   spentXp: 5,
@@ -114,4 +116,115 @@ test("le nom peut rendre le brouillon modifié à lui seul", () => {
   assert.equal(change.nameChange, "Doji Haru");
   assert.equal(change.remainingXp, base.remainingXp);
   assert.equal(preview({ name: " Doji Ren " }).dirty, false);
+});
+
+test("la sélection d’un sort de départ déclenche l’enregistrement sans coût d’XP", () => {
+  const result = preview({ startingSpells: [{ position: 3, ring: "AIR", slug: "blessed-wind" }] });
+  assert.equal(result.dirty, true);
+  assert.equal(result.remainingXp, base.remainingXp);
+});
+
+test("l’achat d’un kata sur la fiche applique son coût et vérifie l’anneau requis", () => {
+  const kataBase: SheetDraftBase = {
+    ...base,
+    remainingXp: 10,
+    katas: {
+      access: { schoolId: "school", schoolTypes: ["BUSHI"] },
+      prerequisites: { selectedTraitSlugs: [] },
+      catalog: [
+        {
+          id: "kata",
+          slug: "kata",
+          name: "Kata",
+          ring: "FIRE",
+          masteryLevel: 3,
+          schoolAccess: "LISTED_SCHOOLS",
+          source: { sourcebook: "L5R 4e", page: 259 },
+          listedSchoolIds: ["school"],
+          listedClanIds: [],
+        },
+      ],
+    },
+  };
+  const draft: SheetDraft = { ...emptySheetDraft, katas: ["kata"] };
+  assert.ok(previewSheetDraft(kataBase, draft).error);
+  const ready: SheetDraft = { ...draft, xp: 20, attributes: { AGILITY: 3, INTELLIGENCE: 3 } };
+  const result = previewSheetDraft(kataBase, ready);
+  assert.equal(result.error, undefined);
+  assert.deepEqual(
+    result.katas?.map(({ id }) => id),
+    ["kata"],
+  );
+  assert.equal(result.remainingXp, 3);
+  assert.ok(previewSheetDraft(kataBase, { ...ready, xp: 0 }).error);
+});
+
+test("les réponses seules rendent le brouillon modifié et conservent les retours à la ligne", () => {
+  const text = "Une réponse\nsur deux lignes.";
+  const result = preview({ questionAnswers: { 1: text, 20: "" } });
+
+  assert.equal(result.dirty, true);
+  assert.deepEqual(result.answerChanges, [{ position: 1, text }]);
+});
+
+test("une réponse peut être effacée ou rétablie à sa valeur enregistrée", () => {
+  const existing = { ...base, questionAnswers: { 1: "Clan du Crabe" } };
+
+  const cleared = previewSheetDraft(existing, { ...emptySheetDraft, questionAnswers: { 1: " " } });
+  assert.equal(cleared.error, undefined);
+  assert.equal(cleared.dirty, true);
+  assert.deepEqual(cleared.answerChanges, [{ position: 1, text: "" }]);
+
+  const unchanged = previewSheetDraft(existing, {
+    ...emptySheetDraft,
+    questionAnswers: { 1: "Clan du Crabe" },
+  });
+  assert.equal(unchanged.error, undefined);
+  assert.equal(unchanged.dirty, false);
+});
+
+test("le brouillon valide la position et le texte des réponses", () => {
+  for (const questionAnswers of [{ 21: "Texte" }, { 1: null }, { 1: "a".repeat(4001) }]) {
+    assert.equal(sheetDraftSchema.safeParse({ ...emptySheetDraft, questionAnswers }).success, false);
+  }
+});
+
+test("les notes peuvent être ajoutées, effacées ou rétablies dans le brouillon", () => {
+  const notes = "Première ligne\nDeuxième ligne";
+  const added = preview({ notes });
+  assert.equal(added.dirty, true);
+  assert.equal(added.notesChange, notes);
+
+  const existing = { ...base, notes };
+  const cleared = previewSheetDraft(existing, { ...emptySheetDraft, notes: " " });
+  assert.equal(cleared.error, undefined);
+  assert.equal(cleared.dirty, true);
+  assert.equal(cleared.notesChange, "");
+
+  const unchanged = previewSheetDraft(existing, { ...emptySheetDraft, notes });
+  assert.equal(unchanged.error, undefined);
+  assert.equal(unchanged.dirty, false);
+});
+
+test("une réponse existante au-delà de la nouvelle limite peut être modifiée sans être rallongée", () => {
+  const longAnswer = "a".repeat(1500);
+  const legacy = { ...base, questionAnswers: { 1: longAnswer } };
+  const draft = { ...emptySheetDraft, questionAnswers: { 1: longAnswer } };
+
+  assert.equal(previewSheetDraft(base, draft).error !== undefined, true);
+  assert.equal(previewSheetDraft(legacy, draft).error, undefined);
+  assert.equal(
+    previewSheetDraft(legacy, { ...draft, questionAnswers: { 1: "b".repeat(1500) } }).error,
+    undefined,
+  );
+  assert.equal(
+    previewSheetDraft(legacy, { ...draft, questionAnswers: { 1: longAnswer + "a" } }).error !==
+      undefined,
+    true,
+  );
+});
+
+test("les notes acceptent un texte long", () => {
+  assert.equal(sheetDraftSchema.safeParse({ ...emptySheetDraft, notes: "a".repeat(16000) }).success, true);
+  assert.equal(sheetDraftSchema.safeParse({ ...emptySheetDraft, notes: "a".repeat(16001) }).success, false);
 });

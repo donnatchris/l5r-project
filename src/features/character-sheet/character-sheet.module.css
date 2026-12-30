@@ -25,7 +25,81 @@
   padding-inline: var(--inset);
 }
 
-.page :is(a, button, summary, .skillScroll):focus-visible {
+.creationDialog[data-slot="dialog-content"] {
+  --dialog-inset: clamp(1.15rem, 4vw, 1.75rem);
+  width: min(calc(100% - 2rem), 32rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  gap: 1.15rem;
+  padding: 0 var(--dialog-inset) var(--dialog-inset);
+  border: 1px solid #53635b;
+  border-radius: 0.4rem;
+  background: #202c2b;
+  color: #efe7d5;
+}
+
+.creationHeader {
+  margin-inline: calc(-1 * var(--dialog-inset));
+  padding: 1.4rem var(--dialog-inset);
+  border-bottom: 1px solid #aa9d82;
+  background:
+    linear-gradient(90deg, #e6dfcd 15%, #e6dfcde8 53%, #e6dfcd85),
+    url("/estampe-fiche.webp") right center / cover no-repeat #e6dfcd;
+  color: #172424;
+}
+
+.creationHeader h2 {
+  font-size: clamp(1.35rem, 5vw, 1.9rem);
+  line-height: 1.15;
+}
+
+.creationHeader p {
+  max-width: 32ch;
+  color: #293736;
+  line-height: 1.45;
+}
+
+.creationInstructions {
+  line-height: 1.6;
+}
+
+.creationReminder {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #a47765;
+  border-inline-start: 4px solid #e4a16f;
+  background: #4a2d29;
+  color: #ffebd4;
+  line-height: 1.45;
+}
+
+.creationReminder svg {
+  flex: none;
+}
+
+.creationReminder strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: clamp(1.1rem, 4.5vw, 1.35rem);
+  line-height: 1.2;
+}
+
+.creationContinue {
+  justify-self: end;
+  min-height: 2.75rem;
+  padding-inline: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .creationDialog[data-slot="dialog-content"] {
+    animation: none;
+  }
+}
+
+.page :is(a, button, summary, .skillScroll, .spellSlotBox input):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
@@ -401,7 +475,38 @@
   min-height: 3.9rem;
 }
 .ringTraits dd {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
   font-size: 1.06rem;
+}
+.rankRoll {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  color: var(--element-color);
+  cursor: pointer;
+}
+.ringRank .rankRoll {
+  position: absolute;
+  bottom: -0.1rem;
+  right: -0.25rem;
+  border: 1px solid currentColor;
+}
+.rankRoll:hover {
+  background: var(--element-color);
+  color: white;
+}
+.ringTraits dl > div:has(.rankRoll) {
+  flex-wrap: wrap;
+}
+@media print {
+  .rankRoll,
+  .roll svg {
+    display: none;
+  }
 }
 
 .ringTraits dd,
@@ -421,12 +526,9 @@
   gap: 2rem clamp(1.25rem, 4vw, 3rem);
 }
 
-.traitColumns {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
+.traitColumns,
 .trainingColumns {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .ledgerSection,
@@ -460,13 +562,29 @@
   color: var(--clan-ink);
 }
 
+.page .roll:focus-visible {
+  outline-color: var(--clan-ink);
+}
+.roll:hover {
+  text-decoration: underline;
+}
 .roll {
-  display: inline-block;
-  padding-inline: 0.5rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  vertical-align: middle;
+  min-height: 1.5rem;
+  padding-inline: 0.35rem;
   border-radius: 0.2rem;
   background: var(--clan-ink);
   color: white;
   font-weight: 650;
+}
+.skillTable .skillAttribute > div,
+.skillTable .skillNumber > div:has(.roll) {
+  line-height: 1.65rem;
 }
 .skillTable tbody tr:hover {
   background: color-mix(in srgb, var(--clan-wash) 45%, transparent);
@@ -480,15 +598,82 @@
   text-align: start;
 }
 
+.skillTable tbody :is(th, td) {
+  padding-block: 0.2rem;
+}
+
 .skillTable tbody th {
-  padding-block: 0;
   vertical-align: top;
   font-weight: 550;
 }
 
+.skillLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.65rem;
+  text-align: start;
+}
+.skillLabel svg {
+  flex: none;
+  color: var(--clan-ink);
+}
+.skillTrigger {
+  cursor: help;
+}
+.skillTrigger .skillLabel > span:last-child {
+  text-decoration: underline dotted var(--clan-accent);
+  text-underline-offset: 0.25em;
+}
+.skillTrigger:is(:hover, [data-popup-open]) .skillLabel > span:last-child {
+  color: var(--clan-ink);
+  text-decoration-style: solid;
+}
+.skillPositioner {
+  z-index: 50;
+}
+.skillPopup {
+  width: min(25rem, var(--available-width));
+  max-height: min(60dvh, var(--available-height));
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 1rem 1.15rem;
+  border: 1px solid #d7d2c6;
+  border-top: 3px solid #922f29;
+  border-radius: 0.35rem;
+  background: #fffef9;
+  color: #202627;
+  box-shadow: 0 6px 24px #14191c30;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.skillPopup h2 {
+  font-size: 1.1rem;
+}
+.skillPopup p {
+  white-space: pre-line;
+  margin-block: 0.5rem;
+}
+.skillPopup small {
+  display: block;
+  color: #535b59;
+  font-size: 0.8rem;
+}
+@media print {
+  .skillPositioner {
+    display: none;
+  }
+  .skillTrigger .skillLabel > span:last-child {
+    text-decoration: none;
+  }
+  .skillLabel {
+    min-height: auto;
+  }
+}
+
 .skillTable td {
   vertical-align: top;
-  padding-block-start: 0.7rem;
 }
 
 .skillTable .skillNumber {
@@ -539,6 +724,159 @@
 .referenceLedger > li {
   display: block;
   padding-block: 0;
+}
+
+.spellAffinities,
+.spellAffinities > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+}
+
+.spellAffinities {
+  gap: 0.4rem 1.5rem;
+  margin-block-end: 0.85rem;
+  font-size: 0.9rem;
+}
+
+.spellAffinities dt {
+  color: var(--muted-ink);
+}
+
+.spellAffinities dd,
+.spellTarget {
+  font-weight: 650;
+}
+
+.spellElements {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.spellElement {
+  min-width: 0;
+  padding: 0.7rem 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-block-start: 2px solid var(--element-color);
+  background: color-mix(in srgb, var(--element-color) 4%, var(--paper));
+}
+
+.spellElement h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--element-color);
+  font-weight: 650;
+}
+
+.spellSlots {
+  min-width: 0;
+  margin-block-start: 0.6rem;
+  padding-block-end: 0.35rem;
+  color: var(--muted-ink);
+  font-size: 0.8rem;
+}
+
+.spellSlots legend {
+  padding: 0;
+  font-weight: 650;
+}
+
+.spellSlotControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.spellSlotControls > span {
+  margin-inline-end: 0.45rem;
+}
+
+.spellSlotBox {
+  display: grid;
+  width: 1.65rem;
+  min-height: 1.75rem;
+  place-items: center;
+  cursor: pointer;
+}
+
+.spellSlotBox input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--element-color);
+  cursor: inherit;
+}
+
+.spellSlotBox:has(input:disabled) {
+  cursor: default;
+}
+
+.spellSlotNote {
+  margin-block-start: 0.2rem;
+}
+
+.spellLevel {
+  margin-block-start: 0.6rem;
+}
+
+.spellLevel h4 {
+  margin-block-end: 0.2rem;
+  color: var(--muted-ink);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.universalSpells {
+  padding: 0.4rem 0.55rem 0;
+  border-inline-start: 2px solid var(--element-color);
+  background: color-mix(in srgb, var(--element-color) 7%, var(--paper));
+}
+
+.universalSpells > .ledger > li:last-child {
+  border-block-end: 0;
+}
+
+.ledger > .spellRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(3.4rem, auto);
+  align-items: start;
+  gap: 0.5rem;
+  padding-block: 0;
+}
+
+.spellRow .entry {
+  overflow-wrap: anywhere;
+}
+
+.spellRow > :is(span, button) {
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.spellRow > span {
+  padding-block-start: 0.7rem;
+}
+
+.spellRow > .roll {
+  min-height: 2rem;
+  margin-block-start: 0.375rem;
+}
+
+.spellTarget {
+  color: var(--muted-ink);
+  font-size: 0.8rem;
+}
+
+.spellUnclassified {
+  margin-block-start: 0.85rem;
+}
+
+.spellUnclassified h3 {
+  margin-block-end: 0.35rem;
+  font-weight: 650;
 }
 
 .entry summary {
@@ -611,6 +949,8 @@
 .notes {
   border-inline-start: 2px solid var(--clan-accent);
   padding-inline-start: 1rem;
+  min-height: 1.65em;
+  overflow-wrap: anywhere;
   white-space: pre-wrap;
   line-height: 1.65;
 }
@@ -782,7 +1122,8 @@
     gap: 1.5rem;
     padding-block: 1.25rem;
   }
-  .traitColumns {
+  .traitColumns,
+  .trainingColumns {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
   }
@@ -812,7 +1153,7 @@
   }
   .skillTable tr {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 5rem 5.5rem 3.5rem;
+    grid-template-columns: minmax(0, 1fr) 5rem 5.5rem 4rem;
     align-items: start;
   }
   .skillTable :is(th, td) {
@@ -839,7 +1180,7 @@
     grid-column: 1/-1;
     grid-row: 2;
     width: auto;
-    padding: 0.1rem 0.6rem 0.6rem;
+    padding: 0.05rem 0.6rem 0.25rem;
     color: var(--muted-ink);
   }
   .specialization:not(:has(.emptyEmphasis))::before {
@@ -849,23 +1190,16 @@
   .skillTable tbody tr {
     font-size: 0.84rem;
   }
+  .roll {
+    gap: 0.125rem;
+    padding-inline: 0.15rem;
+    font-size: 0.8rem;
+  }
   .skillTable .skillAttribute {
     white-space: normal;
   }
-  .skillTable .entry summary {
-    gap: 0.15rem;
-  }
-  .skillTable tr:has(.entry[open]) th {
-    grid-column: 1/-1;
-  }
-  .skillTable tr:has(.entry[open]) .skillNumber:first-of-type {
-    grid-column: 2;
-  }
-  .skillTable tr:has(.entry[open]) td.specialization {
-    grid-row: 3;
-  }
   .skillTable:not(:has(.stepper)) tr {
-    grid-template-columns: minmax(0, 1fr) 2.65rem 5.5rem 3.5rem;
+    grid-template-columns: minmax(0, 1fr) 2.65rem 5.5rem 4rem;
   }
 }
 @media screen and (max-width: 23rem) {
@@ -874,7 +1208,7 @@
     display: none;
   }
   .skillTable:has(.stepper) tr {
-    grid-template-columns: minmax(0, 1fr) 4.5rem 5rem 3rem;
+    grid-template-columns: minmax(0, 1fr) 4.5rem 5rem 4rem;
   }
   .skillTable:has(.stepper) tbody th:first-child {
     grid-column: 1/-1;
@@ -1031,6 +1365,19 @@
     padding-block: 0.3rem;
   }
 
+  .spellRow > span,
+  .spellRow > .roll {
+    margin: 0;
+    min-height: auto;
+    padding-block: 0.3rem;
+  }
+
+  .spellElement h3,
+  .spellLevel h4,
+  .spellSlots {
+    break-after: avoid;
+  }
+
   .entry summary svg,
   .entryText {
     display: none;
@@ -1132,12 +1479,6 @@
   color: #ff9a94;
 }
 
-.schoolSkill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
 .purchase {
   margin-block-start: 0.5rem;
   font-size: 0.8rem;
@@ -1205,4 +1546,78 @@
   color: #623e12;
   font-size: 0.875rem;
   font-weight: 650;
+}
+
+.questions > div + div {
+  margin-block-start: 0.45rem;
+}
+
+.questions dt {
+  position: relative;
+  margin-block-end: -0.5lh;
+  margin-inline: 0.5rem;
+  color: var(--clan-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.questions .skillTrigger {
+  padding-inline: 0.35rem;
+  background: var(--paper);
+  text-align: start;
+}
+
+.questions .skillLabel {
+  min-height: 0;
+}
+
+.questions dd {
+  padding: 0.65rem 0.85rem 0.35rem;
+  border: 1px solid color-mix(in srgb, var(--clan-accent) 28%, var(--line));
+  border-radius: 0.3rem;
+}
+
+.questions dd:focus-within {
+  border-color: var(--clan-ink);
+}
+
+.questions .sheetTextarea {
+  min-block-size: 1lh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.textareaSizing {
+  position: relative;
+}
+
+.textareaSizing > div {
+  visibility: hidden;
+}
+
+.textareaSizing > textarea {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  resize: none;
+  overflow: hidden;
+}
+
+.sheetTextarea {
+  box-sizing: border-box;
+  min-block-size: 4lh;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--clan-accent);
+  border-radius: 0.25rem;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.savedAnswer {
+  min-block-size: 1lh;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

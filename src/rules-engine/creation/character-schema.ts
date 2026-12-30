@@ -32,9 +32,13 @@ export const traitAgreementSchema = z.strictObject({
   choices: traitValuesSchema,
 });
 
+export const startingXpSchema = z.int().min(0).max(2_147_483_622);
+export const defaultStartingXp = 40;
+export const characterNotesMaxLength = 16_000;
+
 export const draftSchema = baseOriginSchema.extend({
   name: z.string().trim().max(100),
-  notes: z.string().trim().max(4000),
+  notes: z.string().trim().max(characterNotesMaxLength),
   agreement: z.string().max(500),
   trainingKey: key.or(z.literal("")),
   attributes: z.partialRecord(z.enum(Attribute), z.int().min(2).max(10)),
@@ -70,8 +74,15 @@ export const storedDraftSchema = z.strictObject({
 export const saveRequestSchema = z.strictObject({
   id: key,
   revision: z.iso.datetime().nullable(),
-  finalize: z.boolean(),
-  draft: draftSchema,
+  startingXp: startingXpSchema,
+  draft: draftSchema.omit({
+    attributes: true,
+    skills: true,
+    emphases: true,
+    traits: true,
+    spells: true,
+    katas: true,
+  }),
 });
 
 export type OriginChoices = z.infer<typeof originSchema>;

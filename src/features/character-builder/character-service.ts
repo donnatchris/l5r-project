@@ -7,12 +7,13 @@ import { CharacterTraitKind } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 import { evaluateTraitPrice } from "@/rules-engine/creation/catalog-rules";
 import {
+  startingSpellsSchema,
   traitChoicesSchema,
   traitEffectsSchema,
   traitPricingSchema,
 } from "@/rules-engine/creation/catalog-schemas";
 import type { Source } from "@/rules-engine/creation/character-catalog";
-import { evaluateCreation } from "@/rules-engine/creation/character-rules";
+import { evaluateCreation, getTrainingKey } from "@/rules-engine/creation/character-rules";
 import {
   emptyDraft,
   saveRequestSchema,
@@ -23,6 +24,11 @@ import { evaluateOrigin } from "@/rules-engine/creation/origin-rules";
 import { getSkillBaseRolls } from "@/rules-engine/creation/skill-rules";
 import { traitEffectsOf } from "@/rules-engine/creation/trait-effects";
 import { rankCorrectionsSchema } from "@/rules-engine/progression/sheet-training";
+import {
+  getSchoolAffinityChoice,
+  resolveSpellAffinity,
+  schoolAffinitySchema,
+} from "@/rules-engine/spell-rules";
 import { currentTraining } from "@/features/character-progression/school-service";
 import {
   loadCreationCatalog,
@@ -66,10 +72,11 @@ const summarySchema = z.strictObject({
   katas: z.array(z.string()),
 });
 
-const finalSnapshotSchema = z.strictObject({
+export const finalSnapshotSchema = z.strictObject({
   draft: storedDraftSchema,
   summary: summarySchema,
   rankCorrections: rankCorrectionsSchema.optional(),
+  chooseStartingSpells: z.literal(true).optional(),
   sources: z.array(
     z.object({
       name: z.string(),
@@ -81,6 +88,7 @@ const finalSnapshotSchema = z.strictObject({
 });
 
 type SaveRequest = z.infer<typeof saveRequestSchema>;
+type StoredDraftChoices = z.infer<typeof storedDraftSchema>["choices"];
 type Evaluation = ReturnType<typeof evaluateCreation>;
 
 export async function listCharacters(ownerId: string) {
@@ -146,6 +154,20 @@ const paginatedEntryFields = {
   ...entryFields,
   sourcePageStart: true,
   sourcePageEnd: true,
+} as const;
+
+const sheetSchoolFields = {
+  id: true,
+  slug: true,
+  name: true,
+  types: true,
+  affinityDeficiency: true,
+  startingSpells: true,
+  affiliations: { where: { kind: "LISTED" }, select: { affiliationId: true } },
+  techniques: {
+    where: startingTechniqueWhere,
+    select: { ...entryFields, sourcePage: true },
+  },
 } as const;
 
 type CatalogEntry = {
@@ -251,6 +273,7 @@ export async function readCharacter(
     select: {
       name: true,
       notes: true,
+      questionAnswers: { select: { questionPosition: true, text: true } },
       honor: true,
       glory: true,
       status: true,
@@ -263,28 +286,12 @@ export async function readCharacter(
         orderBy: { position: "desc" },
         take: 1,
         select: {
-          school: {
-            select: {
-              name: true,
-              types: true,
-              techniques: {
-                where: startingTechniqueWhere,
-                select: { ...entryFields, sourcePage: true },
-              },
-            },
-          },
+          schoolRank: true,
+          insightRank: true,
+          school: { select: sheetSchoolFields },
         },
       },
-      initialSchool: {
-        select: {
-          name: true,
-          types: true,
-          techniques: {
-            where: startingTechniqueWhere,
-            select: { ...entryFields, sourcePage: true },
-          },
-        },
-      },
+      initialSchool: { select: sheetSchoolFields },
       skills: { select: { skill: { select: { ...paginatedEntryFields, usualAttributes: true } } } },
       traitSelections: {
         select: {
@@ -306,7 +313,20 @@ export async function readCharacter(
         },
       },
       experienceEntries: { select: { phase: true, kind: true, amount: true } },
-      spells: { select: { spell: { select: paginatedEntryFields } } },
+      spells: {
+        select: {
+          spell: {
+            select: {
+              ...paginatedEntryFields,
+              slug: true,
+              rings: true,
+              masteryLevel: true,
+              tradition: true,
+            },
+          },
+        },
+      },
+      spellSlotUses: { select: { ring: true, position: true }, orderBy: { position: "asc" } },
       katas: { select: { kata: { select: paginatedEntryFields } } },
       equipment: { select: { name: true, quantity: true } },
       resources: { select: { name: true, amount: true } },
@@ -321,6 +341,7 @@ export async function readCharacter(
     traitSelections,
     experienceEntries,
     spells,
+    spellSlotUses,
     katas,
     resources,
     rulesSnapshot,
@@ -350,7 +371,31 @@ export async function readCharacter(
   for (const attribute of selectedEffects.weaknesses) {
     if (effectiveAttributes[attribute] !== undefined) effectiveAttributes[attribute]--;
   }
-  const changedSchool = schoolSteps[0]?.school;
+  const schoolStep = schoolSteps[0];
+  const changedSchool = schoolStep?.school;
+  const activeSchool = changedSchool ?? initialSchool;
+  const isShugenja = activeSchool?.types.includes("SHUGENJA");
+  const affinityChoice = getSchoolAffinityChoice(activeSchool?.slug);
+  const affinityData = schoolAffinitySchema.safeParse(activeSchool?.affinityDeficiency).data;
+  const spellAffinity = resolveSpellAffinity(
+    {
+      affinityChoice,
+      affinity:
+        affinityData?.affinity ?? (activeSchool?.affinityDeficiency == null ? null : undefined),
+      deficiency:
+        affinityData?.deficiency ??
+        (activeSchool?.affinityDeficiency == null || affinityChoice === "ANY" ? null : undefined),
+    },
+    activeSchool?.id === initialSchool?.id ? snapshot.data?.draft.choices.affinity : undefined,
+  );
+  const startingSpellRules =
+    snapshot.data?.chooseStartingSpells && initialSchool?.types.includes("SHUGENJA")
+      ? startingSpellsSchema.safeParse(initialSchool.startingSpells).data
+      : undefined;
+  const startingSpellAffinity = schoolAffinitySchema.safeParse(
+    initialSchool?.affinityDeficiency,
+  ).data;
+  const spellNames = new Set(spells.map(({ spell }) => spell.name));
   const techniqueRows = [
     ...(initialSchool?.techniques ?? []),
     ...(changedSchool?.techniques ?? []),
@@ -475,6 +520,65 @@ export async function readCharacter(
     weaknesses: selectedEffects.weaknesses,
     betrothed: selectedEffects.betrothed,
     currentSchool: changedSchool?.name,
+    kataTraining:
+      initialSchool?.types.includes("BUSHI") && activeSchool?.id === initialSchool.id
+        ? {
+            schoolId: initialSchool.id,
+            schoolTypes: initialSchool.types,
+            schoolClanId:
+              initialSchool.affiliations.length === 1
+                ? initialSchool.affiliations[0].affiliationId
+                : undefined,
+            affiliationSlugs: character.affiliation ? [character.affiliation.slug] : [],
+            selectedTraitSlugs: traitSelections.map(({ trait }) => trait.slug),
+            knownIds: katas.map(({ kata }) => kata.id),
+          }
+        : undefined,
+    startingSpells:
+      startingSpellRules && snapshot.data && initialSchool
+        ? {
+            school: {
+              spellRules: startingSpellRules,
+              types: initialSchool.types,
+              affinity: startingSpellAffinity?.affinity ?? null,
+              deficiency: startingSpellAffinity?.deficiency ?? null,
+              affinityChoice: getSchoolAffinityChoice(initialSchool.slug),
+            },
+            choices: snapshot.data.draft.choices.spells,
+            affinity: snapshot.data.draft.choices.affinity,
+            traitSlugs: traitSelections.map(({ trait }) => trait.slug),
+          }
+        : undefined,
+    spellTraining: isShugenja
+      ? {
+          affinity: spellAffinity,
+          step: schoolStep
+            ? { schoolRank: schoolStep.schoolRank, insightRank: schoolStep.insightRank }
+            : { schoolRank: 1, insightRank: 1 },
+        }
+      : null,
+    canUseSpellSlots: Boolean(
+      isShugenja ||
+      initialSchool?.types.includes("SHUGENJA") ||
+      spells.length ||
+      summary?.spells.length,
+    ),
+    spellSlotUses,
+    spells: spells.map(({ spell }) => ({
+      id: spell.id,
+      slug: spell.slug,
+      name: spell.name,
+      rings: spell.rings,
+      masteryLevel: spell.masteryLevel,
+      tradition: spell.tradition,
+      reference: paginatedReference(spell),
+    })),
+    unresolvedSpells: (summary?.spells ?? [])
+      .filter((name) => !spellNames.has(name))
+      .map((name) => ({
+        name,
+        reference: { description: "", source: sources.find((row) => row.name === name) },
+      })),
     remainingXp: remainingExperience(experienceEntries, rulesSnapshot?.data),
     spentXp: spentExperience(experienceEntries),
     traitPriceContext: {
@@ -486,6 +590,7 @@ export async function readCharacter(
     initialSchool: initialSchool && { name: initialSchool.name },
     summary: summary && {
       ...summary,
+      katas: [...new Set([...summary.katas, ...katas.map(({ kata }) => kata.name)])],
       attributes: current?.scores ?? summary.attributes,
       rings: current?.rings ?? summary.rings,
       insight: current?.insight ?? summary.insight,
@@ -514,10 +619,6 @@ export async function readCharacter(
             ? { sourcebook: entry.sourcebook.name, page: entry.sourcePage }
             : sources.find((source) => source.name === entry.name),
       })),
-      spells: referenceIndex(
-        spells.map(({ spell }) => spell),
-        paginatedReference,
-      ),
       katas: referenceIndex(
         katas.map(({ kata }) => kata),
         paginatedReference,
@@ -565,14 +666,19 @@ function buildFinalData(
     ...result.spells,
     ...result.katas,
   ].map(({ name, source }) => ({ name, ...source }));
-  return finalSnapshotSchema.parse({ draft, summary, sources });
+  return finalSnapshotSchema.parse({
+    draft,
+    summary,
+    sources,
+    chooseStartingSpells: catalog.school?.types.includes("SHUGENJA") ? true : undefined,
+  });
 }
 
 async function writeFinalizedCharacter(
   tx: Prisma.TransactionClient,
   characterId: string,
   result: Evaluation,
-  choices: SaveRequest["draft"],
+  choices: StoredDraftChoices,
 ) {
   const entries: Prisma.CharacterExperienceEntryCreateManyInput[] = [];
   function recordExperience(
@@ -679,12 +785,23 @@ async function writeFinalizedCharacter(
 }
 
 export async function saveCharacter(ownerId: string, request: SaveRequest) {
-  const { id, draft, revision, finalize } = request;
+  const { id, revision, startingXp } = request;
+  const previous = revision ? new Date(revision) : null;
+  const stored = revision ? await readDraft(ownerId, id) : null;
+  const conflict = {
+    ok: false as const,
+    issues: [
+      "Cette création a déjà été enregistrée ou a changé. Retrouvez-la dans « Mes personnages ».",
+    ],
+  };
+  if (revision && stored?.revision !== revision) return conflict;
+  const draft = { ...emptyDraft, ...stored?.draft, ...request.draft };
+  if (stored && getTrainingKey(stored.draft) !== getTrainingKey(draft)) draft.spells = {};
+
   const origins = await loadOriginCatalog();
   const origin = evaluateOrigin(origins, draft);
-  const catalog =
-    finalize && !origin.issues.length ? await loadCreationCatalog(origins, draft) : null;
-  if (finalize && !catalog) return { ok: false as const, issues: origin.issues };
+  const catalog = await loadCreationCatalog(origins, draft);
+  if (!catalog) return { ok: false as const, issues: origin.issues };
 
   const references = {
     affiliationId: origins.affiliations.find((row) => row.id === draft.affiliationId)?.id ?? null,
@@ -696,14 +813,7 @@ export async function saveCharacter(ownerId: string, request: SaveRequest) {
   };
   const agreement =
     origin.agreementKey && draft.agreement === origin.agreementKey ? origin.agreementKey : "";
-  const previous = revision ? new Date(revision) : null;
   const updatedAt = new Date(Math.max(Date.now(), previous ? previous.getTime() + 1 : 0));
-  const conflict = {
-    ok: false as const,
-    issues: [
-      "Ce brouillon a changé ou n’est plus disponible. Rechargez-le depuis « Mes personnages ».",
-    ],
-  };
 
   return prisma.$transaction(async (tx) => {
     const campaign = draft.campaignId
@@ -714,10 +824,11 @@ export async function saveCharacter(ownerId: string, request: SaveRequest) {
       : null;
     if (draft.campaignId && !campaign)
       return { ok: false as const, issues: ["Cette campagne est indisponible."] };
-    const result = catalog
-      ? evaluateCreation(origins, catalog, draft, campaign?.disadvantageCreditLimit)
-      : null;
-    if (result?.issues.length) return { ok: false as const, issues: result.issues };
+    const result = evaluateCreation(origins, catalog, draft, campaign?.disadvantageCreditLimit, {
+      startingXp,
+      deferSpells: true,
+    });
+    if (result.issues.length) return { ok: false as const, issues: result.issues };
 
     const current = previous
       ? await tx.character.findFirst({
@@ -742,7 +853,7 @@ export async function saveCharacter(ownerId: string, request: SaveRequest) {
       name: draft.name || null,
       notes: draft.notes || null,
       settingYear: draft.settingYear ? Number(draft.settingYear) : null,
-      finalizedAt: finalize ? updatedAt : null,
+      finalizedAt: updatedAt,
       updatedAt,
     };
     if (previous) {
@@ -758,23 +869,13 @@ export async function saveCharacter(ownerId: string, request: SaveRequest) {
       });
       if (created.count !== 1) return conflict;
     }
-    const finalData = result && catalog ? buildFinalData(result, catalog, snapshot) : snapshot;
+    const finalData = buildFinalData(result, catalog, snapshot);
     await tx.characterRulesSnapshot.upsert({
       where: { characterId: id },
       create: { characterId: id, schemaVersion: 1, data: finalData },
       update: { schemaVersion: 1, data: finalData },
     });
-    if (result) await writeFinalizedCharacter(tx, id, result, draft);
-    // Nested writes also update the character timestamp.
-    const committed = await tx.character.findUniqueOrThrow({
-      where: { id },
-      select: { updatedAt: true },
-    });
-    return {
-      ok: true as const,
-      id,
-      revision: committed.updatedAt.toISOString(),
-      finalized: finalize,
-    };
+    await writeFinalizedCharacter(tx, id, result, draft);
+    return { ok: true as const, id };
   });
 }

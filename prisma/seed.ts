@@ -1,7 +1,15 @@
 import "dotenv/config";
+import { z } from "zod";
 
 import { backfillSchoolSkills } from "./backfill-school-skills";
 import { frenchCoreCatalog as catalog } from "./data/l5r-4e-core/fr/catalog";
+import rawQuestions from "./data/l5r-4e-core/fr/twenty-questions.json";
+
+const questions = z
+  .array(z.strictObject({ title: z.string().min(1), description: z.string().min(1) }))
+  .length(20)
+  .parse(rawQuestions)
+  .map((question, index) => ({ ...question, position: index + 1 }));
 
 async function seedFrenchCatalog() {
   const { prisma } = await import("../src/lib/prisma");
@@ -46,6 +54,11 @@ async function seedFrenchCatalog() {
           }),
         ];
 
+        const questionRows = await tx.characterQuestion.createMany({
+          data: questions,
+          skipDuplicates: true,
+        });
+
         return [
           { table: "Sourcebook", fichiers: catalog.sourcebooks.length, insérés: books.count },
           { table: "Affiliation", fichiers: catalog.affiliations.length, insérés: factions.count },
@@ -78,6 +91,11 @@ async function seedFrenchCatalog() {
             table: "CharacterTrait",
             fichiers: catalog.characterTraits.length,
             insérés: traitRows.count,
+          },
+          {
+            table: "CharacterQuestion",
+            fichiers: questions.length,
+            insérés: questionRows.count,
           },
           ...(await backfillSchoolSkills(tx)),
         ];

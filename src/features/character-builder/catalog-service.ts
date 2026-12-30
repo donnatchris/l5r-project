@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { Ring } from "@/generated/prisma/enums";
+import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { loadSchoolSkills } from "@/lib/skill-catalog";
 import type {
@@ -18,6 +18,7 @@ import {
 } from "@/rules-engine/creation/catalog-schemas";
 import { evaluateOrigin } from "@/rules-engine/creation/origin-rules";
 import { skillMasteryEffectsSchema } from "@/rules-engine/creation/skill-schemas";
+import { getSchoolAffinityChoice, schoolAffinitySchema } from "@/rules-engine/spell-rules";
 
 const orderByName = { name: "asc" } as const;
 const identity = { id: true, slug: true, name: true } as const;
@@ -31,7 +32,6 @@ const equipmentSchema = z.object({
   items: z.array(z.string().min(1)),
   currency: z.partialRecord(z.enum(["koku", "bu", "zeni"]), z.int().positive()).optional(),
 });
-const affinitySchema = z.object({ affinity: z.enum(Ring), deficiency: z.enum(Ring) });
 
 export function source(row: {
   sourcebook: { name: string };
@@ -188,9 +188,92 @@ export async function loadTraitCatalog() {
   }));
 }
 
+export async function loadSpellCatalog(
+  db: Prisma.TransactionClient = prisma,
+): Promise<CreationCatalog["spells"]> {
+  const spells = await db.spell.findMany({
+    where: { sourcebook: { isCore: true } },
+    orderBy: orderByName,
+    select: {
+      ...identity,
+      ...printedSource,
+      rings: true,
+      tradition: true,
+      masteryLevel: true,
+      prerequisites: true,
+    },
+  });
+  return spells.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    rings: row.rings,
+    tradition: row.tradition,
+    masteryLevel: row.masteryLevel,
+    source: source(row),
+    prerequisites:
+      row.prerequisites == null ? undefined : catalogPrerequisitesSchema.parse(row.prerequisites),
+  }));
+}
+
+export async function loadKataCatalog(
+  db: Prisma.TransactionClient = prisma,
+): Promise<CreationCatalog["katas"]> {
+  const katas = await db.kata.findMany({
+    where: { sourcebook: { isCore: true } },
+    orderBy: orderByName,
+    select: {
+      ...identity,
+      ...printedSource,
+      ring: true,
+      masteryLevel: true,
+      schoolAccess: true,
+      prerequisites: true,
+      schools: {
+        select: {
+          schoolId: true,
+          school: {
+            select: {
+              affiliations: {
+                where: { kind: "LISTED" },
+                select: { affiliationId: true },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+  return katas.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    ring: row.ring,
+    masteryLevel: row.masteryLevel,
+    schoolAccess: row.schoolAccess,
+    source: source(row),
+    listedSchoolIds: row.schools.map(({ schoolId }) => schoolId),
+    listedClanIds: [
+      ...new Set(
+        row.schools.flatMap(({ school }) =>
+          school.affiliations.map(({ affiliationId }) => affiliationId),
+        ),
+      ),
+    ],
+    prerequisites:
+      row.prerequisites == null ? undefined : catalogPrerequisitesSchema.parse(row.prerequisites),
+  }));
+}
+
+export async function loadTrainingOptions(origins: OriginCatalog, origin: OriginChoices) {
+  const catalog = await loadCreationCatalog(origins, origin, { trainingOnly: true });
+  return catalog && { school: catalog.school, skills: catalog.skills };
+}
+
 export async function loadCreationCatalog(
   originCatalog: OriginCatalog,
   origin: OriginChoices,
+  { trainingOnly = false } = {},
 ): Promise<CreationCatalog | null> {
   const selection = evaluateOrigin(originCatalog, origin);
   if (selection.issues.length) return null;
@@ -235,56 +318,12 @@ export async function loadCreationCatalog(
         },
       },
     }),
-    loadTraitCatalog(),
-    schoolTypes.includes("SHUGENJA")
-      ? prisma.spell.findMany({
-          where: { sourcebook: { isCore: true } },
-          orderBy: orderByName,
-          select: {
-            ...identity,
-            ...printedSource,
-            rings: true,
-            tradition: true,
-            masteryLevel: true,
-            prerequisites: true,
-          },
-        })
-      : [],
-    schoolTypes.includes("BUSHI")
-      ? prisma.kata.findMany({
-          where: { sourcebook: { isCore: true } },
-          orderBy: orderByName,
-          select: {
-            ...identity,
-            ...printedSource,
-            ring: true,
-            masteryLevel: true,
-            schoolAccess: true,
-            prerequisites: true,
-            schools: {
-              select: {
-                schoolId: true,
-                school: {
-                  select: {
-                    affiliations: {
-                      where: { kind: "LISTED" },
-                      select: { affiliationId: true },
-                    },
-                  },
-                },
-              },
-            },
-          },
-        })
-      : [],
+    trainingOnly ? [] : loadTraitCatalog(),
+    !trainingOnly && schoolTypes.includes("SHUGENJA") ? loadSpellCatalog() : [],
+    !trainingOnly && schoolTypes.includes("BUSHI") ? loadKataCatalog() : [],
   ]);
-  const affinity = affinitySchema.safeParse(school?.affinityDeficiency);
-  const affinityChoice =
-    school?.slug === "isawa-shugenja-school"
-      ? "ANY"
-      : school?.slug === "chuda-shugenja-school"
-        ? "CHUDA"
-        : null;
+  const affinity = schoolAffinitySchema.safeParse(school?.affinityDeficiency);
+  const affinityChoice = getSchoolAffinityChoice(school?.slug);
   const equipment =
     school?.startingEquipment == null
       ? { items: [], currency: {} }
@@ -358,35 +397,7 @@ export async function loadCreationCatalog(
       })),
     })),
     traits,
-    spells: spells.map((row) => ({
-      id: row.id,
-      slug: row.slug,
-      name: row.name,
-      rings: row.rings,
-      tradition: row.tradition,
-      masteryLevel: row.masteryLevel,
-      source: source(row),
-      prerequisites:
-        row.prerequisites == null ? undefined : catalogPrerequisitesSchema.parse(row.prerequisites),
-    })),
-    katas: katas.map((row) => ({
-      id: row.id,
-      slug: row.slug,
-      name: row.name,
-      ring: row.ring,
-      masteryLevel: row.masteryLevel,
-      schoolAccess: row.schoolAccess,
-      source: source(row),
-      listedSchoolIds: row.schools.map(({ schoolId }) => schoolId),
-      listedClanIds: [
-        ...new Set(
-          row.schools.flatMap(({ school }) =>
-            school.affiliations.map(({ affiliationId }) => affiliationId),
-          ),
-        ),
-      ],
-      prerequisites:
-        row.prerequisites == null ? undefined : catalogPrerequisitesSchema.parse(row.prerequisites),
-    })),
+    spells,
+    katas,
   };
 }

@@ -4,6 +4,7 @@ import { useFormContext } from "react-hook-form";
 
 import { Input } from "@/components/ui/input";
 import type { OriginCatalog } from "@/rules-engine/creation/character-catalog";
+import { getTrainingKey } from "@/rules-engine/creation/character-rules";
 import type { CharacterDraft } from "@/rules-engine/creation/character-schema";
 import {
   eligibleFamilies,
@@ -22,7 +23,7 @@ export function OriginFields({
   catalog: OriginCatalog;
   draft: CharacterDraft;
 }) {
-  const { register, setValue } = useFormContext<CharacterDraft>();
+  const { getValues, register, setValue } = useFormContext<CharacterDraft>();
   const ronin = isTrueRonin(draft.path);
   const affiliations = catalog.affiliations.filter(({ slug, kind }) =>
     ronin
@@ -40,8 +41,16 @@ export function OriginFields({
   const schoolUnavailable = draft.schoolId && !schools.some(({ id }) => id === draft.schoolId);
 
   function changeOrigin(update: () => void) {
+    const previousTraining = getTrainingKey(getValues());
     update();
     setValue("agreement", "", { shouldDirty: true });
+    const training = getTrainingKey(getValues());
+    if (previousTraining !== training) {
+      setValue("trainingKey", training, { shouldDirty: true });
+      setValue("schoolSkills", {}, { shouldDirty: true });
+      setValue("equipment", {}, { shouldDirty: true });
+      setValue("affinity", "", { shouldDirty: true });
+    }
   }
 
   return (
@@ -52,20 +61,22 @@ export function OriginFields({
           value={draft.path}
           onChange={(event) => {
             const path = event.target.value as CharacterDraft["path"];
-            changeOrigin(() => setValue("path", path, { shouldDirty: true }));
-            if (isTrueRonin(path) !== ronin) {
-              setValue(
-                "affiliationId",
-                isTrueRonin(path)
-                  ? (catalog.affiliations.find(({ slug }) => slug === "ronin")?.id ?? "")
-                  : "",
-                { shouldDirty: true },
-              );
-              setValue("familyProfileId", "", { shouldDirty: true });
-              setValue("schoolId", "", { shouldDirty: true });
-              setValue("schoolException", "", { shouldDirty: true });
-            }
-            if (path === "RONIN_WITHOUT_SCHOOL") setValue("schoolId", "", { shouldDirty: true });
+            changeOrigin(() => {
+              setValue("path", path, { shouldDirty: true });
+              if (isTrueRonin(path) !== ronin) {
+                setValue(
+                  "affiliationId",
+                  isTrueRonin(path)
+                    ? (catalog.affiliations.find(({ slug }) => slug === "ronin")?.id ?? "")
+                    : "",
+                  { shouldDirty: true },
+                );
+                setValue("familyProfileId", "", { shouldDirty: true });
+                setValue("schoolId", "", { shouldDirty: true });
+                setValue("schoolException", "", { shouldDirty: true });
+              }
+              if (path === "RONIN_WITHOUT_SCHOOL") setValue("schoolId", "", { shouldDirty: true });
+            });
           }}
         >
           <option value="STANDARD">Personnage affilié</option>

@@ -707,11 +707,13 @@ model Character {
     creationChoices    CharacterCreationChoice[]
     schoolSteps        CharacterSchoolStep[]
     spells             CharacterSpell[]
+    spellSlotUses      CharacterSpellSlotUse[]
     katas              CharacterKata[]
     equipment          CharacterEquipment[]
     resources          CharacterResource[]
     experienceEntries  CharacterExperienceEntry[]
     rulesSnapshot      CharacterRulesSnapshot?
+    questionAnswers    CharacterQuestionAnswer[]
 
     // A null finalization date identifies a draft.
     finalizedAt DateTime?
@@ -723,6 +725,24 @@ model Character {
     @@index([affiliationId])
     @@index([familyProfileId, affiliationId])
     @@index([initialSchoolId])
+}
+
+model CharacterQuestion {
+    position    Int                       @id
+    title       String
+    description String
+    answers     CharacterQuestionAnswer[]
+}
+
+model CharacterQuestionAnswer {
+    characterId      String
+    questionPosition Int
+    text             String
+    character        Character         @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    question         CharacterQuestion @relation(fields: [questionPosition], references: [position], onDelete: Restrict)
+
+    @@id([characterId, questionPosition])
+    @@index([questionPosition])
 }
 
 model CharacterExperienceEntry {
@@ -882,6 +902,15 @@ model CharacterSpell {
     @@id([characterId, spellId])
     @@unique([characterId, experienceEntryId])
     @@index([spellId])
+}
+
+model CharacterSpellSlotUse {
+    characterId String
+    ring        Ring
+    position    Int
+    character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+    @@id([characterId, ring, position])
 }
 
 model CharacterKata {

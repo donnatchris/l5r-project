@@ -4,10 +4,13 @@ import { useId, useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 
 import { showToast } from "@/components/ui/sonner";
+import type { Ring } from "@/generated/prisma/enums";
+import { ringLabels } from "@/features/character-builder/components/fields";
 import { skillEmphasisRule } from "@/rules-engine/creation/skill-rules";
 import type { EmphasisChoice, Step } from "@/rules-engine/progression/sheet-draft";
+import { canMarkSpellSlot } from "@/rules-engine/spell-rules";
 
-import { changeVoidPointsAction } from "./actions";
+import { changeSpellSlotAction, changeVoidPointsAction } from "./actions";
 import styles from "./character-sheet.module.css";
 
 export function Stepper({
@@ -71,6 +74,70 @@ export function VoidPoints({
     <Stepper label="Points de Vide" disabled={disabled || pending} step={adjust}>
       {value ?? "—"}
     </Stepper>
+  );
+}
+
+export function SpellSlots({
+  id,
+  ring,
+  capacity,
+  usedPositions,
+  disabled,
+}: {
+  id: string;
+  ring: Ring;
+  capacity: number | null;
+  usedPositions: number[];
+  disabled: boolean;
+}) {
+  const [pending, setPending] = useState(false);
+  const positions = [
+    ...Array.from({ length: capacity ?? 0 }, (_, index) => index + 1),
+    ...usedPositions.filter((position) => position > (capacity ?? 0)),
+  ];
+
+  async function change(position: number, used: boolean) {
+    setPending(true);
+    try {
+      const result = await changeSpellSlotAction(id, { ring, position, used });
+      if (result.error) showToast(result.error, "error");
+    } catch {
+      showToast("L’emplacement de sort n’a pas pu être modifié. Réessayez.", "error");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <fieldset className={styles.spellSlots} disabled={disabled || pending}>
+      <legend>Emplacements de sorts</legend>
+      <div className={styles.spellSlotControls}>
+        <span aria-live="polite">
+          {capacity === null
+            ? "Capacité indisponible"
+            : `${usedPositions.length}/${capacity} utilisés`}
+        </span>
+        {positions.map((position) => {
+          const checked = usedPositions.includes(position);
+          const excess = capacity !== null && position > capacity;
+          const label = `Emplacement ${ringLabels[ring]} ${position}${excess ? " (hors capacité)" : ""}`;
+          return (
+            <label key={position} className={styles.spellSlotBox} title={label}>
+              <input
+                type="checkbox"
+                aria-label={label}
+                checked={checked}
+                disabled={!checked && !canMarkSpellSlot(capacity, position, usedPositions.length)}
+                onChange={(event) => change(position, event.target.checked)}
+              />
+            </label>
+          );
+        })}
+      </div>
+      {ring === "VOID" && (
+        <p className={styles.spellSlotNote}>Réserve utilisable pour tous les éléments.</p>
+      )}
+    </fieldset>
   );
 }
 

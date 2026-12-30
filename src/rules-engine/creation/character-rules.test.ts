@@ -578,3 +578,14 @@ test("les conditions de variantes et la phase d’acquisition bloquent les choix
   );
   assert.ok(yomi.issues.some((issue) => /Héritage.*incompatible/.test(issue)));
 });
+
+test("le budget initial est personnalisable dès la création de la fiche", () => {
+  const result = evaluateCreation(origins, catalog, standard, undefined, {
+    startingXp: 17,
+    deferSpells: true,
+  });
+  assert.deepEqual(result.issues, []);
+  assert.equal(result.initialBudget, 17);
+  assert.equal(result.remaining, 17);
+  assert.deepEqual(result.skillPurchases, []);
+});

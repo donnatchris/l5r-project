@@ -4,31 +4,36 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { ArrowLeft } from "lucide-react";
 
 import { listCampaigns } from "@/features/campaigns/campaign-service";
 import {
-  loadCreationCatalog,
+  loadTrainingOptions,
   loadOriginCatalog,
 } from "@/features/character-builder/catalog-service";
 import { readDraft } from "@/features/character-builder/character-service";
 import { CharacterForm } from "@/features/character-builder/components/character-form";
+import styles from "@/features/character-builder/components/character-builder.module.css";
 import { auth } from "@/lib/auth";
 import { emptyDraft } from "@/rules-engine/creation/character-schema";
+import { cinzel } from "@/app/fonts";
 
 export const metadata: Metadata = { title: "Création de personnage · La Légende des Cinq Anneaux" };
 
 export default function BuilderPage({ searchParams }: PageProps<"/character-builder">) {
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-8">
-      <Link href="/personnages" className="text-sm text-primary hover:underline">
-        Mes personnages
-      </Link>
-      <h1 className="mt-2 mb-6 font-serif text-4xl tracking-tight sm:text-5xl">
-        Créer un personnage
-      </h1>
+    <main className={styles.page}>
+      <header className={styles.hero}>
+        <Link href="/personnages" className={styles.back}>
+          <ArrowLeft aria-hidden="true" size={16} />
+          Mes personnages
+        </Link>
+        <h1 className={cinzel.className}>Créer un personnage</h1>
+        <p>Choisissez son nom, ses origines et sa formation à Rokugan.</p>
+      </header>
       <Suspense
         fallback={
-          <p role="status" className="text-sm text-muted-foreground">
+          <p role="status" className={styles.notice}>
             Chargement du catalogue…
           </p>
         }
@@ -53,9 +58,14 @@ async function BuilderContent({
     listCampaigns(session.user.id),
   ]);
   if (draft && !stored) notFound();
-  if (!origins.affiliations.length) return <p role="status">Le catalogue de création est vide.</p>;
+  if (!origins.affiliations.length)
+    return (
+      <p role="status" className={styles.notice}>
+        Le catalogue de création est vide.
+      </p>
+    );
   const initial = stored ?? { id: randomUUID(), revision: null, draft: emptyDraft };
-  const initialOptions = stored ? await loadCreationCatalog(origins, initial.draft) : null;
+  const initialOptions = stored ? await loadTrainingOptions(origins, initial.draft) : null;
   return (
     <CharacterForm
       key={stored?.id ?? "new"}

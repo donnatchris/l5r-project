@@ -1,12 +1,24 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
+import type { KataOption } from "@/rules-engine/creation/character-catalog";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { readCharacter } from "@/features/character-builder/character-service";
+import { loadKataCatalog, loadSpellCatalog } from "@/features/character-builder/catalog-service";
+import {
+  addStartingSpellChoices,
+  evaluateStartingSpellChoices,
+} from "@/rules-engine/creation/character-rules";
+import { finalSnapshotSchema, readCharacter } from "@/features/character-builder/character-service";
 import { rankCorrectionsSchema } from "@/rules-engine/progression/sheet-training";
 import { skillMasteryEffectsSchema } from "@/rules-engine/creation/skill-schemas";
 import { skillEmphasisRule } from "@/rules-engine/creation/skill-rules";
+import {
+  canMarkSpellSlot,
+  getNextSpellSlot,
+  getSpellSlotCapacity,
+  getSpellSlotReserves,
+} from "@/rules-engine/spell-rules";
 import {
   previewSheetDraft,
   type DraftSkill,
@@ -20,7 +32,12 @@ import {
   schoolDecreaseIssue,
 } from "@/features/character-progression/school-service";
 
-import type { SaveSheetRequest, SheetEditResult } from "./schemas";
+import type {
+  ChangeSpellSlotRequest,
+  SaveSheetRequest,
+  SheetEditResult,
+  SpendSpellCastRequest,
+} from "./schemas";
 
 class SheetEditError extends Error {}
 
@@ -52,6 +69,8 @@ export function sheetDraftBase(
   character: Pick<
     Character,
     | "name"
+    | "notes"
+    | "questionAnswers"
     | "honor"
     | "glory"
     | "status"
@@ -59,14 +78,20 @@ export function sheetDraftBase(
     | "spentXp"
     | "draftTraining"
     | "rankPricingTraits"
+    | "kataTraining"
   >,
   catalog: DraftSkill[],
+  kataCatalog: KataOption[] = [],
 ): SheetDraftBase {
   function tenths(score: Character["honor"]) {
     return score === null ? null : Math.round(score.toNumber() * 10);
   }
   return {
     name: character.name,
+    notes: character.notes,
+    questionAnswers: Object.fromEntries(
+      character.questionAnswers.map(({ questionPosition, text }) => [questionPosition, text]),
+    ),
     social: {
       honor: tenths(character.honor),
       glory: tenths(character.glory),
@@ -75,6 +100,11 @@ export function sheetDraftBase(
     remainingXp: character.remainingXp,
     spentXp: character.spentXp,
     traits: character.rankPricingTraits,
+    katas: character.kataTraining && {
+      access: character.kataTraining,
+      prerequisites: character.kataTraining,
+      catalog: kataCatalog.filter(({ id }) => !character.kataTraining?.knownIds.includes(id)),
+    },
     training: character.draftTraining ? { ...character.draftTraining, catalog } : null,
   };
 }
@@ -103,7 +133,9 @@ export async function saveSheet(
       const character = await readCharacter(ownerId, characterId, tx);
       if (!character) throw new SheetEditError("Cette fiche est indisponible.");
       const catalog = Object.keys(draft.skills).length ? await sheetSkillOptions(tx) : [];
-      const base = sheetDraftBase(character, catalog);
+      const kataCatalog =
+        draft.katas?.length && character.kataTraining ? await loadKataCatalog(tx) : [];
+      const base = sheetDraftBase(character, catalog, kataCatalog);
       const plan = previewSheetDraft(base, draft);
       if (plan.error !== undefined) throw new SheetEditError(plan.error);
       if (!plan.dirty) throw new SheetEditError("Aucune modification à enregistrer.");
@@ -195,6 +227,11 @@ export async function saveSheet(
         }),
       );
 
+      const katas = plan.katas.map(({ id, name, masteryLevel }) => ({
+        characterId,
+        kataId: id,
+        experienceEntryId: purchase(masteryLevel, name),
+      }));
       if (ledger.length) await tx.characterExperienceEntry.createMany({ data: ledger });
       const neededSkills = new Set([...skills, ...emphases].map(({ skillId }) => skillId));
       if (neededSkills.size)
@@ -202,6 +239,7 @@ export async function saveSheet(
           data: [...neededSkills].map((skillId) => ({ characterId, skillId })),
           skipDuplicates: true,
         });
+      if (katas.length) await tx.characterKata.createMany({ data: katas });
       if (attributes.length) await tx.characterAttributePurchase.createMany({ data: attributes });
       if (skills.length) await tx.characterSkillPurchase.createMany({ data: skills });
       if (emphases.length) await tx.characterSkillEmphasis.createMany({ data: emphases });
@@ -214,9 +252,62 @@ export async function saveSheet(
         snapshot = data;
       }
 
-      if (plan.nameChange !== undefined || Object.keys(draft.social).length) {
+      if (draft.startingSpells?.length) {
+        const starting = character.startingSpells;
+        const finalSnapshot = finalSnapshotSchema.safeParse(snapshot);
+        if (!starting || !finalSnapshot.success)
+          throw new SheetEditError("Les choix de sorts de départ sont indisponibles.");
+        const choices = addStartingSpellChoices(starting.choices, draft.startingSpells);
+        if (!choices)
+          throw new SheetEditError("Les sorts d’un groupe doivent partager le même élément.");
+        const spells = await loadSpellCatalog(tx);
+        const result = evaluateStartingSpellChoices(
+          { school: starting.school, spells },
+          { affinity: starting.affinity, spells: choices },
+          starting.traitSlugs,
+          character.honor?.toNumber() ?? null,
+          true,
+        );
+        if (result.issues.length) throw new SheetEditError(result.issues[0]);
+        const newSlugs = new Set(draft.startingSpells.map(({ slug }) => slug));
+        const learned = result.spells.filter(({ slug }) => newSlugs.has(slug));
+        if (
+          learned.length !== draft.startingSpells.length ||
+          character.spells.some(({ slug }) => newSlugs.has(slug))
+        )
+          throw new SheetEditError("Un sort sélectionné est déjà connu ou indisponible.");
+        await tx.characterSpell.createMany({
+          data: learned.map(({ id }) => ({ characterId, spellId: id })),
+        });
+        const data = finalSnapshot.data;
+        data.draft.choices.spells = choices;
+        data.summary.spells.push(...learned.map(({ name }) => name));
+        data.sources.push(...learned.map(({ name, source }) => ({ name, ...source })));
+        await tx.characterRulesSnapshot.update({ where: { characterId }, data: { data } });
+        snapshot = data;
+      }
+
+      for (const { position: questionPosition, text } of plan.answerChanges) {
+        const key = { characterId, questionPosition };
+        if (text) {
+          await tx.characterQuestionAnswer.upsert({
+            where: { characterId_questionPosition: key },
+            create: { ...key, text },
+            update: { text },
+          });
+        } else {
+          await tx.characterQuestionAnswer.deleteMany({ where: key });
+        }
+      }
+
+      if (
+        plan.nameChange !== undefined ||
+        plan.notesChange !== undefined ||
+        Object.keys(draft.social).length
+      ) {
         const data: Prisma.CharacterUpdateInput = { updatedAt };
         if (plan.nameChange !== undefined) data.name = plan.nameChange;
+        if (plan.notesChange !== undefined) data.notes = plan.notesChange || null;
         for (const score of ["honor", "glory", "status"] as const) {
           const value = draft.social[score];
           if (value !== undefined) data[score] = (value / 10).toFixed(1);
@@ -247,31 +338,116 @@ export async function saveSheet(
   }
 }
 
+async function lockSheetResources(
+  tx: Prisma.TransactionClient,
+  ownerId: string,
+  characterId: string,
+) {
+  const where = { id: characterId, ownerId, finalizedAt: { not: null } };
+  const original = await tx.character.findFirst({ where, select: { updatedAt: true } });
+  if (!original) return { error: "Cette fiche est indisponible." } as const;
+
+  // Serialize resource updates with sheet saves while leaving the draft revision unchanged.
+  const locked = await tx.character.updateMany({
+    where: { ...where, updatedAt: original.updatedAt },
+    data: { updatedAt: original.updatedAt },
+  });
+  if (!locked.count) return { error: "La fiche vient de changer. Réessayez." } as const;
+  return { where, updatedAt: original.updatedAt };
+}
+
 export async function changeVoidPoints(
   ownerId: string,
   characterId: string,
   delta: Step,
 ): Promise<SheetEditResult> {
   return prisma.$transaction(async (tx) => {
-    const where = { id: characterId, ownerId, finalizedAt: { not: null } };
-    const original = await tx.character.findFirst({ where, select: { updatedAt: true } });
-    if (!original) return { error: "Cette fiche est indisponible." };
-
-    // Serialize resource updates with sheet saves while leaving the draft revision unchanged.
-    const locked = await tx.character.updateMany({
-      where: { ...where, updatedAt: original.updatedAt },
-      data: { updatedAt: original.updatedAt },
+    const lock = await lockSheetResources(tx, ownerId, characterId);
+    if (lock.error) return { error: lock.error };
+    const latest = await tx.character.findFirstOrThrow({
+      where: lock.where,
+      select: { voidPoints: true },
     });
-    if (!locked.count) return { error: "La fiche vient de changer. Réessayez." };
-    const latest = await tx.character.findFirstOrThrow({ where, select: { voidPoints: true } });
     const next = (latest.voidPoints ?? 0) + delta;
     if (next < 0 || next > 2147483647)
       return { error: "Ce nombre de points de Vide est indisponible." };
 
     await tx.character.update({
       where: { id: characterId },
-      data: { voidPoints: next, updatedAt: original.updatedAt },
+      data: { voidPoints: next, updatedAt: lock.updatedAt },
     });
+    return {};
+  });
+}
+
+export async function changeSpellSlot(
+  ownerId: string,
+  characterId: string,
+  { ring, position, used }: ChangeSpellSlotRequest,
+): Promise<SheetEditResult> {
+  return prisma.$transaction(async (tx) => {
+    const lock = await lockSheetResources(tx, ownerId, characterId);
+    if (lock.error) return { error: lock.error };
+
+    const slot = { characterId, ring, position };
+    if (!used) {
+      await tx.characterSpellSlotUse.deleteMany({ where: slot });
+      return {};
+    }
+
+    const character = await readCharacter(ownerId, characterId, tx);
+    if (!character?.canUseSpellSlots)
+      return { error: "Cette fiche n’a pas d’emplacements de sorts." };
+    const usedSlots = character.spellSlotUses.filter((entry) => entry.ring === ring);
+    if (usedSlots.some((entry) => entry.position === position)) return {};
+
+    const capacity = getSpellSlotCapacity(character.summary?.rings[ring]);
+    if (!canMarkSpellSlot(capacity, position, usedSlots.length)) {
+      return { error: "Cet emplacement de sort est indisponible." };
+    }
+    await tx.characterSpellSlotUse.create({ data: slot });
+    return {};
+  });
+}
+
+export async function spendSpellCast(
+  ownerId: string,
+  characterId: string,
+  { spellId, element, slotRing, useVoid }: SpendSpellCastRequest,
+): Promise<SheetEditResult> {
+  if (!getSpellSlotReserves(element).includes(slotRing)) {
+    return { error: "Cette réserve ne peut pas servir à lancer ce sort." };
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const lock = await lockSheetResources(tx, ownerId, characterId);
+    if (lock.error) return { error: lock.error };
+
+    const character = await readCharacter(ownerId, characterId, tx);
+    if (
+      !character?.canUseSpellSlots ||
+      !character.spells.some(({ id, rings }) => id === spellId && rings.includes(element))
+    ) {
+      return { error: "Ce sort est indisponible pour cet élément." };
+    }
+
+    const capacity = getSpellSlotCapacity(character.summary?.rings[slotRing]);
+    const usedPositions = character.spellSlotUses
+      .filter(({ ring }) => ring === slotRing)
+      .map(({ position }) => position);
+    const position = getNextSpellSlot(capacity, usedPositions);
+    if (position === null) return { error: "Cette réserve n’a plus d’emplacement disponible." };
+    if (useVoid && (character.voidPoints ?? 0) < 1) {
+      return { error: "Il ne reste aucun point de Vide pour améliorer ce jet." };
+    }
+
+    await tx.characterSpellSlotUse.create({ data: { characterId, ring: slotRing, position } });
+    if (useVoid) {
+      await tx.character.update({
+        where: { id: characterId },
+        data: { voidPoints: { decrement: 1 }, updatedAt: lock.updatedAt },
+      });
+    }
     return {};
   });
 }

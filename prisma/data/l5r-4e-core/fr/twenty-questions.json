@@ -1,0 +1,82 @@
+[
+  {
+    "title": "Clan",
+    "description": "À quel clan votre personnage appartient-il ? Quelle influence ce clan exerce-t-il sur son identité, ses valeurs et sa vision du monde ?"
+  },
+  {
+    "title": "Famille",
+    "description": "À quelle famille votre personnage appartient-il ? Quelle place occupe-t-il au sein de celle-ci et quelles relations entretient-il avec ses membres ?"
+  },
+  {
+    "title": "École",
+    "description": "Dans quelle école votre personnage a-t-il été formé ? Comment cette formation a-t-elle influencé sa personnalité et sa manière d'agir ?"
+  },
+  {
+    "title": "Apparence",
+    "description": "Comment décririez-vous physiquement votre personnage ? Quels sont ses traits distinctifs, sa tenue vestimentaire et son allure générale ?"
+  },
+  {
+    "title": "Motivation principale",
+    "description": "Quelle est la motivation première de votre personnage ? Quel objectif poursuit-il par-dessus tout dans son existence ?"
+  },
+  {
+    "title": "Forces et faiblesses",
+    "description": "Quelle est la plus grande force de votre personnage ? Quelle est sa plus grande faiblesse ?"
+  },
+  {
+    "title": "Bushidō",
+    "description": "Que pense votre personnage du Bushidō ? Quels préceptes considère-t-il comme essentiels et lesquels éprouve-t-il des difficultés à respecter ?"
+  },
+  {
+    "title": "Opinion sur son clan",
+    "description": "Que pense votre personnage de son propre clan ? Adhère-t-il à ses traditions, à ses ambitions et à sa politique ?"
+  },
+  {
+    "title": "Relations avec les autres clans",
+    "description": "Votre personnage entretient-il des préjugés à l'égard des autres clans, familles ou groupes de Rokugan ? Quelles en sont les raisons ?"
+  },
+  {
+    "title": "Mariage",
+    "description": "Votre personnage est-il marié ? Est-il fiancé ou promis à quelqu'un ? Quelle est sa conception du mariage et de ses obligations conjugales ?"
+  },
+  {
+    "title": "Loyauté",
+    "description": "Envers qui ou envers quoi votre personnage éprouve-t-il la plus grande loyauté ? Jusqu'où serait-il prêt à aller pour cette personne ou cette cause ?"
+  },
+  {
+    "title": "Goûts et aversions",
+    "description": "Quelles sont les choses que votre personnage apprécie le plus et celles qu'il déteste le plus ?"
+  },
+  {
+    "title": "Manières et habitudes",
+    "description": "Votre personnage possède-t-il des habitudes, des manies, des expressions récurrentes ou des comportements caractéristiques ?"
+  },
+  {
+    "title": "Émotions",
+    "description": "Comment votre personnage réagit-il face aux émotions intenses ? Comment exprime-t-il sa colère, sa joie, sa tristesse ou sa peur ?"
+  },
+  {
+    "title": "Préjugés",
+    "description": "Comment votre personnage considère-t-il les différentes classes sociales de Rokugan et les personnes dont le statut diffère du sien ?"
+  },
+  {
+    "title": "Parents",
+    "description": "Quelles relations votre personnage entretient-il avec ses parents ? Quelle influence son éducation familiale a-t-elle exercée sur lui ?"
+  },
+  {
+    "title": "Souvenir marquant",
+    "description": "Quel est le souvenir le plus marquant de votre personnage ? Quel événement de son passé a profondément influencé celui qu'il est devenu ?"
+  },
+  {
+    "title": "Ambitions",
+    "description": "Quelles sont les ambitions de votre personnage ? Quelle place souhaite-t-il occuper dans l'Empire et quel héritage désire-t-il laisser ?"
+  },
+  {
+    "title": "Religion et spiritualité",
+    "description": "Quelle place la religion occupe-t-elle dans la vie de votre personnage ? Quelles sont ses croyances et ses relations avec les kami, les Fortunes et ses ancêtres ?"
+  },
+  {
+    "title": "Mort",
+    "description": "Comment votre personnage envisage-t-il sa propre mort ? Dans quelles circonstances souhaiterait-il mourir et pour quelle cause serait-il prêt à sacrifier sa vie ?"
+  }
+]

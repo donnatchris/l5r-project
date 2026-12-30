@@ -390,3 +390,31 @@ test("Fukurokujin demande une Connaissance et un malheur personnalisé doit êtr
     "ELIGIBLE",
   );
 });
+
+test("les choix incomplets conservent les sorts accordés et valident chaque sort sélectionné", () => {
+  const grants = startingSpells("isawa-shugenja-school");
+  const partial = { 3: isawaChoices[3].slice(0, 1), 4: isawaChoices[4].slice(0, 1) };
+  const result = evaluateStartingSpells(grants, coreCatalog.spells, partial, shugenja, true);
+  assert.deepEqual(result.issues, []);
+  assert.equal(result.granted.length, 5);
+  assert.ok(result.granted.includes("sense"));
+  assert.ok(result.granted.includes("blessed-wind"));
+  assert.ok(evaluateStartingSpells(grants, coreCatalog.spells, partial, shugenja).issues.length);
+
+  const invalid = evaluateStartingSpells(
+    grants,
+    coreCatalog.spells,
+    {
+      3: [{ spellSlug: "sense", ring: Ring.AIR }],
+      4: isawaChoices[3],
+      6: isawaChoices[6],
+    },
+    shugenja,
+    true,
+  );
+  assert.deepEqual(invalid.issues, [
+    { entryIndex: 3, code: "DUPLICATE_SPELL" },
+    { entryIndex: 4, code: "CHOICE_COUNT" },
+    { entryIndex: 6, code: "MISSING_GROUP" },
+  ]);
+});

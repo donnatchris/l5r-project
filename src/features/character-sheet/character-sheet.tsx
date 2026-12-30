@@ -1,716 +1,1188 @@
 "use client";
 
+import { Popover } from "@base-ui/react/popover";
 import {
-  ArrowLeft,
-  Award,
-  Crown,
-  ScrollText,
-  Sparkles,
-  Sun,
-  Swords,
-  ChevronDown,
-  CircleDot,
-  Flame,
-  GraduationCap,
-  Mountain,
-  Plus,
-  Waves,
-  Wind,
+	ArrowLeft,
+	Award,
+	Crown,
+	Dices,
+	ScrollText,
+	Sparkles,
+	Sun,
+	Swords,
+	ChevronDown,
+	CircleDot,
+	Flame,
+	GraduationCap,
+	Mountain,
+	Plus,
+	Waves,
+	Wind,
 } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
 import { cinzel } from "@/app/fonts";
+import { DiceRoller, SpendVoidContext, type DiceRollCost } from "@/components/dice-roller";
+import { getRankPool, getSkillDiceOptions } from "@/rules-engine/dice";
 import type {
-  CharacterEntryReference,
-  readCharacter,
+	CharacterEntryReference,
+	readCharacter,
 } from "@/features/character-builder/character-service";
-import { attributeLabels, ringLabels } from "@/features/character-builder/components/fields";
+import { Select, attributeLabels, ringLabels } from "@/features/character-builder/components/fields";
+import type { SpellOption } from "@/rules-engine/creation/character-catalog";
 import { ringTraits } from "@/rules-engine/creation/character-rules";
+import { characterNotesMaxLength } from "@/rules-engine/creation/character-schema";
 import { getSkillBaseRolls } from "@/rules-engine/creation/skill-rules";
+import type { CharacterQuestion } from "@/generated/prisma/client";
 import type { SheetDraftBase, Step } from "@/rules-engine/progression/sheet-draft";
+import {
+	getCastingSchoolRank,
+	getSpellAffinityModifier,
+	getSpellCastingPool,
+	getSpellSlotCapacity,
+	getSpellSlotReserves,
+	getSpellTargetNumber,
+} from "@/rules-engine/spell-rules";
 
-import { PurchaseControl, Stepper, VoidPoints } from "./edit-controls";
-import { SheetEditToolbar, useSheetEditor } from "./sheet-editor";
+import { changeVoidPointsAction, spendSpellCastAction } from "./actions";
+import { PurchaseControl, SpellSlots, Stepper, VoidPoints } from "./edit-controls";
+import { SheetCreationDialog, SheetEditToolbar, useSheetEditor } from "./sheet-editor";
 import { SheetLink } from "./sheet-navigation";
 import type { StepTarget } from "./schemas";
 import styles from "./character-sheet.module.css";
+import { StartingSpellPicker } from "./starting-spell-picker";
 import { PrintButton } from "./print-button";
 
 type Character = Omit<
-  NonNullable<Awaited<ReturnType<typeof readCharacter>>>,
-  "honor" | "glory" | "status" | "draftTraining" | "rankPricingTraits" | "updatedAt"
+	NonNullable<Awaited<ReturnType<typeof readCharacter>>>,
+	| "honor"
+	| "glory"
+	| "status"
+	| "draftTraining"
+	| "rankPricingTraits"
+	| "questionAnswers"
+	| "notes"
+	| "updatedAt"
 >;
 type StepFor = (target: StepTarget) => ((delta: Step) => void) | undefined;
 type Summary = NonNullable<Character["summary"]>;
 type SheetEntry = {
-  name: string;
-  reference?: CharacterEntryReference;
-  xpDelta?: number | null;
-  acquisitionNote?: string | null;
-  variant?: string;
-  schoolSkill?: boolean;
+	name: string;
+	reference?: CharacterEntryReference;
+	xpDelta?: number | null;
+	acquisitionNote?: string | null;
+	variant?: string;
 };
 
 // Original typographic seals keyed by the catalog slug.
 const affiliationSeals = new Map([
-  ["crab-clan", { accent: "#547aa6", seal: "蟹" }],
-  ["crane-clan", { accent: "#75aec9", seal: "鶴" }],
-  ["dragon-clan", { accent: "#639778", seal: "龍" }],
-  ["lion-clan", { accent: "#ba9345", seal: "獅" }],
-  ["mantis-clan", { accent: "#448e86", seal: "螳" }],
-  ["phoenix-clan", { accent: "#c7774b", seal: "鳳" }],
-  ["scorpion-clan", { accent: "#b5485c", seal: "蠍" }],
-  ["unicorn-clan", { accent: "#9876b2", seal: "麒" }],
-  ["spider-clan", { accent: "#786e81", seal: "蛛" }],
-  ["badger-clan", { accent: "#8a8580", seal: "狢" }],
-  ["bat-clan", { accent: "#776daf", seal: "蝠" }],
-  ["boar-clan", { accent: "#998050", seal: "猪" }],
-  ["dragonfly-clan", { accent: "#6296ae", seal: "蜻" }],
-  ["falcon-clan", { accent: "#73926c", seal: "隼" }],
-  ["fox-clan", { accent: "#b67449", seal: "狐" }],
-  ["hare-clan", { accent: "#ad6577", seal: "兎" }],
-  ["monkey-clan", { accent: "#bc8e52", seal: "猿" }],
-  ["oriole-clan", { accent: "#ad934b", seal: "黄" }],
-  ["ox-clan", { accent: "#917164", seal: "牛" }],
-  ["snake-clan", { accent: "#6f8f64", seal: "蛇" }],
-  ["sparrow-clan", { accent: "#9d806c", seal: "雀" }],
-  ["tortoise-clan", { accent: "#738c73", seal: "亀" }],
-  ["centipede-clan", { accent: "#bb8052", seal: "蜈" }],
-  ["wasp-clan", { accent: "#bd9845", seal: "蜂" }],
-  ["imperial-families", { accent: "#638c70", seal: "帝" }],
-  ["brotherhood-of-shinsei", { accent: "#9b865f", seal: "道" }],
+	["crab-clan", { accent: "#547aa6", seal: "蟹" }],
+	["crane-clan", { accent: "#75aec9", seal: "鶴" }],
+	["dragon-clan", { accent: "#639778", seal: "龍" }],
+	["lion-clan", { accent: "#ba9345", seal: "獅" }],
+	["mantis-clan", { accent: "#448e86", seal: "螳" }],
+	["phoenix-clan", { accent: "#c7774b", seal: "鳳" }],
+	["scorpion-clan", { accent: "#b5485c", seal: "蠍" }],
+	["unicorn-clan", { accent: "#9876b2", seal: "麒" }],
+	["spider-clan", { accent: "#786e81", seal: "蛛" }],
+	["badger-clan", { accent: "#8a8580", seal: "狢" }],
+	["bat-clan", { accent: "#776daf", seal: "蝠" }],
+	["boar-clan", { accent: "#998050", seal: "猪" }],
+	["dragonfly-clan", { accent: "#6296ae", seal: "蜻" }],
+	["falcon-clan", { accent: "#73926c", seal: "隼" }],
+	["fox-clan", { accent: "#b67449", seal: "狐" }],
+	["hare-clan", { accent: "#ad6577", seal: "兎" }],
+	["monkey-clan", { accent: "#bc8e52", seal: "猿" }],
+	["oriole-clan", { accent: "#ad934b", seal: "黄" }],
+	["ox-clan", { accent: "#917164", seal: "牛" }],
+	["snake-clan", { accent: "#6f8f64", seal: "蛇" }],
+	["sparrow-clan", { accent: "#9d806c", seal: "雀" }],
+	["tortoise-clan", { accent: "#738c73", seal: "亀" }],
+	["centipede-clan", { accent: "#bb8052", seal: "蜈" }],
+	["wasp-clan", { accent: "#bd9845", seal: "蜂" }],
+	["imperial-families", { accent: "#638c70", seal: "帝" }],
+	["brotherhood-of-shinsei", { accent: "#9b865f", seal: "道" }],
 ]);
 
 const ringDisplay = [
-  { key: "AIR", icon: Wind, color: "#387c79" },
-  { key: "EARTH", icon: Mountain, color: "#89652e" },
-  { key: "FIRE", icon: Flame, color: "#ae402d" },
-  { key: "WATER", icon: Waves, color: "#326599" },
-  { key: "VOID", icon: CircleDot, color: "#705489" },
+	{ key: "AIR", icon: Wind, color: "#387c79" },
+	{ key: "EARTH", icon: Mountain, color: "#89652e" },
+	{ key: "FIRE", icon: Flame, color: "#ae402d" },
+	{ key: "WATER", icon: Waves, color: "#326599" },
+	{ key: "VOID", icon: CircleDot, color: "#705489" },
 ] as const;
 
+const universalSpellSlugs = ["commune", "sense", "summon"];
+
 const socialScoreFormat = new Intl.NumberFormat("fr-FR", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
+	minimumFractionDigits: 1,
+	maximumFractionDigits: 1,
 });
 
 export function CharacterSheet({
-  id,
-  character,
-  base,
-  revision,
+	id,
+	character,
+	base,
+	revision,
+	afterCreation,
+	spellCatalog,
+	questions,
 }: {
-  id: string;
-  character: Character;
-  base: SheetDraftBase;
-  revision: string;
+	id: string;
+	character: Character;
+	base: SheetDraftBase;
+	revision: string;
+	afterCreation: boolean;
+	spellCatalog: SpellOption[];
+	questions: CharacterQuestion[];
 }) {
-  const {
-    affiliation,
-    familyProfile,
-    initialSchool,
-    equipment,
-    resources,
-    traits,
-    disadvantageCredit,
-    references,
-    sources,
-    notes,
-  } = character;
-  const editor = useSheetEditor(id, base, revision);
-  const preview = editor.preview;
-  const stepFor: StepFor = (target) =>
-    editor.active ? (delta) => editor.step(target, delta) : undefined;
-  const social = preview?.social ?? base.social;
-  const remainingXp = preview?.remainingXp ?? character.remainingXp;
-  const attributes = preview?.attributes ?? character.summary?.attributes;
-  const effectiveAttributes = { ...attributes };
-  for (const attribute of character.weaknesses) {
-    if (effectiveAttributes[attribute] !== undefined) effectiveAttributes[attribute]--;
-  }
-  const summary =
-    character.summary && preview?.rings && preview.insight
-      ? {
-          ...character.summary,
-          ...preview.insight,
-          attributes: preview.attributes,
-          rings: preview.rings,
-          skills: [
-            ...preview.acquired.map((skill) => ({
-              id: skill.id,
-              name: skill.name,
-              rank: skill.rank,
-              schoolSkill: skill.schoolSkill,
-              emphases: skill.selectedEmphases,
-              availableEmphases: skill.emphases.filter(
-                ({ name }) => !skill.selectedEmphases.includes(name),
-              ),
-              openEmphasis: skill.emphasisMode === "OPEN",
-              rolls: getSkillBaseRolls(skill.usualAttributes, effectiveAttributes, skill.rank),
-            })),
-            ...character.summary.skills.filter(({ id }) => id === null),
-          ].sort(
-            (a, b) =>
-              Number(b.schoolSkill) - Number(a.schoolSkill) || a.name.localeCompare(b.name, "fr"),
-          ),
-        }
-      : character.summary;
-  const acquiredIds = new Set(summary?.skills.map(({ id }) => id));
-  const skillOptions = editor.catalog.filter(({ id }) => !acquiredIds.has(id));
-  const name = character.name || "Personnage sans nom";
-  const headingName = editor.active ? editor.name.trim() || name : name;
-  const { accent, seal } = affiliationSeals.get(affiliation?.slug ?? "") ?? { accent: "#9b8a73" };
-  const socialStats = [
-    { label: "Honneur", score: "honor", icon: Award },
-    { label: "Gloire", score: "glory", icon: Sun },
-    { label: "Statut", score: "status", icon: Crown },
-  ] as const;
-  const advantages: SheetEntry[] = [];
-  const disadvantages: SheetEntry[] = [];
-  for (const { name, kind, points, reference, acquisitionNote, variant } of traits) {
-    if (kind === "ADVANTAGE") {
-      advantages.push({
-        name,
-        reference,
-        acquisitionNote,
-        variant,
-        xpDelta: points === null ? null : -points,
-      });
-    } else {
-      disadvantages.push({ name, reference, acquisitionNote, variant, xpDelta: points });
-    }
-  }
-  const listedCredit = disadvantages.reduce((total, { xpDelta }) => total + (xpDelta ?? 0), 0);
-  const training = [
-    { title: "Techniques", entries: referencedEntries(summary?.techniques, references.techniques) },
-    { title: "Katas", entries: referencedEntries(summary?.katas, references.katas) },
-    { title: "Sorts", entries: referencedEntries(summary?.spells, references.spells) },
-  ].filter(({ entries }) => entries.length > 0);
-  const hasEquipment = equipment.length > 0 || resources.length > 0;
+	const {
+		affiliation,
+		familyProfile,
+		initialSchool,
+		equipment,
+		resources,
+		traits,
+		disadvantageCredit,
+		references,
+		sources,
+	} = character;
+	const editor = useSheetEditor(id, base, revision, afterCreation);
+	const preview = editor.preview;
+	const stepFor: StepFor = (target) =>
+		editor.active ? (delta) => editor.step(target, delta) : undefined;
+	const social = preview?.social ?? base.social;
+	const remainingXp = preview?.remainingXp ?? character.remainingXp;
+	const attributes = preview?.attributes ?? character.summary?.attributes;
+	const effectiveAttributes = { ...attributes };
+	for (const attribute of character.weaknesses) {
+		if (effectiveAttributes[attribute] !== undefined) effectiveAttributes[attribute]--;
+	}
+	const summary =
+		character.summary && preview?.rings && preview.insight
+			? {
+				...character.summary,
+				...preview.insight,
+				attributes: preview.attributes,
+				rings: preview.rings,
+				skills: [
+					...preview.acquired.map((skill) => ({
+						id: skill.id,
+						name: skill.name,
+						rank: skill.rank,
+						schoolSkill: skill.schoolSkill,
+						emphases: skill.selectedEmphases,
+						availableEmphases: skill.emphases.filter(
+							({ name }) => !skill.selectedEmphases.includes(name),
+						),
+						openEmphasis: skill.emphasisMode === "OPEN",
+						rolls: getSkillBaseRolls(skill.usualAttributes, effectiveAttributes, skill.rank),
+					})),
+					...character.summary.skills.filter(({ id }) => id === null),
+				].sort(
+					(a, b) =>
+						Number(b.schoolSkill) - Number(a.schoolSkill) || a.name.localeCompare(b.name, "fr"),
+				),
+			}
+			: character.summary;
+	const acquiredIds = new Set(summary?.skills.map(({ id }) => id));
+	const skillOptions = editor.catalog.filter(({ id }) => !acquiredIds.has(id));
+	const name = character.name || "Personnage sans nom";
+	const headingName = editor.active ? editor.name.trim() || name : name;
+	const { accent, seal } = affiliationSeals.get(affiliation?.slug ?? "") ?? { accent: "#9b8a73" };
+	const socialStats = [
+		{ label: "Honneur", score: "honor", icon: Award },
+		{ label: "Gloire", score: "glory", icon: Sun },
+		{ label: "Statut", score: "status", icon: Crown },
+	] as const;
+	const advantages: SheetEntry[] = [];
+	const disadvantages: SheetEntry[] = [];
+	for (const { name, kind, points, reference, acquisitionNote, variant } of traits) {
+		if (kind === "ADVANTAGE") {
+			advantages.push({
+				name,
+				reference,
+				acquisitionNote,
+				variant,
+				xpDelta: points === null ? null : -points,
+			});
+		} else {
+			disadvantages.push({ name, reference, acquisitionNote, variant, xpDelta: points });
+		}
+	}
+	const listedCredit = disadvantages.reduce((total, { xpDelta }) => total + (xpDelta ?? 0), 0);
+	const techniques = referencedEntries(summary?.techniques, references.techniques);
+	const katas = referencedEntries(summary?.katas, references.katas);
+	const hasEquipment = equipment.length > 0 || resources.length > 0;
 
-  return (
-    <main className={styles.page} style={{ "--clan-accent": accent } as CSSProperties}>
-      <div className={styles.toolbar}>
-        <SheetLink href="/personnages" className={styles.backLink}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          Mes personnages
-        </SheetLink>
-        <div className={styles.toolbarActions}>
-          <PrintButton />
-          <SheetEditToolbar editor={editor} />
-        </div>
-      </div>
+	const sheet = (
+		<main className={styles.page} style={{ "--clan-accent": accent } as CSSProperties}>
+			{afterCreation && <SheetCreationDialog />}
+			<div className={styles.toolbar}>
+				<SheetLink href="/personnages" className={styles.backLink}>
+					<ArrowLeft size={16} aria-hidden="true" />
+					Mes personnages
+				</SheetLink>
+				<div className={styles.toolbarActions}>
+					<DiceRoller
+						custom
+						label="Jet libre"
+						className={styles.actionButton}
+						explodeTens
+						rerollOnes={false}
+						allowChoice
+					>
+						<Dices size={19} aria-hidden="true" />
+					</DiceRoller>
+					<PrintButton />
+					<SheetEditToolbar editor={editor} />
+				</div>
+			</div>
 
-      <article className={styles.sheet} aria-labelledby="character-name">
-        <header className={styles.identity}>
-          <div className={styles.identityContent}>
-            {seal && (
-              <span className={styles.clanSeal} lang="ja" aria-hidden="true">
-                {seal}
-              </span>
-            )}
-            <div className={styles.identityText}>
-              <div className={styles.clan}>
-                <p className={styles.affiliation}>{affiliation?.name ?? "Sans affiliation"}</p>
-                {summary && <p className={styles.insightRank}>Rang {summary.insightRank}</p>}
-              </div>
-              <h1
-                id="character-name"
-                className={cinzel.className}
-                aria-label={editor.active ? headingName : undefined}
-              >
-                {editor.active ? (
-                  <>
-                    <span className={styles.namePreview}>{headingName}</span>
-                    <input
-                      type="text"
-                      className={styles.nameInput}
-                      aria-label="Nom du personnage"
-                      placeholder="Nom du personnage"
-                      maxLength={100}
-                      value={editor.name}
-                      onChange={(event) => editor.rename(event.target.value)}
-                      disabled={editor.pending}
-                    />
-                  </>
-                ) : (
-                  name
-                )}
-              </h1>
-              {(familyProfile || initialSchool) && (
-                <dl className={styles.lineage}>
-                  {familyProfile && (
-                    <div>
-                      <dt>Famille</dt>
-                      <dd>{familyProfile.family.name}</dd>
-                    </div>
-                  )}
-                  {initialSchool && (
-                    <div>
-                      <dt>École</dt>
-                      <dd>{character.currentSchool ?? initialSchool.name}</dd>
-                    </div>
-                  )}
-                </dl>
-              )}
-            </div>
-          </div>
-        </header>
+			<article className={styles.sheet} aria-labelledby="character-name">
+				<header className={styles.identity}>
+					<div className={styles.identityContent}>
+						{seal && (
+							<span className={styles.clanSeal} lang="ja" aria-hidden="true">
+								{seal}
+							</span>
+						)}
+						<div className={styles.identityText}>
+							<div className={styles.clan}>
+								<p className={styles.affiliation}>{affiliation?.name ?? "Sans affiliation"}</p>
+								{summary && <p className={styles.insightRank}>Rang {summary.insightRank}</p>}
+							</div>
+							<h1
+								id="character-name"
+								className={cinzel.className}
+								aria-label={editor.active ? headingName : undefined}
+							>
+								{editor.active ? (
+									<>
+										<span className={styles.namePreview}>{headingName}</span>
+										<input
+											type="text"
+											className={styles.nameInput}
+											aria-label="Nom du personnage"
+											placeholder="Nom du personnage"
+											maxLength={100}
+											value={editor.name}
+											onChange={(event) => editor.rename(event.target.value)}
+											disabled={editor.pending}
+										/>
+									</>
+								) : (
+									name
+								)}
+							</h1>
+							{(familyProfile || initialSchool) && (
+								<dl className={styles.lineage}>
+									{familyProfile && (
+										<div>
+											<dt>Famille</dt>
+											<dd>{familyProfile.family.name}</dd>
+										</div>
+									)}
+									{initialSchool && (
+										<div>
+											<dt>École</dt>
+											<dd>{character.currentSchool ?? initialSchool.name}</dd>
+										</div>
+									)}
+								</dl>
+							)}
+						</div>
+					</div>
+				</header>
 
-        <dl className={styles.stats}>
-          {socialStats.map(({ label, score, icon: Icon }) => (
-            <div key={score}>
-              <dt>
-                <Icon aria-hidden="true" />
-                {label}
-              </dt>
-              <dd>
-                <Stepper
-                  label={label}
-                  step={stepFor({ kind: "social", score })}
-                  disabled={editor.pending}
-                >
-                  {social[score] === null ? "—" : socialScoreFormat.format(social[score] / 10)}
-                </Stepper>
-              </dd>
-            </div>
-          ))}
-          {summary && (
-            <div>
-              <dt>
-                <ScrollText aria-hidden="true" />
-                Réputation
-              </dt>
-              <dd>{summary.insight}</dd>
-            </div>
-          )}
-          <div>
-            <dt>
-              <Sparkles aria-hidden="true" />
-              XP restants
-            </dt>
-            <dd className={remainingXp < 0 ? styles.negativeXp : undefined}>
-              <Stepper label="XP restants" step={stepFor({ kind: "xp" })} disabled={editor.pending}>
-                {remainingXp}
-              </Stepper>
-            </dd>
-          </div>
-          <div>
-            <dt>
-              <Swords aria-hidden="true" />
-              XP dépensés
-            </dt>
-            <dd>{preview?.spentXp ?? character.spentXp ?? "—"}</dd>
-          </div>
-        </dl>
+				<dl className={styles.stats}>
+					{socialStats.map(({ label, score, icon: Icon }) => (
+						<div key={score}>
+							<dt>
+								<Icon aria-hidden="true" />
+								{label}
+							</dt>
+							<dd>
+								<Stepper
+									label={label}
+									step={stepFor({ kind: "social", score })}
+									disabled={editor.pending}
+								>
+									{social[score] === null ? "—" : socialScoreFormat.format(social[score] / 10)}
+								</Stepper>
+							</dd>
+						</div>
+					))}
+					{summary && (
+						<div>
+							<dt>
+								<ScrollText aria-hidden="true" />
+								Réputation
+							</dt>
+							<dd>{summary.insight}</dd>
+						</div>
+					)}
+					<div>
+						<dt>
+							<Swords aria-hidden="true" />
+							XP dépensés
+						</dt>
+						<dd>{preview?.spentXp ?? character.spentXp ?? "—"}</dd>
+					</div>
+					<div>
+						<dt>
+							<Sparkles aria-hidden="true" />
+							XP restants
+						</dt>
+						<dd className={remainingXp < 0 ? styles.negativeXp : undefined}>
+							<Stepper label="XP restants" step={stepFor({ kind: "xp" })} disabled={editor.pending}>
+								{remainingXp}
+							</Stepper>
+						</dd>
+					</div>
+				</dl>
 
-        <div className={styles.folio}>
-          {character.weaknesses.length > 0 && (
-            <p className={styles.ledgerNote}>
-              Faiblesse ·{" "}
-              {character.weaknesses
-                .map(
-                  (attribute) =>
-                    `${attributeLabels[attribute]} ${summary?.attributes[attribute] ?? "—"} → ${effectiveAttributes[attribute] ?? "—"} pour les jets concernés`,
-                )
-                .join(" · ")}
-            </p>
-          )}
-          {summary && (
-            <RingPanel
-              id={id}
-              summary={summary}
-              voidPoints={character.voidPoints}
-              stepFor={stepFor}
-              disabled={editor.pending}
-            />
-          )}
+				<div className={styles.folio}>
+					{character.weaknesses.length > 0 && (
+						<p className={styles.ledgerNote}>
+							Faiblesse ·{" "}
+							{character.weaknesses
+								.map(
+									(attribute) =>
+										`${attributeLabels[attribute]} ${summary?.attributes[attribute] ?? "—"} → ${effectiveAttributes[attribute] ?? "—"} pour les jets concernés`,
+								)
+								.join(" · ")}
+						</p>
+					)}
+					{summary && (
+						<RingPanel
+							id={id}
+							summary={summary}
+							effectiveAttributes={effectiveAttributes}
+							voidPoints={character.voidPoints}
+							stepFor={stepFor}
+							disabled={editor.pending}
+						/>
+					)}
 
-          {summary && (
-            <section className={styles.skills} aria-labelledby="sheet-skills">
-              <h2 id="sheet-skills" className={cinzel.className}>
-                Compétences
-              </h2>
-              <SkillTable
-                skills={summary.skills}
-                references={references.skills}
-                stepFor={stepFor}
-                editor={editor}
-              />
-              {editor.active && (
-                <div className={styles.sectionActions}>
-                  <PurchaseControl
-                    purchase={{ kind: "buySkill", choose: editor.buySkill }}
-                    options={skillOptions}
-                    disabled={editor.pending}
-                  />
-                </div>
-              )}
-            </section>
-          )}
+					{summary && (
+						<section className={styles.skills} aria-labelledby="sheet-skills">
+							<h2 id="sheet-skills" className={cinzel.className}>
+								Compétences
+							</h2>
+							<SkillTable
+								skills={summary.skills}
+								effectiveAttributes={effectiveAttributes}
+								references={references.skills}
+								stepFor={stepFor}
+								editor={editor}
+							/>
+							{editor.active && (
+								<div className={styles.sectionActions}>
+									<PurchaseControl
+										purchase={{ kind: "buySkill", choose: editor.buySkill }}
+										options={skillOptions}
+										disabled={editor.pending}
+									/>
+								</div>
+							)}
+						</section>
+					)}
 
-          <div className={styles.traitsBlock}>
-            <div className={styles.traitColumns}>
-              <LedgerSection title="Avantages">
-                {advantages.length ? (
-                  <EntryList entries={advantages} />
-                ) : (
-                  <p className={styles.muted}>Aucun avantage acquis.</p>
-                )}
-              </LedgerSection>
-              <LedgerSection title="Désavantages">
-                {disadvantages.length ? (
-                  <EntryList entries={disadvantages} />
-                ) : (
-                  <p className={styles.muted}>Aucun désavantage acquis.</p>
-                )}
-                {disadvantageCredit < listedCredit && (
-                  <p className={styles.ledgerNote}>
-                    {disadvantageCredit} XP crédités à la création après application du plafond.
-                  </p>
-                )}
-              </LedgerSection>
-            </div>
-            {editor.active && (
-              <div className={styles.sectionActions}>
-                <SheetLink
-                  href={`/personnages/${id}/progression`}
-                  className={styles.actionButton}
-                  aria-disabled={editor.pending || undefined}
-                  onClick={(event) => {
-                    if (editor.pending) event.preventDefault();
-                  }}
-                >
-                  <Plus size={16} aria-hidden="true" />
-                  Ajouter un avantage ou un désavantage
-                </SheetLink>
-              </div>
-            )}
-          </div>
+					<div className={styles.traitsBlock}>
+						<div className={styles.traitColumns}>
+							<LedgerSection title="Avantages">
+								{advantages.length ? (
+									<EntryList entries={advantages} />
+								) : (
+									<p className={styles.muted}>Aucun avantage acquis.</p>
+								)}
+							</LedgerSection>
+							<LedgerSection title="Désavantages">
+								{disadvantages.length ? (
+									<EntryList entries={disadvantages} />
+								) : (
+									<p className={styles.muted}>Aucun désavantage acquis.</p>
+								)}
+								{disadvantageCredit < listedCredit && (
+									<p className={styles.ledgerNote}>
+										{disadvantageCredit} XP crédités à la création après application du plafond.
+									</p>
+								)}
+							</LedgerSection>
+						</div>
+						{editor.active && (
+							<div className={styles.sectionActions}>
+								<SheetLink
+									href={`/personnages/${id}/progression`}
+									className={styles.actionButton}
+									aria-disabled={editor.pending || undefined}
+									onClick={(event) => {
+										if (editor.pending) event.preventDefault();
+									}}
+								>
+									<Plus size={16} aria-hidden="true" />
+									Ajouter un avantage ou un désavantage
+								</SheetLink>
+							</div>
+						)}
+					</div>
 
-          {training.length > 0 && (
-            <div className={styles.trainingColumns}>
-              {training.map(({ title, entries }) => (
-                <LedgerSection key={title} title={title}>
-                  <EntryList entries={entries} />
-                </LedgerSection>
-              ))}
-            </div>
-          )}
+					<div className={styles.trainingColumns}>
+						<LedgerSection title="Techniques">
+							{techniques.length ? (
+								<EntryList entries={techniques} />
+							) : (
+								<p className={styles.muted}>Aucune technique acquise.</p>
+							)}
+						</LedgerSection>
+						<LedgerSection title="Katas">
+							{katas.length ? (
+								<EntryList entries={katas} />
+							) : (
+								preview?.katas.length ? null : <p className={styles.muted}>Aucun kata acquis.</p>
+							)}
+						{preview?.katas.map(({ id, name, masteryLevel }) => (
+								<div key={id} className={styles.sectionActions}>
+									<span>{name} · {masteryLevel} XP à enregistrer</span>
+									<button
+										type="button"
+										className={styles.actionButton}
+										disabled={editor.pending}
+										onClick={() => editor.removeKata(id)}
+									>
+										Retirer
+									</button>
+								</div>
+							))}
+							{preview && preview.eligibleKatas.some(({ id }) => !preview.katas.some((kata) => kata.id === id)) && (
+								<Select
+									label="Ajouter un kata"
+									value=""
+									disabled={editor.pending}
+									onChange={(event) => {
+										if (event.target.value) editor.buyKata(event.target.value);
+									}}
+								>
+									<option value="">Choisir un kata</option>
+									{preview.eligibleKatas.filter(({ id }) => !preview.katas.some((kata) => kata.id === id)).map(({ id, name, masteryLevel }) => (
+										<option key={id} value={id}>{name} · {masteryLevel} XP</option>
+									))}
+								</Select>
+							)}
+						</LedgerSection>
+					</div>
 
-          {hasEquipment && (
-            <LedgerSection title="Équipement et ressources">
-              <ul className={styles.ledger}>
-                {equipment.map(({ name, quantity }, index) => (
-                  <li key={`item-${name}-${index}`}>
-                    <span>{name}</span>
-                    {quantity > 1 && <span className={styles.quantity}>× {quantity}</span>}
-                  </li>
-                ))}
-                {resources.map(({ name, amount }) => (
-                  <li key={`resource-${name}`}>
-                    <span>{name}</span>
-                    <span className={styles.quantity}>{amount}</span>
-                  </li>
-                ))}
-              </ul>
-            </LedgerSection>
-          )}
+					<SpellSection id={id} character={character} summary={summary} disabled={editor.pending}>
+						{character.startingSpells && (
+							<StartingSpellPicker
+								starting={character.startingSpells}
+								spells={spellCatalog}
+								honor={base.social.honor === null ? null : base.social.honor / 10}
+								knownSlugs={character.spells.map(({ slug }) => slug)}
+								editor={editor}
+							/>
+						)}
+					</SpellSection>
 
-          {notes && (
-            <LedgerSection title="Notes">
-              <p className={styles.notes}>{notes}</p>
-            </LedgerSection>
-          )}
+					{hasEquipment && (
+						<LedgerSection title="Équipement et ressources">
+							<ul className={styles.ledger}>
+								{equipment.map(({ name, quantity }, index) => (
+									<li key={`item-${name}-${index}`}>
+										<span>{name}</span>
+										{quantity > 1 && <span className={styles.quantity}>× {quantity}</span>}
+									</li>
+								))}
+								{resources.map(({ name, amount }) => (
+									<li key={`resource-${name}`}>
+										<span>{name}</span>
+										<span className={styles.quantity}>{amount}</span>
+									</li>
+								))}
+							</ul>
+						</LedgerSection>
+					)}
 
-          {sources.length > 0 && (
-            <details className={styles.sources}>
-              <summary>
-                Sources du personnage
-                <ChevronDown size={16} aria-hidden="true" />
-              </summary>
-              <ul>
-                {sources.map(({ name, sourcebook, page, endPage }, index) => (
-                  <li key={`${name}-${index}`}>
-                    <span>{name}</span>
-                    <small>
-                      {sourcebook}, p. {page}
-                      {endPage ? `–${endPage}` : ""}
-                    </small>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </div>
-      </article>
-    </main>
-  );
+					<TwentyQuestions questions={questions} editor={editor} />
+
+					<LedgerSection title="Notes">
+						{editor.active ? (
+							<SheetTextarea
+								aria-label="Notes"
+								maxLength={characterNotesMaxLength}
+								value={editor.notes}
+								disabled={editor.pending}
+								onChange={(event) => editor.updateNotes(event.target.value)}
+							/>
+						) : (
+							<p className={styles.notes}>{editor.notes}</p>
+						)}
+					</LedgerSection>
+
+					{sources.length > 0 && (
+						<details className={styles.sources}>
+							<summary>
+								Sources du personnage
+								<ChevronDown size={16} aria-hidden="true" />
+							</summary>
+							<ul>
+								{sources.map(({ name, sourcebook, page, endPage }, index) => (
+									<li key={`${name}-${index}`}>
+										<span>{name}</span>
+										<small>
+											{sourcebook}, p. {page}
+											{endPage ? `–${endPage}` : ""}
+										</small>
+									</li>
+								))}
+							</ul>
+						</details>
+					)}
+				</div>
+			</article>
+		</main>
+	);
+
+	const spendVoid = (character.voidPoints ?? 0) > 0 ? () => changeVoidPointsAction(id, -1) : null;
+	return <SpendVoidContext value={spendVoid}>{sheet}</SpendVoidContext>;
+}
+
+function SheetTextarea({ value, ...props }: ComponentProps<"textarea"> & { value: string }) {
+	return (
+		<div className={styles.textareaSizing}>
+			<div className={styles.sheetTextarea} aria-hidden="true">
+				{/* The extra space retains a line when the text ends with a newline. */}
+				{value + " "}
+			</div>
+			<textarea {...props} className={styles.sheetTextarea} value={value} />
+		</div>
+	);
+}
+
+function TwentyQuestions({
+	questions,
+	editor,
+}: {
+	questions: CharacterQuestion[];
+	editor: ReturnType<typeof useSheetEditor>;
+}) {
+	return (
+		<LedgerSection title="Jeu des 20 questions">
+			<dl className={styles.questions}>
+				{questions.map(({ position, title, description }) => {
+					const answer = editor.questionAnswers[position] ?? "";
+					const titleId = `sheet-question-${position}`;
+					return (
+						<div key={position}>
+							<dt id={titleId}>
+								<Popover.Root>
+									<Popover.Trigger
+										className={styles.skillTrigger}
+										openOnHover
+										delay={180}
+										closeDelay={120}
+									>
+										<span className={styles.skillLabel}>
+											<span>{title}</span>
+										</span>
+									</Popover.Trigger>
+									<Popover.Portal>
+										<Popover.Positioner
+											className={styles.skillPositioner}
+											side="top"
+											align="start"
+											sideOffset={8}
+											collisionPadding={12}
+										>
+											<Popover.Popup className={styles.skillPopup}>
+												<Popover.Title className={cinzel.className}>{title}</Popover.Title>
+												<Popover.Description>{description}</Popover.Description>
+											</Popover.Popup>
+										</Popover.Positioner>
+									</Popover.Portal>
+								</Popover.Root>
+							</dt>
+							<dd>
+								{editor.active ? (
+									<SheetTextarea
+										aria-labelledby={titleId}
+										maxLength={editor.answerLimit(position)}
+										value={answer}
+										disabled={editor.pending}
+										onChange={(event) => editor.answerQuestion(position, event.target.value)}
+									/>
+								) : (
+									<p className={styles.savedAnswer}>{answer}</p>
+								)}
+							</dd>
+						</div>
+					);
+				})}
+			</dl>
+		</LedgerSection>
+	);
 }
 
 function SkillTable({
-  skills,
-  references,
-  stepFor,
-  editor,
+	skills,
+	effectiveAttributes,
+	references,
+	stepFor,
+	editor,
 }: {
-  skills: Summary["skills"];
-  references: ReadonlyMap<string, CharacterEntryReference>;
-  stepFor: StepFor;
-  editor: ReturnType<typeof useSheetEditor>;
+	skills: Summary["skills"];
+	effectiveAttributes: Partial<Summary["attributes"]>;
+	references: ReadonlyMap<string, CharacterEntryReference>;
+	stepFor: StepFor;
+	editor: ReturnType<typeof useSheetEditor>;
 }) {
-  if (!skills.length) return <p className={styles.muted}>Aucune compétence acquise.</p>;
+	if (!skills.length) return <p className={styles.muted}>Aucune compétence acquise.</p>;
 
-  return (
-    <div className={styles.skillScroll} tabIndex={0} role="region" aria-labelledby="sheet-skills">
-      <table className={styles.skillTable} aria-labelledby="sheet-skills">
-        <thead>
-          <tr>
-            <th scope="col">Compétence</th>
-            <th scope="col" className={styles.skillNumber}>
-              Rang
-            </th>
-            <th scope="col" className={styles.specialization}>
-              Spécialisations
-            </th>
-            <th scope="col" className={styles.skillAttribute}>
-              Trait
-            </th>
-            <th scope="col" className={styles.skillNumber} title="Jet de base">
-              Jet
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {skills.map(
-            ({
-              id: skillId,
-              name,
-              rank,
-              schoolSkill,
-              emphases,
-              availableEmphases,
-              openEmphasis,
-              rolls,
-            }) => (
-              <tr key={skillId ?? name}>
-                <th scope="row">
-                  <EntryDisclosure
-                    name={name}
-                    reference={references.get(name)}
-                    schoolSkill={schoolSkill}
-                  />
-                </th>
-                <td className={styles.skillNumber}>
-                  {skillId ? (
-                    <Stepper
-                      label={name}
-                      step={stepFor({ kind: "skill", skillId })}
-                      disabled={editor.pending}
-                    >
-                      {rank}
-                    </Stepper>
-                  ) : (
-                    rank
-                  )}
-                </td>
-                <td
-                  className={styles.specialization}
-                  data-empty={!emphases.length && !editor.active}
-                >
-                  {emphases.length ? (
-                    emphases.join(" · ")
-                  ) : (
-                    <span className={styles.emptyEmphasis}>—</span>
-                  )}
-                  {skillId && editor.active && (
-                    <PurchaseControl
-                      purchase={{
-                        kind: "emphasis",
-                        skillName: name,
-                        allowCustom: openEmphasis,
-                        choose: (choice) => editor.buyEmphasis(skillId, choice),
-                      }}
-                      options={availableEmphases}
-                      disabled={editor.pending}
-                    />
-                  )}
-                </td>
-                <td className={styles.skillAttribute}>
-                  {rolls.length
-                    ? rolls.map(({ attribute }) => (
-                        <div key={attribute}>{attributeLabels[attribute]}</div>
-                      ))
-                    : "—"}
-                </td>
-                <td className={styles.skillNumber}>
-                  {rolls.length
-                    ? rolls.map(({ attribute, pool }) => (
-                        <div key={attribute}>
-                          {pool ? (
-                            <span className={styles.roll}>
-                              {pool.rolled}g{pool.kept}
-                            </span>
-                          ) : (
-                            "—"
-                          )}
-                        </div>
-                      ))
-                    : "—"}
-                </td>
-              </tr>
-            ),
-          )}
-        </tbody>
-      </table>
-    </div>
-  );
+	return (
+		<div className={styles.skillScroll} tabIndex={0} role="region" aria-labelledby="sheet-skills">
+			<table className={styles.skillTable} aria-labelledby="sheet-skills">
+				<thead>
+					<tr>
+						<th scope="col">Compétence</th>
+						<th scope="col" className={styles.skillNumber}>
+							Rang
+						</th>
+						<th scope="col" className={styles.specialization}>
+							Spécialisations
+						</th>
+						<th scope="col" className={styles.skillAttribute}>
+							Trait
+						</th>
+						<th scope="col" className={styles.skillNumber} title="Jet de base">
+							Jet
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					{skills.map(
+						({
+							id: skillId,
+							name,
+							rank,
+							schoolSkill,
+							emphases,
+							availableEmphases,
+							openEmphasis,
+							rolls,
+						}) => (
+							<tr key={skillId ?? name}>
+								<th scope="row">
+									<SkillName
+										name={name}
+										reference={references.get(name)}
+										schoolSkill={schoolSkill}
+									/>
+								</th>
+								<td className={styles.skillNumber}>
+									{skillId ? (
+										<Stepper
+											label={name}
+											step={stepFor({ kind: "skill", skillId })}
+											disabled={editor.pending}
+										>
+											{rank}
+										</Stepper>
+									) : (
+										rank
+									)}
+								</td>
+								<td
+									className={styles.specialization}
+									data-empty={!emphases.length && !editor.active}
+								>
+									{emphases.length ? (
+										emphases.join(" · ")
+									) : (
+										<span className={styles.emptyEmphasis}>—</span>
+									)}
+									{skillId && editor.active && (
+										<PurchaseControl
+											purchase={{
+												kind: "emphasis",
+												skillName: name,
+												allowCustom: openEmphasis,
+												choose: (choice) => editor.buyEmphasis(skillId, choice),
+											}}
+											options={availableEmphases}
+											disabled={editor.pending}
+										/>
+									)}
+								</td>
+								<td className={styles.skillAttribute}>
+									{rolls.length
+										? rolls.map(({ attribute }) => (
+											<div key={attribute}>{attributeLabels[attribute]}</div>
+										))
+										: "—"}
+								</td>
+								<td className={styles.skillNumber}>
+									{rolls.length ? (
+										rolls.map(({ attribute, pool }) => (
+											<div key={attribute}>
+												{pool && pool.kept > 0 ? (
+													<DiceRoller
+														className={styles.roll}
+														label={`${name} · ${attributeLabels[attribute]}`}
+														pool={pool}
+														{...getSkillDiceOptions(rank)}
+														allowChoice
+													>
+														{pool.rolled}g{pool.kept}
+														<Dices size={15} aria-hidden="true" />
+													</DiceRoller>
+												) : (
+													"—"
+												)}
+											</div>
+										))
+									) : (
+										<DiceRoller
+											label={name}
+											className={styles.roll}
+											choices={getSkillBaseRolls(
+												Object.values(ringTraits).flat(),
+												effectiveAttributes,
+												rank,
+											).flatMap(({ attribute, pool }) =>
+												pool && pool.kept > 0 ? [{ label: attributeLabels[attribute], pool }] : [],
+											)}
+											{...getSkillDiceOptions(rank)}
+											allowChoice
+										>
+											<Dices size={15} aria-hidden="true" />
+										</DiceRoller>
+									)}
+								</td>
+							</tr>
+						),
+					)}
+				</tbody>
+			</table>
+		</div>
+	);
+}
+
+function RankRoll({ label, rank }: { label: string; rank: number | undefined }) {
+	const pool = getRankPool(rank);
+	if (!pool) return null;
+	return (
+		<DiceRoller
+			className={styles.rankRoll}
+			label={label}
+			pool={pool}
+			explodeTens
+			rerollOnes={false}
+			allowChoice
+		>
+			<Dices size={16} aria-hidden="true" />
+		</DiceRoller>
+	);
 }
 
 function RingPanel({
-  id,
-  summary,
-  voidPoints,
-  stepFor,
-  disabled,
+	id,
+	summary,
+	effectiveAttributes,
+	voidPoints,
+	stepFor,
+	disabled,
 }: {
-  id: string;
-  summary: { attributes: Partial<Summary["attributes"]>; rings: Summary["rings"] };
-  voidPoints: number | null;
-  stepFor: StepFor;
-  disabled: boolean;
+	id: string;
+	effectiveAttributes: Partial<Summary["attributes"]>;
+	summary: { attributes: Partial<Summary["attributes"]>; rings: Summary["rings"] };
+	voidPoints: number | null;
+	stepFor: StepFor;
+	disabled: boolean;
 }) {
-  return (
-    <section className={styles.rings} aria-labelledby="sheet-rings">
-      <h2 id="sheet-rings" className={cinzel.className}>
-        Anneaux et traits
-      </h2>
-      <dl className={styles.ringGrid}>
-        {ringDisplay.map(({ key, icon: Icon, color }) => (
-          <div
-            key={key}
-            className={styles.ring}
-            style={{ "--element-color": color } as CSSProperties}
-          >
-            <dt className={cinzel.className}>
-              <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
-              {ringLabels[key]}
-            </dt>
-            <dd className={styles.ringRank}>
-              {key === "VOID" ? (
-                <Stepper
-                  label="Anneau du Vide"
-                  step={stepFor({ kind: "attribute", attribute: key })}
-                  disabled={disabled}
-                >
-                  {summary.rings[key] ?? "—"}
-                </Stepper>
-              ) : (
-                (summary.rings[key] ?? "—")
-              )}
-            </dd>
-            <dd className={styles.ringTraits}>
-              <dl>
-                {key === "VOID" ? (
-                  <div>
-                    <dt>Points de Vide</dt>
-                    <dd>
-                      <VoidPoints id={id} value={voidPoints} disabled={disabled} />
-                    </dd>
-                  </div>
-                ) : (
-                  ringTraits[key].map((trait) => (
-                    <div key={trait}>
-                      <dt>{attributeLabels[trait]}</dt>
-                      <dd>
-                        <Stepper
-                          label={attributeLabels[trait]}
-                          step={stepFor({ kind: "attribute", attribute: trait })}
-                          disabled={disabled}
-                        >
-                          {summary.attributes[trait] ?? "—"}
-                        </Stepper>
-                      </dd>
-                    </div>
-                  ))
-                )}
-              </dl>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
+	return (
+		<section className={styles.rings} aria-labelledby="sheet-rings">
+			<h2 id="sheet-rings" className={cinzel.className}>
+				Anneaux et traits
+			</h2>
+			<dl className={styles.ringGrid}>
+				{ringDisplay.map(({ key, icon: Icon, color }) => (
+					<div
+						key={key}
+						className={styles.ring}
+						style={{ "--element-color": color } as CSSProperties}
+					>
+						<dt className={cinzel.className}>
+							<Icon size={21} strokeWidth={1.8} aria-hidden="true" />
+							{ringLabels[key]}
+						</dt>
+						<dd className={styles.ringRank}>
+							{key === "VOID" ? (
+								<Stepper
+									label="Anneau du Vide"
+									step={stepFor({ kind: "attribute", attribute: key })}
+									disabled={disabled}
+								>
+									{summary.rings[key] ?? "—"}
+								</Stepper>
+							) : (
+								(summary.rings[key] ?? "—")
+							)}
+							<RankRoll label={ringLabels[key]} rank={summary.rings[key]} />
+						</dd>
+						<dd className={styles.ringTraits}>
+							<dl>
+								{key === "VOID" ? (
+									<div>
+										<dt>Points de Vide</dt>
+										<dd>
+											<VoidPoints id={id} value={voidPoints} disabled={disabled} />
+										</dd>
+									</div>
+								) : (
+									ringTraits[key].map((trait) => (
+										<div key={trait}>
+											<dt>{attributeLabels[trait]}</dt>
+											<dd>
+												<Stepper
+													label={attributeLabels[trait]}
+													step={stepFor({ kind: "attribute", attribute: trait })}
+													disabled={disabled}
+												>
+													{summary.attributes[trait] ?? "—"}
+												</Stepper>
+												<RankRoll
+													label={attributeLabels[trait]}
+													rank={effectiveAttributes[trait]}
+												/>
+											</dd>
+										</div>
+									))
+								)}
+							</dl>
+						</dd>
+					</div>
+				))}
+			</dl>
+		</section>
+	);
 }
 
 function LedgerSection({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className={styles.ledgerSection}>
-      <h2 className={cinzel.className}>{title}</h2>
-      {children}
-    </section>
-  );
+	return (
+		<section className={styles.ledgerSection}>
+			<h2 className={cinzel.className}>{title}</h2>
+			{children}
+		</section>
+	);
+}
+
+function SpellSection({
+	id,
+	character: {
+		spells,
+		spellTraining,
+		unresolvedSpells,
+		canUseSpellSlots,
+		spellSlotUses,
+		summary: savedSummary,
+	},
+	summary,
+	disabled,
+	children,
+}: {
+	id: string;
+	character: Pick<
+		Character,
+		"spells" | "spellTraining" | "unresolvedSpells" | "canUseSpellSlots" | "spellSlotUses" | "summary"
+	>;
+	summary: Pick<Summary, "rings" | "insightRank"> | undefined;
+	disabled: boolean;
+	children?: ReactNode;
+}) {
+	if (!canUseSpellSlots && !spellSlotUses.length) return null;
+
+	const profile = spellTraining ? spellTraining.affinity : null;
+	const schoolRank = spellTraining
+		? getCastingSchoolRank(spellTraining.step, summary?.insightRank)
+		: null;
+	const ringName = (ring: keyof typeof ringLabels | null | undefined, none: string) =>
+		ring === null ? none : ring === undefined ? "Non renseignée" : ringLabels[ring];
+	const sortedSpells = [...spells].sort(
+		(a, b) => a.masteryLevel - b.masteryLevel || a.name.localeCompare(b.name, "fr"),
+	);
+	const slotCapacity = (ring: keyof typeof ringLabels) =>
+		getSpellSlotCapacity(canUseSpellSlots ? savedSummary?.rings[ring] : undefined);
+	const elements = ringDisplay
+		.map((element) => ({
+			...element,
+			entries: sortedSpells.filter(({ rings }) => rings.includes(element.key)),
+			usedPositions: spellSlotUses
+				.filter(({ ring }) => ring === element.key)
+				.map(({ position }) => position),
+		}))
+		.filter(
+			({ entries, usedPositions }) =>
+				canUseSpellSlots || entries.length > 0 || usedPositions.length > 0,
+		);
+	const unclassified = sortedSpells.filter(({ rings }) => !rings.length);
+	const hasUnclassified = unclassified.length > 0 || unresolvedSpells.length > 0;
+
+	return (
+		<LedgerSection title="Sorts">
+			{children}
+			<dl className={styles.spellAffinities}>
+				<div>
+					<dt>Affinité</dt>
+					<dd>{profile?.mahoAffinity ? "Mahō hors Vide" : ringName(profile?.affinity, "Aucune")}</dd>
+				</div>
+				<div>
+					<dt>Faiblesse</dt>
+					<dd>
+						{ringName(profile?.deficiency, "Aucune")}
+						{profile?.mahoAffinity && profile.deficiency && " (hors mahō)"}
+					</dd>
+				</div>
+			</dl>
+			{!sortedSpells.length && !hasUnclassified && (
+				<p className={styles.muted}>Aucun sort connu.</p>
+			)}
+			{elements.length > 0 && (
+				<div className={styles.spellElements}>
+					{elements.map(({ key, icon: Icon, color, entries, usedPositions }) => {
+						const universal = universalSpellSlugs.flatMap((slug) =>
+							entries.filter((spell) => spell.slug === slug),
+						);
+						const otherSpells = entries.filter(({ slug }) => !universalSpellSlugs.includes(slug));
+						const levels = [...new Set(otherSpells.map(({ masteryLevel }) => masteryLevel))];
+						const reserves = getSpellSlotReserves(key).map((ring) => ({
+							ring,
+							remaining: Math.max(
+								0,
+								(slotCapacity(ring) ?? 0) - spellSlotUses.filter((slot) => slot.ring === ring).length,
+							),
+						}));
+						const renderSpell = (spell: Character["spells"][number]) => (
+							<SpellRow
+								key={spell.id}
+								spell={spell}
+								element={key}
+								cost={{
+									label: "Emplacement à dépenser",
+									options: reserves.map(({ ring, remaining }) => ({
+										id: ring,
+										label: ringLabels[ring],
+										remaining,
+										spend: (useVoid) =>
+											spendSpellCastAction(id, {
+												spellId: spell.id,
+												element: key,
+												slotRing: ring,
+												useVoid,
+											}),
+									})),
+								}}
+								pool={getSpellCastingPool(
+									summary?.rings[key],
+									schoolRank,
+									profile && getSpellAffinityModifier(profile, key, spell.tradition),
+								)}
+							/>
+						);
+						return (
+							<div
+								key={key}
+								className={styles.spellElement}
+								style={{ "--element-color": color } as CSSProperties}
+							>
+								<h3 className={cinzel.className}>
+									<Icon size={18} aria-hidden="true" />
+									{ringLabels[key]}
+								</h3>
+								<SpellSlots
+									id={id}
+									ring={key}
+									capacity={slotCapacity(key)}
+									usedPositions={usedPositions}
+									disabled={disabled}
+								/>
+								{universal.length > 0 && (
+									<div className={`${styles.spellLevel} ${styles.universalSpells}`}>
+										<h4>Sorts universels</h4>
+										<ul className={styles.ledger}>{universal.map(renderSpell)}</ul>
+									</div>
+								)}
+								{levels.map((level) => (
+									<div key={level} className={styles.spellLevel}>
+										<h4>Maîtrise {level}</h4>
+										<ul className={styles.ledger}>
+											{otherSpells
+												.filter(({ masteryLevel }) => masteryLevel === level)
+												.map(renderSpell)}
+										</ul>
+									</div>
+								))}
+							</div>
+						);
+					})}
+				</div>
+			)}
+			{hasUnclassified && (
+				<div className={styles.spellUnclassified}>
+					<h3>Élément non renseigné</h3>
+					{unclassified.length > 0 && (
+						<ul className={styles.ledger}>
+							{unclassified.map((spell) => (
+								<SpellRow key={spell.id} spell={spell} pool={null} />
+							))}
+						</ul>
+					)}
+					{unresolvedSpells.length > 0 && (
+						<>
+							<p className={styles.muted}>Niveau de maîtrise et jet indisponibles pour ces sorts.</p>
+							<EntryList entries={unresolvedSpells} />
+						</>
+					)}
+				</div>
+			)}
+		</LedgerSection>
+	);
+}
+
+function SpellRow({
+	spell: { name, masteryLevel, reference },
+	element,
+	pool,
+	cost,
+}: {
+	spell: Character["spells"][number];
+	element?: keyof typeof ringLabels;
+	pool: ReturnType<typeof getSpellCastingPool>;
+	cost?: DiceRollCost;
+}) {
+	const target = getSpellTargetNumber(masteryLevel);
+	return (
+		<li className={styles.spellRow}>
+			<EntryDisclosure name={name} reference={reference} />
+			<span className={styles.spellTarget}>ND {target}</span>
+			{pool && element && cost ? (
+				<DiceRoller
+					className={styles.roll}
+					label={`${name} · ${ringLabels[element]} · ND ${target}`}
+					pool={pool}
+					cost={cost}
+					explodeTens
+					rerollOnes={false}
+					allowChoice
+				>
+					{pool.rolled}g{pool.kept}
+					<Dices size={15} aria-hidden="true" />
+				</DiceRoller>
+			) : (
+				<span className={styles.muted}>
+					<span aria-hidden="true">—</span>
+					<span className="sr-only">Jet indisponible</span>
+				</span>
+			)}
+		</li>
+	);
 }
 
 function EntryList({ entries }: { entries: SheetEntry[] }) {
-  return (
-    <ul className={`${styles.ledger} ${styles.referenceLedger}`}>
-      {entries.map((entry, index) => (
-        <li key={`${entry.name}-${index}`}>
-          <EntryDisclosure {...entry} />
-        </li>
-      ))}
-    </ul>
-  );
+	return (
+		<ul className={`${styles.ledger} ${styles.referenceLedger}`}>
+			{entries.map((entry, index) => (
+				<li key={`${entry.name}-${index}`}>
+					<EntryDisclosure {...entry} />
+				</li>
+			))}
+		</ul>
+	);
 }
 
 function referencedEntries(
-  names: string[] = [],
-  references: ReadonlyMap<string, CharacterEntryReference>,
+	names: string[] = [],
+	references: ReadonlyMap<string, CharacterEntryReference>,
 ): SheetEntry[] {
-  return names.map((name) => ({ name, reference: references.get(name) }));
+	return names.map((name) => ({ name, reference: references.get(name) }));
 }
 
-function EntryDisclosure({
-  name,
-  reference,
-  xpDelta,
-  acquisitionNote,
-  variant,
-  schoolSkill,
-}: SheetEntry) {
-  const source = reference?.source;
-  const sign = xpDelta && xpDelta > 0 ? "+" : xpDelta && xpDelta < 0 ? "−" : "";
-  return (
-    <details className={styles.entry}>
-      <summary>
-        <span className={schoolSkill ? styles.schoolSkill : undefined}>
-          {schoolSkill && (
-            <span title="Compétence d’école">
-              <GraduationCap size={15} aria-hidden="true" />
-              <span className="sr-only">Compétence d’école</span>
-            </span>
-          )}
-          {name}
-        </span>
-        {xpDelta !== undefined && (
-          <span className={styles.entryXp}>
-            {xpDelta === null ? "XP indéterminés" : `${sign}${Math.abs(xpDelta)} XP`}
-          </span>
-        )}
-        <ChevronDown size={16} aria-hidden="true" />
-      </summary>
-      <div className={styles.entryText}>
-        {variant && <p className="font-medium">{variant}</p>}
-        <p>{reference?.description.trim() || "Description indisponible dans le catalogue."}</p>
-        {acquisitionNote && <p>En campagne · {acquisitionNote}</p>}
-        {source && (
-          <small>
-            {source.sourcebook}, p. {source.page}
-            {source.endPage && source.endPage !== source.page ? `–${source.endPage}` : ""}
-          </small>
-        )}
-      </div>
-    </details>
-  );
+function EntrySource({ source }: Pick<CharacterEntryReference, "source">) {
+	if (!source) return null;
+	return (
+		<small>
+			{source.sourcebook}, p. {source.page}
+			{source.endPage && source.endPage !== source.page ? `–${source.endPage}` : ""}
+		</small>
+	);
+}
+
+function SkillName({
+	name,
+	reference,
+	schoolSkill,
+}: {
+	name: string;
+	reference?: CharacterEntryReference;
+	schoolSkill: boolean;
+}) {
+	const label = (
+		<span className={styles.skillLabel}>
+			{schoolSkill && (
+				<>
+					<GraduationCap size={15} aria-hidden="true" />
+					<span className="sr-only">Compétence d’école · </span>
+				</>
+			)}
+			<span>{name}</span>
+		</span>
+	);
+	const description = reference?.description.trim();
+	if (!description && !reference?.source) return label;
+	return (
+		<Popover.Root>
+			<Popover.Trigger className={styles.skillTrigger} openOnHover delay={180} closeDelay={120}>
+				{label}
+			</Popover.Trigger>
+			<Popover.Portal>
+				<Popover.Positioner
+					className={styles.skillPositioner}
+					side="top"
+					align="start"
+					sideOffset={8}
+					collisionPadding={12}
+				>
+					<Popover.Popup className={styles.skillPopup}>
+						<Popover.Title className={cinzel.className}>{name}</Popover.Title>
+						{schoolSkill && <small>Compétence d’école</small>}
+						{description && <Popover.Description>{description}</Popover.Description>}
+						<EntrySource source={reference?.source} />
+					</Popover.Popup>
+				</Popover.Positioner>
+			</Popover.Portal>
+		</Popover.Root>
+	);
+}
+
+function EntryDisclosure({ name, reference, xpDelta, acquisitionNote, variant }: SheetEntry) {
+	const sign = xpDelta && xpDelta > 0 ? "+" : xpDelta && xpDelta < 0 ? "−" : "";
+	return (
+		<details className={styles.entry}>
+			<summary>
+				<span>{name}</span>
+				{xpDelta !== undefined && (
+					<span className={styles.entryXp}>
+						{xpDelta === null ? "XP indéterminés" : `${sign}${Math.abs(xpDelta)} XP`}
+					</span>
+				)}
+				<ChevronDown size={16} aria-hidden="true" />
+			</summary>
+			<div className={styles.entryText}>
+				{variant && <p className="font-medium">{variant}</p>}
+				<p>{reference?.description.trim() || "Description indisponible dans le catalogue."}</p>
+				{acquisitionNote && <p>En campagne · {acquisitionNote}</p>}
+				<EntrySource source={reference?.source} />
+			</div>
+		</details>
+	);
 }

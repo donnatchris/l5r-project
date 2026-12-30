@@ -1,10 +1,11 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import { originSchema, saveRequestSchema } from "@/rules-engine/creation/character-schema";
-import { loadCreationCatalog, loadOriginCatalog } from "./catalog-service";
+import { loadTrainingOptions, loadOriginCatalog } from "./catalog-service";
 import { saveCharacter } from "./character-service";
 
 export async function fetchCreationOptions(input: unknown) {
@@ -14,7 +15,7 @@ export async function fetchCreationOptions(input: unknown) {
   const origin = originSchema.safeParse(input);
   if (!origin.success) return { ok: false as const, message: "Vérifiez les choix d’origine." };
   try {
-    const catalog = await loadCreationCatalog(await loadOriginCatalog(), origin.data);
+    const catalog = await loadTrainingOptions(await loadOriginCatalog(), origin.data);
     if (!catalog)
       return { ok: false as const, message: "Cette origine ne permet pas de charger les options." };
     return { ok: true as const, catalog };
@@ -35,7 +36,9 @@ export async function saveCharacterAction(input: unknown) {
   if (!request.success)
     return { ok: false as const, issues: ["Les données saisies sont invalides."] };
   try {
-    return await saveCharacter(session.user.id, request.data);
+    const result = await saveCharacter(session.user.id, request.data);
+    if (result.ok) revalidatePath("/personnages");
+    return result;
   } catch (error) {
     console.error(
       "Enregistrement du personnage",

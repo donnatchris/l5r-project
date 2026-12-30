@@ -416,6 +416,7 @@ export function evaluateStartingSpells(
   catalog: readonly CatalogSpell[],
   choices: Readonly<Partial<Record<number, readonly SpellSelection[]>>>,
   context: SpellContext,
+  allowPartial = false,
 ): { granted: string[]; issues: SpellChoiceIssue[] } {
   const bySlug = new Map(catalog.map((spell) => [spell.slug, spell]));
   const granted = new Set<string>();
@@ -437,7 +438,8 @@ export function evaluateStartingSpells(
       continue;
     }
     const selected = choices[entryIndex] ?? [];
-    if (selected.length !== entry.count) {
+    if (allowPartial && selected.length === 0) continue;
+    if (selected.length > entry.count || (!allowPartial && selected.length !== entry.count)) {
       issues.push({ entryIndex, code: "CHOICE_COUNT" });
       continue;
     }
