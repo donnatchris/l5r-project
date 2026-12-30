@@ -1,0 +1,189 @@
+[
+  {
+    "id": "l5r-4e-core-kata-striking-as-air",
+    "slug": "striking-as-air",
+    "name": "Frapper comme l’Air",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "En posture de défense, augmentez votre ND d’armure de votre anneau d’Air.",
+    "ring": "AIR",
+    "masteryLevel": 3,
+    "schoolAccess": "ANY_BUSHI"
+  },
+  {
+    "id": "l5r-4e-core-kata-striking-as-earth",
+    "slug": "striking-as-earth",
+    "name": "Frapper comme la Terre",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "En posture d’esquive, gagnez une Réduction égale à votre anneau de Terre, cumulable avec vos autres formes de Réduction.",
+    "ring": "EARTH",
+    "masteryLevel": 3,
+    "schoolAccess": "ANY_BUSHI"
+  },
+  {
+    "id": "l5r-4e-core-kata-striking-as-fire",
+    "slug": "striking-as-fire",
+    "name": "Frapper comme le Feu",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "En posture d’assaut, vous pouvez ajouter votre anneau de Feu au total d’un jet d’attaque par round.",
+    "ring": "FIRE",
+    "masteryLevel": 3,
+    "schoolAccess": "ANY_BUSHI"
+  },
+  {
+    "id": "l5r-4e-core-kata-striking-as-void",
+    "slug": "striking-as-void",
+    "name": "Frapper comme le Vide",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "En posture du centre, augmentez votre ND d’armure de votre anneau du Vide.",
+    "ring": "VOID",
+    "masteryLevel": 3,
+    "schoolAccess": "ANY_BUSHI"
+  },
+  {
+    "id": "l5r-4e-core-kata-striking-as-water",
+    "slug": "striking-as-water",
+    "name": "Frapper comme l’Eau",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "En posture d’attaque, vous pouvez vous déplacer de 5 pieds supplémentaires par une action gratuite.",
+    "ring": "WATER",
+    "masteryLevel": 4,
+    "schoolAccess": "ANY_BUSHI"
+  },
+  {
+    "id": "l5r-4e-core-kata-balance-the-elements-style",
+    "slug": "balance-the-elements-style",
+    "name": "Style de l’équilibre des éléments",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "Vous pouvez utiliser votre anneau du Vide à la place de vos Réflexes pour l’Initiative.",
+    "ring": "VOID",
+    "masteryLevel": 3,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-breath-of-wind-style",
+    "slug": "breath-of-wind-style",
+    "name": "Style du souffle du vent",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "Gagnez +2 à l’Initiative à la phase de réactions de chaque round de combat. Le bonus se cumule et disparaît dès que le kata prend fin.",
+    "ring": "AIR",
+    "masteryLevel": 3,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-disappearing-world-style",
+    "slug": "disappearing-world-style",
+    "name": "Style du monde qui disparaît",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "Choisissez un adversaire. Une fois par tour contre lui, vous pouvez remplacer votre Force par votre Agilité pour un jet de dégâts.",
+    "ring": "FIRE",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-hidden-blade-style",
+    "slug": "hidden-blade-style",
+    "name": "Style de la lame cachée",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "Vos attaques de désarmement infligent leurs dégâts normaux au lieu de 2k1. Les Augmentations, y compris celles de la manœuvre de feinte, ne peuvent pas augmenter leurs dégâts.",
+    "ring": "AIR",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-indomitable-warrior-style",
+    "slug": "indomitable-warrior-style",
+    "name": "Style du guerrier indomptable",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "Réduisez les malus au ND dus aux rangs de blessure d’une valeur égale à votre anneau de Terre.",
+    "ring": "EARTH",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-iron-forest-style",
+    "slug": "iron-forest-style",
+    "name": "Style de la forêt de fer",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "Lorsque vous attaquez avec une lance ou une arme d’hast, vous pouvez utiliser votre anneau d’Air à la place de votre Agilité.",
+    "ring": "AIR",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-iron-in-the-mountains-style",
+    "slug": "iron-in-the-mountains-style",
+    "name": "Style du fer dans les montagnes",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "Vous pouvez utiliser votre anneau de Terre à la place de votre anneau d’Air pour la posture de défense.",
+    "ring": "EARTH",
+    "masteryLevel": 3,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-reckless-abandon-style",
+    "slug": "reckless-abandon-style",
+    "name": "Style de l’abandon téméraire",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "En posture d’assaut, vous pouvez ajouter votre anneau de Feu à votre ND d’armure.",
+    "ring": "FIRE",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-strength-in-arms-style",
+    "slug": "strength-in-arms-style",
+    "name": "Style de la force des armes",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "Une fois par tour, lorsque vous utilisez une arme lourde, vous pouvez remplacer l’Agilité par la Force pour un jet d’attaque.",
+    "ring": "WATER",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-strength-of-purity-style",
+    "slug": "strength-of-purity-style",
+    "name": "Style de la force de la pureté",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "Une fois par tour, pour un jet de dégâts, vous pouvez lancer un nombre de dés égal à votre rang d’Honneur au lieu de votre Force plus la VD de l’arme. Vous gardez comme d’habitude le nombre de dés prévu par sa VD.",
+    "ring": "VOID",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-spinning-blades-style",
+    "slug": "spinning-blades-style",
+    "name": "Style des lames tourbillonnantes",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "Une fois par tour, lorsque vous maniez une arme dans chaque main, vous pouvez effectuer la manœuvre d’attaque supplémentaire pour 3 Augmentations au lieu de 5. La seconde attaque utilise l’arme de la main secondaire. Les Augmentations ne peuvent accroître les dégâts d’aucune des deux attaques.",
+    "ring": "FIRE",
+    "masteryLevel": 5,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-veiled-menace-style",
+    "slug": "veiled-menace-style",
+    "name": "Style de la menace voilée",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "Une fois par tour, vous pouvez ajouter votre rang de Discrétion à votre ND d’armure contre une seule attaque.",
+    "ring": "AIR",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  }
+]

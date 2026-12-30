@@ -11,7 +11,8 @@ import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 
 const resetPath = "/mot-de-passe-oublie";
-const linkClass = "font-medium text-primary underline underline-offset-4";
+const linkClass =
+  "font-medium text-primary underline-offset-4 hover:underline focus-visible:underline";
 const invalidLinkMessage = "Ce lien est invalide ou a expiré.";
 const email = z.string().trim().pipe(z.email("Saisissez une adresse e-mail valide."));
 const newPassword = z
@@ -74,6 +75,7 @@ function AuthField({
     <Field data-invalid={Boolean(error)}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
+        className="h-11 dark:bg-background/65"
         id={id}
         name={name}
         required
@@ -190,9 +192,9 @@ export function AuthForm(props: AuthFormProps) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <h1 className="text-xl font-semibold">{title}</h1>
+    <Card className="border-t-2 border-primary/70 shadow-2xl ring-primary/20 [--card-spacing:1.5rem] sm:[--card-spacing:2rem]">
+      <CardHeader className="gap-3 text-center">
+        <h1 className="font-serif text-3xl leading-tight text-balance">{title}</h1>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
       <CardContent className="space-y-5">
@@ -200,7 +202,7 @@ export function AuthForm(props: AuthFormProps) {
           <p role="status">{success}</p>
         ) : (
           <form method="post" noValidate onSubmit={submit} className="space-y-4">
-            <fieldset disabled={pending} className="space-y-4">
+            <fieldset disabled={pending} className="space-y-5">
               {mode === "signup" && (
                 <AuthField name="name" label="Nom" autoComplete="name" error={fieldErrors.name} />
               )}
@@ -223,14 +225,14 @@ export function AuthForm(props: AuthFormProps) {
                 />
               )}
               {error && <FieldError>{error}</FieldError>}
-              <Button type="submit" className="w-full">
+              <Button type="submit" variant="secondary" className="h-11 w-full border-primary/40">
                 {pending ? "En cours…" : action}
               </Button>
             </fieldset>
           </form>
         )}
         {mode === "login" ? (
-          <div className="space-y-2 text-sm text-muted-foreground">
+          <div className="space-y-3 border-t border-primary/15 pt-5 text-center text-sm text-muted-foreground">
             <p>
               <Link href={resetPath} className={linkClass}>
                 Mot de passe oublié ?
@@ -244,7 +246,7 @@ export function AuthForm(props: AuthFormProps) {
             </p>
           </div>
         ) : (
-          <div className="space-y-2 text-sm text-muted-foreground">
+          <div className="space-y-3 border-t border-primary/15 pt-5 text-center text-sm text-muted-foreground">
             {mode === "reset" && !success && (
               <p>
                 <Link href={resetPath} className={linkClass}>

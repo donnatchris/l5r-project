@@ -7,3 +7,53 @@
     radial-gradient(ellipse 16.5% 17.5% at 78% 56%, black 94%, transparent 100%),
     radial-gradient(ellipse 16.5% 17.5% at 50% 79%, black 94%, transparent 100%);
 }
+
+.katana {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: -1%;
+  height: 102%;
+  left: 81%;
+  translate: -50% 0;
+  filter: drop-shadow(-12px 4px 10px rgb(0 0 0 / 65%));
+  --amplitude: 2.4deg;
+}
+
+.swing {
+  transform-origin: 50% 4%;
+}
+
+.light {
+  mix-blend-mode: screen;
+}
+
+@media (max-aspect-ratio: 1) {
+  .katana {
+    left: 88%;
+    rotate: -2deg;
+    transform-origin: 50% 4%;
+    --amplitude: 1.15deg;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swing {
+    animation: sway 4.5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(calc(-1 * var(--amplitude)));
+  }
+  to {
+    transform: rotate(var(--amplitude));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light {
+    display: none;
+  }
+}

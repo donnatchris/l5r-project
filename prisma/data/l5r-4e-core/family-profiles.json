@@ -1,0 +1,712 @@
+[
+  {
+    "id": "l5r-4e-core-hida-crab",
+    "slug": "hida-crab",
+    "familyId": "l5r-4e-core-hida",
+    "affiliationId": "l5r-4e-core-crab",
+    "description": "The descendants of the Kami Hida are among the largest and most powerful samurai in all the Empire. The burden of defending the Empire falls upon them, and they are both incredible warriors and skilled defensive tacticians. Hida samurai often resent the other Clans for enjoying their protection even as they mock the Crab for their mannerisms.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 105,
+    "bonus": "STRENGTH"
+  },
+  {
+    "id": "l5r-4e-core-hiruma-crab",
+    "slug": "hiruma-crab",
+    "familyId": "l5r-4e-core-hiruma",
+    "affiliationId": "l5r-4e-core-crab",
+    "description": "Silent and deadly, the Hiruma are the scouts and yojimbo of the Crab. They are as agile and graceful as the Hida are powerful, and warriors from the two families tend to complement one another very well. Hiruma samurai often have the unsavory duty of scouting the Shadowlands for enemies, a task that leads many to death or ruination.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 105,
+    "bonus": "AGILITY"
+  },
+  {
+    "id": "l5r-4e-core-kaiu-crab",
+    "slug": "kaiu-crab",
+    "familyId": "l5r-4e-core-kaiu",
+    "affiliationId": "l5r-4e-core-crab",
+    "description": "The industrious Kaiu are responsible for the most impressive and long-standing feats of engineering in all the Empire. They are the siege engineers and architects of the Crab Clan, and are responsible for maintaining the Great Carpenter Wall as well as its defenses.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 105,
+    "bonus": "INTELLIGENCE"
+  },
+  {
+    "id": "l5r-4e-core-kuni-crab",
+    "slug": "kuni-crab",
+    "familyId": "l5r-4e-core-kuni",
+    "affiliationId": "l5r-4e-core-crab",
+    "description": "Sinister in appearance and deed, the Kuni are among the most feared shugenja families in the Empire. Long ago, the family's leadership determined the only hope of defeating the Shadowlands lay in understanding it, and so the Kuni possess knowledge of things that would drive most men mad.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 105,
+    "bonus": "INTELLIGENCE"
+  },
+  {
+    "id": "l5r-4e-core-toritaka-crab",
+    "slug": "toritaka-crab",
+    "familyId": "l5r-4e-core-toritaka",
+    "affiliationId": "l5r-4e-core-crab",
+    "description": "The tiny Toritaka family was once known as the Falcon Clan before tragedy threatened to destroy the Minor Clan completely. It was absorbed by the Crab to prevent a threat from growing within its ranks. The Toritaka hail from a region frequented by spirits, and they are highly knowledgeable about ghosts and spirits of all different sorts.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 106,
+    "bonus": "PERCEPTION",
+    "context": "After the Falcon Clan was absorbed into the Crab Clan (p. 217)."
+  },
+  {
+    "id": "l5r-4e-core-yasuki-crab",
+    "slug": "yasuki-crab",
+    "familyId": "l5r-4e-core-yasuki",
+    "affiliationId": "l5r-4e-core-crab",
+    "description": "Strangely at odds with the other Crab families, the Yasuki are slight of build and devious of mind. They were once part of the Crane Clan, but joined the Crab in the third century, provoking the first great internal war in Rokugani history. They are merchants and courtiers, always looking for any means to gain an advantage for their Clan, and tend to be more concerned with monetary gain than is considered respectable for someone of the samurai caste.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 106,
+    "bonus": "AWARENESS",
+    "context": "After the Yasuki leave the Crane Clan in the third century (p. 106)."
+  },
+  {
+    "id": "l5r-4e-core-asahina-crane",
+    "slug": "asahina-crane",
+    "familyId": "l5r-4e-core-asahina",
+    "affiliationId": "l5r-4e-core-crane",
+    "description": "Quiet and serenc, the Asahina are among the most monastic of all samurai families. They are also perhaps the most pacifistic, even more so than the Phoenix Clan, and abhor violence, seeking other means of resolving disputes at all costs. The Asahina are also known for their devotion to philosophy and the arts.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 109,
+    "bonus": "INTELLIGENCE"
+  },
+  {
+    "id": "l5r-4e-core-daidoji-crane",
+    "slug": "daidoji-crane",
+    "familyId": "l5r-4e-core-daidoji",
+    "affiliationId": "l5r-4e-core-crane",
+    "description": "The so-called Iron Crane are the strong arm of the Crane Clan and the enforcers of the Doji and Kakita's will. They do not employ grace and style as their kinsmen do, but instead focus on sheer strength of arms and employ tactics that some might consider ruthless or even dishonorable. Daidoji means \"defenders of Doji,\" and it is a name the family has earned.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 109,
+    "bonus": "STAMINA"
+  },
+  {
+    "id": "l5r-4e-core-doji-crane",
+    "slug": "doji-crane",
+    "familyId": "l5r-4e-core-doji",
+    "affiliationId": "l5r-4e-core-crane",
+    "description": "Lords of the Crane Clan, the Doji are the unquestioned masters of culture and politics in the Empire. It is a testament to the Doji's cunning and influence that the Clan has endured for a thousand years despite being beset by larger, more militant Clans who find the Crane's dominance of the courts endlessly antagonistic.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 109,
+    "bonus": "AWARENESS"
+  },
+  {
+    "id": "l5r-4e-core-kakita-crane",
+    "slug": "kakita-crane",
+    "familyId": "l5r-4e-core-kakita",
+    "affiliationId": "l5r-4e-core-crane",
+    "description": "Literal cousins of the Doji, the Kakita family was created by the children of Lady Doji and her husband Kakita during the dawn of the Empire. The Kakita believe in excelling at one's chosen task, whether that task is making war or creating the most glorious pieces of art. Like other Crane families, the Kakita are also well known for their physical beauty.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 109,
+    "bonus": "AGILITY"
+  },
+  {
+    "id": "l5r-4e-core-kitsuki-dragon",
+    "slug": "kitsuki-dragon",
+    "familyId": "l5r-4e-core-kitsuki",
+    "affiliationId": "l5r-4e-core-dragon",
+    "description": "The ever-perceptive Kitsuki serve the Dragon Clan as magistrates and court representatives, although they are better suited as the former. Even in court, however, a Kitsuki's ability to perceive truth when presented with lies has proven a tremendous asset to the Dragon in their pursuit of an Empire free of deceit and treachery.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 112,
+    "bonus": "AWARENESS"
+  },
+  {
+    "id": "l5r-4e-core-mirumoto-dragon",
+    "slug": "mirumoto-dragon",
+    "familyId": "l5r-4e-core-mirumoto",
+    "affiliationId": "l5r-4e-core-dragon",
+    "description": "The Mirumoto are the broad shoulders that carry the burdens of the Dragon Clan. While the Togashi pursue their unique brand of enlightenment, the Mirumoto rule the clan in all but name, overseeing its day to day operations and filling the ranks of its military. Comprising more than half the Clan's ranks, the Mirumoto are the most commonly encountered Dragon samurai in the Empire.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 112,
+    "bonus": "AGILITY"
+  },
+  {
+    "id": "l5r-4e-core-tamori-dragon",
+    "slug": "tamori-dragon",
+    "familyId": "l5r-4e-core-tamori",
+    "affiliationId": "l5r-4e-core-dragon",
+    "description": "Perhaps the most militant shugenja family in the Empire, the Tamori embrace unique magical styles, including alchemy, blacksmithing, and melding the arts of magic and war. The Tamori are more feared than other shugenja because of their willingness to commit to violence when other priests would turn away.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 112,
+    "bonus": "WILLPOWER"
+  },
+  {
+    "id": "l5r-4e-core-togashi-order-dragon",
+    "slug": "togashi-order-dragon",
+    "familyId": "l5r-4e-core-togashi-order",
+    "affiliationId": "l5r-4e-core-dragon",
+    "description": "A monastic order rather than a true family, the Togashi accept all who wish to join their ranks, provided they are able to embrace the order's teachings and endure its trials, which many are not. Over the centuries, the monks of this order have used the divine blood of the Dragon Kami to create mystical tattoos that grant them incredible, supernatural abilities.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 112,
+    "bonus": "REFLEXES"
+  },
+  {
+    "id": "l5r-4e-core-akodo-lion",
+    "slug": "akodo-lion",
+    "familyId": "l5r-4e-core-akodo",
+    "affiliationId": "l5r-4e-core-lion",
+    "description": "The lords of the Lion Clan, the Akodo are the unquestioned masters of battle throughout the Empire. It is said that no army led by an Akodo has ever known defeat, and while this is something of an exaggeration, it is not all that far from the truth. Akodo samurai tend to be calm and analytical, and often lack the fiery nature for which the Lion are so well known.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 116,
+    "bonus": "AGILITY"
+  },
+  {
+    "id": "l5r-4e-core-ikoma-lion",
+    "slug": "ikoma-lion",
+    "familyId": "l5r-4e-core-ikoma",
+    "affiliationId": "l5r-4e-core-lion",
+    "description": "The voice of the Lion Clan, the Ikoma speak on behalf of the Clan in court and in the annals of history. The family provides not only the majority of the clan's courtiers, but virtually all of its historians and storytellers as well, studies that the Clan considers extremely important. For every stoic Lion who re-fuses to allow emotion to affect him, there is an Ikoma bard who weeps openly when he tells the samurai's story to others.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 116,
+    "bonus": "AWARENESS"
+  },
+  {
+    "id": "l5r-4e-core-kitsu-lion",
+    "slug": "kitsu-lion",
+    "familyId": "l5r-4e-core-kitsu",
+    "affiliationId": "l5r-4e-core-lion",
+    "description": "Quiet and reserved, the Kitsu are the most traditional and conservative, some might say old-fashioned, shugenja family in the Empire. Descended from the union of men and the ancient kitsu creatures that were driven nearly to extinction by the Lion during the dawn of the Empire, the Kitsu possess several bloodlines with strange, otherworldly abilities, such as the ability to walk between the mortal world and the spirit realms.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 116,
+    "bonus": "INTELLIGENCE"
+  },
+  {
+    "id": "l5r-4e-core-matsu-lion",
+    "slug": "matsu-lion",
+    "familyId": "l5r-4e-core-matsu",
+    "affiliationId": "l5r-4e-core-lion",
+    "description": "The Matsu are the largest family in the Empire, and they are the reason for the image many have of the vast legions of the Lion Clan. They are also the source of the tempestuous stereotype for the Lion, and it is largely correct; the Matsu are fiery in nature, quick to anger, and eager for battle at all times They were founded by a female warrior, Matsu, and have a famous all-female military unit, the Lion's Pride.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 116,
+    "bonus": "STRENGTH"
+  },
+  {
+    "id": "l5r-4e-core-kitsune-mantis",
+    "slug": "kitsune-mantis",
+    "familyId": "l5r-4e-core-kitsune",
+    "affiliationId": "l5r-4e-core-mantis",
+    "description": "Formerly known as the Fox Clan, the Kitsune joined the Mantis Clan decades after the other families founded it, and only then because the Fox were on the brink of annihilation and the Yoritomo could save them, with the only price being an oath of fealty. The Kitsune are a simple, quiet people who prefer to commune with the spirits of nature in the forest rather than travel across the Empire on formal business.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 120,
+    "bonus": "AWARENESS",
+    "context": "After the Fox Clan joins the Mantis Clan in 1170 (p. 217). The Mantis profile on p. 120 gives Awareness; the Fox profile on p. 219 gives Willpower.",
+    "validFromYear": 1170
+  },
+  {
+    "id": "l5r-4e-core-moshi-mantis",
+    "slug": "moshi-mantis",
+    "familyId": "l5r-4e-core-moshi",
+    "affiliationId": "l5r-4e-core-mantis",
+    "description": "Before the formation of the Mantis as a Great Clan, the Moshi were the Centipede Clan. An extremely devout and matriarchal people, the Moshi devoted themselves to the worship of the Sun for centuries, and find their active role among the other families of the Mantis mildly uncomfortable. Still, the family has sworn an oath to the Yoritomo and refuses to break it, no matter how much their duties conflict with their philosophies.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 120,
+    "bonus": "INTELLIGENCE",
+    "context": "After the Centipede Clan joins the Mantis Clan around 1128 (p. 217)."
+  },
+  {
+    "id": "l5r-4e-core-tsuruchi-mantis",
+    "slug": "tsuruchi-mantis",
+    "familyId": "l5r-4e-core-tsuruchi",
+    "affiliationId": "l5r-4e-core-mantis",
+    "description": "Formerly known as the Wasp Clan, the Tsuruchi are without question the greatest archers in the Empire, and have focused the majority of their efforts toward maintaining that level of skill. Generally perceptive and highly athletic, the Tsuruchi excel as warriors and magistrates.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 120,
+    "bonus": "PERCEPTION",
+    "context": "After the Wasp Clan joins the Mantis Clan around 1128 (p. 217)."
+  },
+  {
+    "id": "l5r-4e-core-yoritomo-mantis",
+    "slug": "yoritomo-mantis",
+    "familyId": "l5r-4e-core-yoritomo",
+    "affiliationId": "l5r-4e-core-mantis",
+    "description": "The lords of the Mantis are descended from the Crab, and are equally hardy in their own way. They are the unquestioned masters of the seas, having dwelled on the Islands of Silk and Spice for the entirety of their existence. The Yoritomo are a hardy, industrious people ever eager to prove themselves against the other Great Clans.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 120,
+    "bonus": "STAMINA"
+  },
+  {
+    "id": "l5r-4e-core-agasha-phoenix",
+    "slug": "agasha-phoenix",
+    "familyId": "l5r-4e-core-agasha",
+    "affiliationId": "l5r-4e-core-phoenix",
+    "description": "Once a family of the Dragon Clan, the Agasha abandoned their Togashi masters when they felt the Dragon abandoned their duties to the Empire. The Phoenix have proven much more amenable to their unique brand of magic. The Agasha are highly experimental and curious, always pushing the boundaries of what is known and what can be safely attempted when dealing with magic.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 123,
+    "bonus": "PERCEPTION",
+    "context": "After the Agasha depart the Dragon Clan (p. 123)."
+  },
+  {
+    "id": "l5r-4e-core-asako-phoenix",
+    "slug": "asako-phoenix",
+    "familyId": "l5r-4e-core-asako",
+    "affiliationId": "l5r-4e-core-phoenix",
+    "description": "The quiet, reclusive Asako are a very monastic family, living scholarly and ascetic lives more befitting the Brotherhood of Shinsei than a family of samurai. They comprise the majority of the Phoenix Clan's courtiers, and the entirety of the mysterious Henshin monks. Asako are contemplative and inquisitive, but generally without ambition other than to serve and learn.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 123,
+    "bonus": "AWARENESS"
+  },
+  {
+    "id": "l5r-4e-core-isawa-phoenix",
+    "slug": "isawa-phoenix",
+    "familyId": "l5r-4e-core-isawa",
+    "affiliationId": "l5r-4e-core-phoenix",
+    "description": "The Isawa truly rule the Phoenix Clan, despite the presence of a Shiba Clan Champion. They are unquestionably the most knowledgeable, most powerful, and most numerous shugenja family in the Empire. Unfortunately, this has made them arrogant as well, and many Isawa constantly struggle against their own shortcomings.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 123,
+    "bonus": "WILLPOWER"
+  },
+  {
+    "id": "l5r-4e-core-shiba-phoenix",
+    "slug": "shiba-phoenix",
+    "familyId": "l5r-4e-core-shiba",
+    "affiliationId": "l5r-4e-core-phoenix",
+    "description": "The Shiba are among the most scholarly and least aggressive of all bushi families. They serve the Clan and the Isawa without complaint or consideration for themselves. Although they prefer peace and compassion, the Shiba will not retreat from a battle once the Phoenix have committed themselves to an engagement.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 123,
+    "bonus": "PERCEPTION"
+  },
+  {
+    "id": "l5r-4e-core-bayushi-scorpion",
+    "slug": "bayushi-scorpion",
+    "familyId": "l5r-4e-core-bayushi",
+    "affiliationId": "l5r-4e-core-scorpion",
+    "description": "Ruthless and deceitful, the lords of the Scorpion Clan possess many talents, all of which have been put to sinister use for the benefit of their Clan and their Emperor. The Bayushi are dark, dangerous, and manipulative, and always evaluate any situation in terms of how it can best benefit themselves and the Scorpion.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 126,
+    "bonus": "AGILITY"
+  },
+  {
+    "id": "l5r-4e-core-shosuro-scorpion",
+    "slug": "shosuro-scorpion",
+    "familyId": "l5r-4e-core-shosuro",
+    "affiliationId": "l5r-4e-core-scorpion",
+    "description": "The Shosuro dwell in shadows, rarely being seen but always having an influence on those around them. They are secretive and withdrawn, keeping their own counsel but never tailing to obey a command from their Bayushi lords. When the Scorpion require some impossible task performed without complication, it is a Shosuro who fulfills the duty.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 126,
+    "bonus": "AWARENESS"
+  },
+  {
+    "id": "l5r-4e-core-soshi-scorpion",
+    "slug": "soshi-scorpion",
+    "familyId": "l5r-4e-core-soshi",
+    "affiliationId": "l5r-4e-core-scorpion",
+    "description": "The Soshi are the main shugenja family of the Scorpion Clan, founded soon after the Clan's beginnings, and specialize in using magic to enhance the Clan's efforts in politics, deceit, and manipulation. They often work in close concert with the Shosuro, using their magic to support the Shosuro's ruthless and secret activities.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 126,
+    "bonus": "INTELLIGENCE"
+  },
+  {
+    "id": "l5r-4e-core-yogo-scorpion",
+    "slug": "yogo-scorpion",
+    "familyId": "l5r-4e-core-yogo",
+    "affiliationId": "l5r-4e-core-scorpion",
+    "description": "No family among the accepted Great Clans is more feared or reviled than the Yogo, the Scorpion Clan's second shugenja family. They are descended from a Phoenix who was cursed during the early days of the Empire to betray the one he loved the most. The curse has been passed down into the family's bloodline, and as such many avoid the Yogo whenever possible. The Yogo pay no heed to their reputation, however, and use their powerful magic in service to the Scorpion regardless of how expendable they may be considered.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 126,
+    "bonus": "WILLPOWER"
+  },
+  {
+    "id": "l5r-4e-core-horiuchi-unicorn",
+    "slug": "horiuchi-unicorn",
+    "familyId": "l5r-4e-core-horiuchi",
+    "affiliationId": "l5r-4e-core-unicorn",
+    "description": "The tiny Horiuchi family has never claimed more than a few dozen members at most. Created a few decades before the Clan War, the Horiuchi are a branch of the Iuchi family that specializes in defensive and protective magic. Horiuchi samurai are compassionate individuals who tend to intervene in the affairs of others during times of crisis.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 129,
+    "bonus": "WILLPOWER"
+  },
+  {
+    "id": "l5r-4e-core-ide-unicorn",
+    "slug": "ide-unicorn",
+    "familyId": "l5r-4e-core-ide",
+    "affiliationId": "l5r-4e-core-unicorn",
+    "description": "The public face of the Unicorn, the Ide have worked tirelessly to combat the perception many have of the Clan as barbarians and near-gaijin. They flawlessly merge the traditions of their people with the customs of the Empire, and in doing so seek to earn the gradual respect and acceptance of other clans. Samurai of the Ide family are almost universally eventempered and eager to forge alliances with others, whether personal or larger in scale.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 129,
+    "bonus": "PERCEPTION"
+  },
+  {
+    "id": "l5r-4e-core-iuchi-unicorn",
+    "slug": "iuchi-unicorn",
+    "familyId": "l5r-4e-core-iuchi",
+    "affiliationId": "l5r-4e-core-unicorn",
+    "description": "With the exception of the Tamori, the Iuchi family is probably the most militant shugenja family in the Empire. They serve in the armies of the Unicorn Clan in considerable numbers, and while they enjoy friendship and scholarly debate as much as any priests, they do not shy away from conflict when pressed.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 129,
+    "bonus": "INTELLIGENCE"
+  },
+  {
+    "id": "l5r-4e-core-moto-unicorn",
+    "slug": "moto-unicorn",
+    "familyId": "l5r-4e-core-moto",
+    "affiliationId": "l5r-4e-core-unicorn",
+    "description": "The Moto exemplify virtually every negative stereotype that the Unicorn Clan as a whole has struggled with since their re-turn to the Empire centuries ago. More than any other family, their gaijin blood is obvious from the look of them, short and squat as they are. They are alternately boisterous and brusque, depending upon the circumstances, and rarely fit in well with samurai of other Clans. They are respected, however, for their warrior traditions.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 130,
+    "bonus": "AGILITY"
+  },
+  {
+    "id": "l5r-4e-core-shinjo-unicorn",
+    "slug": "shinjo-unicorn",
+    "familyId": "l5r-4e-core-shinjo",
+    "affiliationId": "l5r-4e-core-unicorn",
+    "description": "The Shinjo family ruled the Unicorn Clan for most of their history, although in the latter portion of the Empire's development they were removed from power by their founder, the Kami Shinjo, due to corruption within their ranks. The Shinjo are an affable, industrious family whose members adapt easily to almost any task set before them, and who work well with others in virtually any situation.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 130,
+    "bonus": "REFLEXES"
+  },
+  {
+    "id": "l5r-4e-core-utaku-unicorn",
+    "slug": "utaku-unicorn",
+    "familyId": "l5r-4e-core-utaku",
+    "affiliationId": "l5r-4e-core-unicorn",
+    "description": "The matriarchal Utaku family are rigidly honorable and pious individuals with carefully defined duties depending upon their gender. Women are generally trained to serve with the most elite cavalry units in the world, the Utaku Battle Maidens, while the men manage the households and serve among the legions of infantry in the Unicorn army.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 130,
+    "bonus": "STAMINA"
+  },
+  {
+    "id": "l5r-4e-core-chuda-spider",
+    "slug": "chuda-spider",
+    "familyId": "l5r-4e-core-chuda",
+    "affiliationId": "l5r-4e-core-spider",
+    "description": "The spiritual heirs of the first Chuda family, wiped out centuries previously, the Chuda are a collection of ambitious and power-hungry maho-tsukai who delve into the secrets of blood magic. Their loyalties are always suspect, since they have changed masters on more than one occasion in the past.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 211,
+    "bonus": "INTELLIGENCE",
+    "context": "The reconstituted Chuda family of the Spider Clan, centuries after the destruction of the Snake Clan (p. 217)."
+  },
+  {
+    "id": "l5r-4e-core-daigotsu-spider",
+    "slug": "daigotsu-spider",
+    "familyId": "l5r-4e-core-daigotsu",
+    "affiliationId": "l5r-4e-core-spider",
+    "description": "The lords of the Spider Clan are far and away the most numerous of the families who comprise the Spider. Great numbers of samurai from all walks of life who have fallen to the Shadowlands Taint or succumbed to the worship of Fu Leng have embraced the philosophy and methodology of the Dark Lord Daigotsu, and eagerly enact his sinister will without consideration for their previous families and allies. Not all Daigotsu are Tainted, but a large majority of them have felt Jigoku's sinister touch.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 211,
+    "bonus": "STAMINA"
+  },
+  {
+    "id": "l5r-4e-core-goju-spider",
+    "slug": "goju-spider",
+    "familyId": "l5r-4e-core-goju",
+    "affiliationId": "l5r-4e-core-spider",
+    "description": "In a very real way, those who bear the name Goju are no longer human. Once they served the primordial entity known as the Lying Darkness, and were little more than extensions of its will. Since its destruction, they serve its successor, the Shadow Dragon, and possess somewhat more individuality than before, although as often as not they remain faceless, soulless monstrosities.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 211,
+    "bonus": "AGILITY"
+  },
+  {
+    "id": "l5r-4e-core-spider-monks-spider",
+    "slug": "spider-monks-spider",
+    "familyId": "l5r-4e-core-spider-monks",
+    "affiliationId": "l5r-4e-core-spider",
+    "description": "The strangest agents of the Spider Clan are the monks of the Order of the Spider. Many among the order have not succumbed to the Shadowlands Taint at all, but instead embrace the philosophies of the Spider because they resonate with their own desires for personal power and achievement through strength.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 212,
+    "bonus": "REFLEXES"
+  },
+  {
+    "id": "l5r-4e-core-ichiro-badger",
+    "slug": "ichiro-badger",
+    "familyId": "l5r-4e-core-ichiro",
+    "affiliationId": "l5r-4e-core-badger",
+    "description": "The Ichiro are rude and coarse in their interactions with the rest of the Empire. They believe in action over words and pragmatics over societal norms. The Ichiro are stocky by nature, and their mountainous lifestyle ensures a heavily muscular frame.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 215,
+    "bonus": "STRENGTH"
+  },
+  {
+    "id": "l5r-4e-core-komori-bat",
+    "slug": "komori-bat",
+    "familyId": "l5r-4e-core-komori",
+    "affiliationId": "l5r-4e-core-bat",
+    "description": "The Komori is a family of shugenja, gathered under the Bat Clan banner by the founder of the clan himself. They are a unique lot with few characteristics to group them together. The two unifying factors of the Komori family are eagerness to learn and the intelligence to apply their newfound abilities.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 216,
+    "bonus": "INTELLIGENCE"
+  },
+  {
+    "id": "l5r-4e-core-heichi-boar",
+    "slug": "heichi-boar",
+    "familyId": "l5r-4e-core-heichi",
+    "affiliationId": "l5r-4e-core-boar",
+    "description": "Few people could endure the dangers of the Twilight Mountains without breaking, yet the samurai of the Boar thrived on the land for centuries. They are a hard and bitter people who will fight with everything within reach to defend what is theirs. Once a Heichi sets his mind to a goal nothing will stop him from achieving it.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 217,
+    "bonus": "WILLPOWER",
+    "context": "The Boar Clan is destroyed in 501 (p. 217)."
+  },
+  {
+    "id": "l5r-4e-core-tonbo-dragonfly",
+    "slug": "tonbo-dragonfly",
+    "familyId": "l5r-4e-core-tonbo",
+    "affiliationId": "l5r-4e-core-dragonfly",
+    "description": "The Tonbo are humble and plain despite their importance in the Empire. Most of the hard-working Tonbo are shugenja, and the few bushi who come from their lands typically use political favors to train with their Mirumoto allies. They are well suited for life within the mountains and can navigate the Dragon lands as well as any Mirumoto.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 218,
+    "bonus": "AWARENESS"
+  },
+  {
+    "id": "l5r-4e-core-toritaka-falcon",
+    "slug": "toritaka-falcon",
+    "familyId": "l5r-4e-core-toritaka",
+    "affiliationId": "l5r-4e-core-falcon",
+    "description": "The Toritaka has always been a small brotherhood living near the Crab lands. Their typical samurai are large and bulky, their muscles are constantly honed by years of constant battle. Despite their brutish appearance, however, the Toritaka are quiet, calm, and distant from the rest of Rokugani society.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 218,
+    "bonus": "PERCEPTION",
+    "context": "Before the Falcon Clan was absorbed into the Crab Clan (p. 217)."
+  },
+  {
+    "id": "l5r-4e-core-kitsune-fox",
+    "slug": "kitsune-fox",
+    "familyId": "l5r-4e-core-kitsune",
+    "affiliationId": "l5r-4e-core-fox",
+    "description": "The Kitsune prefer the quiet of the forest to the bustle of civilization. They are a strongly spiritual family, and will fight tooth and nail to protect the natives of Chikushudo, the Realm of Animals. The Kitsune are strongly independent, but they are also pragmatic; Kitsune heroes will do whatever they must to accomplish their goals without giving up their souls.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 219,
+    "bonus": "WILLPOWER",
+    "context": "Before the Fox Clan joins the Mantis Clan in 1170 (p. 217)."
+  },
+  {
+    "id": "l5r-4e-core-usagi-hare",
+    "slug": "usagi-hare",
+    "familyId": "l5r-4e-core-usagi",
+    "affiliationId": "l5r-4e-core-hare",
+    "description": "The Usagi have seen combat for almost their entire history. Because they know hidden threats like the Bloodspeakers and the Kolat exist, they are always alert and ready to spot signs of corruption. Unfortunately many elder members of the Usagi tend toward paranoia and do not trust strangers, although younger family members are usually more confident and optimistic.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 220,
+    "bonus": "AWARENESS"
+  },
+  {
+    "id": "l5r-4e-core-ujina-hare",
+    "slug": "ujina-hare",
+    "familyId": "l5r-4e-core-ujina",
+    "affiliationId": "l5r-4e-core-hare",
+    "description": "Formed during the chaotic times following the Second Day of Thunder, the Ujina family is tiny, usually with less than two dozen members at any one time. Despite their modest numbers, the Ujina are proud to bear a name given by the Emperor. The Ujina are extreme pragmatists, and will not hesitate to perform the most underhanded feats if they will get the results the Hare need.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 220,
+    "bonus": "AGILITY"
+  },
+  {
+    "id": "l5r-4e-core-toku-monkey",
+    "slug": "toku-monkey",
+    "familyId": "l5r-4e-core-toku",
+    "affiliationId": "l5r-4e-core-monkey",
+    "description": "The founder of the Toku family, once a mere ronin or less, became the Captain of the Imperial Guard, a hero of the Empire, and ultimately ascended to Tengoku as the Fortune of Virtue. His descendants share that great man's zest for life and compassion for all the people of Rokugan. Toku samurai often become Imperial Magistrates to spread justice and peace across the land. The Toku are known for their cheerful disposition and their strange humor, both of which become apparent within minutes of encountering them.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 221,
+    "bonus": "STAMINA"
+  },
+  {
+    "id": "l5r-4e-core-fuzake-monkey",
+    "slug": "fuzake-monkey",
+    "familyId": "l5r-4e-core-fuzake",
+    "affiliationId": "l5r-4e-core-monkey",
+    "description": "The Fuzake were given their family name as a reward for continued service to the Imperial line. The Fuzake are a shugenja family of great intelligence and curiosity about life. Outsiders believe the members of the small family are whimsical and flighty, but the Fuzake have proven themselves stalwart and reliable.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 221,
+    "bonus": "PERCEPTION"
+  },
+  {
+    "id": "l5r-4e-core-tsi-oriole",
+    "slug": "tsi-oriole",
+    "familyId": "l5r-4e-core-tsi",
+    "affiliationId": "l5r-4e-core-oriole",
+    "description": "The Tsi family is quite small, and dedicated the art of the smith. Their uninviting demeanor and lack of social graces make the Tsi smiths seem unfriendly, but their skills with the hammer cannot be denied. They rarely travel outside of their lands, and when they do, typically go to Kaiu lands to observe the masters of engineering at work.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 222,
+    "bonus": "STRENGTH"
+  },
+  {
+    "id": "l5r-4e-core-morito-ox",
+    "slug": "morito-ox",
+    "familyId": "l5r-4e-core-morito",
+    "affiliationId": "l5r-4e-core-ox",
+    "description": "The samurai of the Morito family are determined to make a name for themselves. Their great ambition gained the interest of the Kolat, who accepted them into their ranks as enforcers and warriors. A Morito's skill in the saddle is better than anyone else outside the Unicorn lands. The Morito keep an ear open for the murmurs of the Rokugani underworld, looking for opportunities to increase their power.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 223,
+    "bonus": "STAMINA"
+  },
+  {
+    "id": "l5r-4e-core-chuda-snake",
+    "slug": "chuda-snake",
+    "familyId": "l5r-4e-core-chuda",
+    "affiliationId": "l5r-4e-core-snake",
+    "description": "Isawa Chuda was a man of conviction and wisdom, and his family reflected that purity for generations. The Chuda were completely loyal to Rokugan and hated the dark forces that menaced its borders. Their hatred of maho-tsukai was well known and the Snake Clan often hunted down illegal cults with Vigor.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 224,
+    "bonus": "STRENGTH",
+    "context": "The original Snake Clan is destroyed in 402 (p. 217)."
+  },
+  {
+    "id": "l5r-4e-core-suzume-sparrow",
+    "slug": "suzume-sparrow",
+    "familyId": "l5r-4e-core-suzume",
+    "affiliationId": "l5r-4e-core-sparrow",
+    "description": "The Suzume are humble, tenacious, and easy-going. Their interests make them stand out from the rest of the Minor Clans. They appreciate the arts more so than the average samurai, with a particular interest in the art of reciting tales, one of the few forms of entertainment available in their poverty-stricken land. The Suzume feel a stronger connection to the peasantry than most believe a samurai should, some going as far as to work in the fields if extra hands are needed - and they often are.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 224,
+    "bonus": "AWARENESS"
+  },
+  {
+    "id": "l5r-4e-core-kasuga-tortoise",
+    "slug": "kasuga-tortoise",
+    "familyId": "l5r-4e-core-kasuga",
+    "affiliationId": "l5r-4e-core-tortoise",
+    "description": "The Kasuga have little ambition, as the recognition of the Emperor outweighs any need for widespread fame. They are pragmatic and bitter from years of fighting for the cause with the scum of the Empire. They are smugglers, thieves, and often quite brutish, although they are also capable of being smooth diplomats when the clan requires such.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 225,
+    "bonus": "PERCEPTION"
+  },
+  {
+    "id": "l5r-4e-core-miya-imperial",
+    "slug": "miya-imperial",
+    "familyId": "l5r-4e-core-miya",
+    "affiliationId": "l5r-4e-core-imperial",
+    "description": "At the dawn of the Empire, Miya was assigned the duty of spreading the news of Fu Leng's defeat across Rokugan. The Miya family has continued to fulfill their duty as heralds and peacemakers with diligence and pride. Miya samurai tend to be solemn, quiet, and focused on upholding their great re-sponsibilities.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 227,
+    "bonus": "REFLEXES"
+  },
+  {
+    "id": "l5r-4e-core-otomo-imperial",
+    "slug": "otomo-imperial",
+    "familyId": "l5r-4e-core-otomo",
+    "affiliationId": "l5r-4e-core-imperial",
+    "description": "The Otomo name is often invoked with an undertone of fear, a sentiment easily understood in Rokugan. The Otomo are frightful predators of the Empire's courts, utilizing every advantage of their rank to its utmost potential. The Otomo are manipulative, fiendishly clever, and seem to have no remorse in verbally and politically devastating their foes. It is said that the court is a battlefield deadlier than combat, an adage the Otomo seem to gleefully prove every day. Members of the royal family who do not ascend to the throne often renounce their family name and join the Otomo family.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 227,
+    "bonus": "INTELLIGENCE"
+  },
+  {
+    "id": "l5r-4e-core-seppun-imperial",
+    "slug": "seppun-imperial",
+    "familyId": "l5r-4e-core-seppun",
+    "affiliationId": "l5r-4e-core-imperial",
+    "description": "Seppun was one of Hantei's most loyal followers and the family remains closest to the Imperial line. Seppun samurai are dedicated to the health of the Empire and will perform all duties required to maintain the status quo, from the bureaucratic table to the chaos of the battlefield. Members of the royal family who do not ascend to the throne sometimes renounce their family name and join the Seppun family, although this is less common than in the Otomo family.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 227,
+    "bonus": "AGILITY"
+  },
+  {
+    "id": "l5r-4e-core-hantei-imperial",
+    "slug": "hantei-imperial",
+    "familyId": "l5r-4e-core-hantei",
+    "affiliationId": "l5r-4e-core-imperial",
+    "description": "Descendants of the first Hantei (however far re-moved), members of the Hantei line tend to have a great destiny, and can excel in nearly any area if they have but the will to focus their efforts.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 228,
+    "bonus": "VOID",
+    "context": "Optional historical family. Availability depends on the campaign timeline (p. 228)."
+  },
+  {
+    "id": "l5r-4e-core-toturi-imperial",
+    "slug": "toturi-imperial",
+    "familyId": "l5r-4e-core-toturi",
+    "affiliationId": "l5r-4e-core-imperial",
+    "description": "The leaders of the Toturi dynasty rewarded their most loyal heroes with the Toturi name. As a result, the Toturi family is formed by those of the greatest bravery and talent. Only a dozen warriors bear the Toturi name at any time, each one with the potential to be one of the leaders of his generation.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 228,
+    "bonus": "WILLPOWER",
+    "context": "Optional historical family. Availability depends on the campaign timeline (p. 228)."
+  },
+  {
+    "id": "l5r-4e-core-moshi-centipede",
+    "slug": "moshi-centipede",
+    "familyId": "l5r-4e-core-moshi",
+    "affiliationId": "l5r-4e-core-centipede",
+    "description": "The Centipede Clan - The Centipede Clan joins the Mantis Clan as the Moshi family shortly after the conclusion of the Clan War (approximately year 1128). They can be depicted by using the rules for the Moshi family and the Moshi Shugenja School found in the Book of Fire.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 217,
+    "bonus": "INTELLIGENCE",
+    "context": "Use the family rules listed under the Mantis Clan before the merger, as directed on p. 217."
+  },
+  {
+    "id": "l5r-4e-core-tsuruchi-wasp",
+    "slug": "tsuruchi-wasp",
+    "familyId": "l5r-4e-core-tsuruchi",
+    "affiliationId": "l5r-4e-core-wasp",
+    "description": "The Wasp Clan - The Wasp Clan joins the Mantis Clan as the Tsuruchi family shortly after the conclusion of the Clan War (approximately year 1128). They can be depicted by using the rules for the Tsuruchi family and the Tsuruchi Archer School found in the Book of Fire.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 217,
+    "bonus": "PERCEPTION",
+    "context": "Use the family rules listed under the Mantis Clan before the merger, as directed on p. 217."
+  },
+  {
+    "id": "l5r-4e-core-yasuki-crane",
+    "slug": "yasuki-crane",
+    "familyId": "l5r-4e-core-yasuki",
+    "affiliationId": "l5r-4e-core-crane",
+    "description": "Strangely at odds with the other Crab families, the Yasuki are slight of build and devious of mind. They were once part of the Crane Clan, but joined the Crab in the third century, provoking the first great internal war in Rokugani history. They are merchants and courtiers, always looking for any means to gain an advantage for their Clan, and tend to be more concerned with monetary gain than is considered respectable for someone of the samurai caste.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 106,
+    "context": "Historical affiliation mentioned in the family profile. A separate Trait bonus for this affiliation is unspecified."
+  },
+  {
+    "id": "l5r-4e-core-agasha-dragon",
+    "slug": "agasha-dragon",
+    "familyId": "l5r-4e-core-agasha",
+    "affiliationId": "l5r-4e-core-dragon",
+    "description": "Once a family of the Dragon Clan, the Agasha abandoned their Togashi masters when they felt the Dragon abandoned their duties to the Empire. The Phoenix have proven much more amenable to their unique brand of magic. The Agasha are highly experimental and curious, always pushing the boundaries of what is known and what can be safely attempted when dealing with magic.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 123,
+    "context": "Historical affiliation mentioned in the family profile. A separate Trait bonus for this affiliation is unspecified."
+  },
+  {
+    "id": "l5r-4e-core-four-temples-brotherhood",
+    "slug": "four-temples-brotherhood",
+    "familyId": "l5r-4e-core-four-temples",
+    "affiliationId": "l5r-4e-core-brotherhood",
+    "description": "Many sects believe that monks must retreat into seclusion to achieve harmony with the elements. The monks of the Four Temples sect know that man is a social creature and it is in his nature to interact with others. The Four Temples monks believe they must maintain a strong connection with civilization to unravel the mysteries of the world. The Four Temples monks remain in direct contact with the political heart of the Empire - indeed, one of its biggest monasteries lies within the Imperial capital. Four Temple monks may become advisors to major generals or daimyo, or they may travel the road, helping the unfortunate who cross their path.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 231
+  },
+  {
+    "id": "l5r-4e-core-order-of-heroes-brotherhood",
+    "slug": "order-of-heroes-brotherhood",
+    "familyId": "l5r-4e-core-order-of-heroes",
+    "affiliationId": "l5r-4e-core-brotherhood",
+    "description": "A small sect that is not well known among those outside the Brotherhood, the monks of the Order of Heroes are among the most proactive sects in Rokugan. Adherents are followers of the Tao, the Thunder Dragon, and the Fortune Goemon (the Fortune of Heroes). They believe the potential for greatness exists within the soul of all men. With the proper encouragement, any samurai can become a hero of legend to inspire and teach others. The Order actively seeks out threats and problems that exist within the Empire, and then seeks out individuals who possess the proper talents to deal with the matter conclusively. In this way the Order has quietly assisted in the births of hundreds of heroes and legends, tales remembered in plays and novels throughout history. The Order re-mains all but unknown, however, since adherents consider it vital perform their duties without ever drawing attention to themselves.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 232
+  },
+  {
+    "id": "l5r-4e-core-shrine-of-the-seven-thunders-brotherhood",
+    "slug": "shrine-of-the-seven-thunders-brotherhood",
+    "familyId": "l5r-4e-core-shrine-of-the-seven-thunders",
+    "affiliationId": "l5r-4e-core-brotherhood",
+    "description": "When Rokugan desperately called for heroes to defeat the threat of the dark god Fu Leng, seven mortals sacrificed everything to save their Empire. The monks of the Shrine of the Seven Thunders honor these heroes by dedicating their entire lives to enlightenment through contemplation and tranquility. These monks rarely leave the monastery, choosing instead to become one with their environment.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 232
+  },
+  {
+    "id": "l5r-4e-core-temple-of-kaimetsu-uo-brotherhood",
+    "slug": "temple-of-kaimetsu-uo-brotherhood",
+    "familyId": "l5r-4e-core-temple-of-kaimetsu-uo",
+    "affiliationId": "l5r-4e-core-brotherhood",
+    "description": "The adherents of Kaimetsu-uo, the founder of the Mantis Clan, have a considerably different view of that heroic individual than the samurai who belong to the Clan he founded. They believe Kaimetsu-uo performed legendary deeds because he wanted to avoid the destruction that would have come if he had stayed and contested the claim to the Crab Clan's lead ership. The monks of the Temple of Kaimetsu-uo believe enlightenment comes from conciliation and peace with others.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 232
+  },
+  {
+    "id": "l5r-4e-core-temple-of-osano-wo-brotherhood",
+    "slug": "temple-of-osano-wo-brotherhood",
+    "familyId": "l5r-4e-core-temple-of-osano-wo",
+    "affiliationId": "l5r-4e-core-brotherhood",
+    "description": "Perhaps the most militant of all Brotherhood sects, the Temple of Osano-Wo stands apart from the other Fortunist orders because of its extraordinary focus on physical prowess and martial arts. Adherents believe enlightenment comes with hard work and physical exertion, and a well-trained body leads to a well-trained mind and soul. Monks of this order are notorious for ritually scarring their skin to mark the progress of their training, giving them an alarming appearance.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 233
+  },
+  {
+    "id": "l5r-4e-core-temples-of-the-thousand-fortunes-brotherhood",
+    "slug": "temples-of-the-thousand-fortunes-brotherhood",
+    "familyId": "l5r-4e-core-temples-of-the-thousand-fortunes",
+    "affiliationId": "l5r-4e-core-brotherhood",
+    "description": "Rokugan is a devout Empire filled with thousands of shrines and monasteries across the land. The Temples of the Thousand Fortunes are as diverse as the gods they revere. It is almost impossible to categorize all of the monks Temples of the Thousand Fortunes as one group, but most believe they must work diligently to prove worthy of enlightenment.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 233
+  }
+]

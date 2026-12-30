@@ -1,0 +1,116 @@
+import type {
+  AffiliationKind,
+  Attribute,
+  CharacterTraitKind,
+  KataSchoolAccess,
+  Ring,
+  SchoolAffiliationKind,
+  SchoolCategory,
+  SchoolType,
+  SkillCategory,
+  SkillGroup,
+  SpellTradition,
+} from "@/generated/prisma/enums";
+import type {
+  CatalogPrerequisites,
+  StartingSpells,
+  TraitChoices,
+  TraitEffects,
+  TraitPricing,
+} from "./catalog-schemas";
+import type { SchoolStartingSkillChoice } from "./skill-schemas";
+
+type Identity = { id: string; slug: string; name: string };
+export type Source = { sourcebook: string; page: number; endPage?: number };
+
+export type OriginCatalog = {
+  affiliations: (Identity & { kind: AffiliationKind })[];
+  families: (Identity & {
+    affiliationId: string;
+    bonus: Attribute | null;
+    from: number | null;
+    until: number | null;
+    review: boolean;
+    source: Source;
+  })[];
+  schools: (Identity & {
+    category: SchoolCategory;
+    types: SchoolType[];
+    roninEntry: boolean;
+    source: Source;
+    links: {
+      affiliationId: string;
+      kind: SchoolAffiliationKind;
+      from: number | null;
+      until: number | null;
+      familyIds: string[];
+      source: Source | null;
+    }[];
+  })[];
+  differentSchool: (Identity & { source: Source }) | null;
+};
+
+export type SkillOption = Identity & {
+  category: SkillCategory | null;
+  group: SkillGroup | null;
+  lowUse: boolean;
+  emphases: { id: string; name: string }[];
+  masteries: { rank: number; description: string; sourcePage: number; effects?: unknown }[];
+};
+
+export type TraitOption = Identity & {
+  kind: CharacterTraitKind;
+  description: string;
+  source: Source;
+  basePoints: number | null;
+  pricing?: TraitPricing;
+  choices?: TraitChoices;
+  effects?: TraitEffects;
+  prerequisites?: CatalogPrerequisites;
+};
+
+export type SpellOption = Identity & {
+  rings: Ring[];
+  tradition: SpellTradition;
+  masteryLevel: number;
+  source: Source;
+  prerequisites?: CatalogPrerequisites;
+};
+
+export type KataOption = Identity & {
+  ring: Ring;
+  masteryLevel: number;
+  schoolAccess: KataSchoolAccess;
+  source: Source;
+  listedSchoolIds: string[];
+  listedClanIds: string[];
+  prerequisites?: CatalogPrerequisites;
+};
+
+export type CreationCatalog = {
+  school:
+    | null
+    | (Identity & {
+        bonus: Attribute | null;
+        honor: number | null;
+        types: SchoolType[];
+        affiliationIds: string[];
+        source: Source;
+        spellRules?: StartingSpells;
+        affinity: Ring | null;
+        deficiency: Ring | null;
+        affinityChoice: "ANY" | "CHUDA" | null;
+        additionalReview: boolean;
+        prerequisitesReview: boolean;
+        skillChoices: SchoolStartingSkillChoice[];
+        grants: { position: number; skillId: string; rank: number; emphasisId: string | null }[];
+        requirements: { skillId: string; minRank: number; emphasisId: string | null }[];
+        criteria: import("./skill-schemas").SchoolSkillRequirementCriterion[];
+        equipment: { items: string[]; currency: Partial<Record<"koku" | "bu" | "zeni", number>> };
+        techniques: { id: string; name: string; description: string; source: Source }[];
+      });
+  skills: SkillOption[];
+  traits: TraitOption[];
+  spells: SpellOption[];
+  katas: KataOption[];
+};

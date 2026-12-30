@@ -1,0 +1,743 @@
+[
+  {
+    "schoolId": "l5r-4e-core-hida-bushi-school",
+    "affiliationId": "l5r-4e-core-crab",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 106
+  },
+  {
+    "schoolId": "l5r-4e-core-kuni-shugenja-school",
+    "affiliationId": "l5r-4e-core-crab",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 107
+  },
+  {
+    "schoolId": "l5r-4e-core-yasuki-courtier-school",
+    "affiliationId": "l5r-4e-core-crab",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 107
+  },
+  {
+    "schoolId": "l5r-4e-core-hiruma-bushi-school",
+    "affiliationId": "l5r-4e-core-crab",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 108
+  },
+  {
+    "schoolId": "l5r-4e-core-kakita-bushi-school",
+    "affiliationId": "l5r-4e-core-crane",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 109
+  },
+  {
+    "schoolId": "l5r-4e-core-asahina-shugenja-school",
+    "affiliationId": "l5r-4e-core-crane",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 110
+  },
+  {
+    "schoolId": "l5r-4e-core-doji-courtier-school",
+    "affiliationId": "l5r-4e-core-crane",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 110
+  },
+  {
+    "schoolId": "l5r-4e-core-daidoji-iron-warrior",
+    "affiliationId": "l5r-4e-core-crane",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 111
+  },
+  {
+    "schoolId": "l5r-4e-core-mirumoto-bushi-school",
+    "affiliationId": "l5r-4e-core-dragon",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 112
+  },
+  {
+    "schoolId": "l5r-4e-core-tamori-shugenja-school",
+    "affiliationId": "l5r-4e-core-dragon",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 113
+  },
+  {
+    "schoolId": "l5r-4e-core-kitsuki-investigator-school",
+    "affiliationId": "l5r-4e-core-dragon",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 114
+  },
+  {
+    "schoolId": "l5r-4e-core-togashi-tattooed-order",
+    "affiliationId": "l5r-4e-core-dragon",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 114
+  },
+  {
+    "schoolId": "l5r-4e-core-akodo-bushi-school",
+    "affiliationId": "l5r-4e-core-lion",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 116
+  },
+  {
+    "schoolId": "l5r-4e-core-kitsu-shugenja-school",
+    "affiliationId": "l5r-4e-core-lion",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 117
+  },
+  {
+    "schoolId": "l5r-4e-core-ikoma-bard-school",
+    "affiliationId": "l5r-4e-core-lion",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 118
+  },
+  {
+    "schoolId": "l5r-4e-core-matsu-berserker-school",
+    "affiliationId": "l5r-4e-core-lion",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 119
+  },
+  {
+    "schoolId": "l5r-4e-core-yoritomo-bushi-school",
+    "affiliationId": "l5r-4e-core-mantis",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 120
+  },
+  {
+    "schoolId": "l5r-4e-core-moshi-shugenja-school",
+    "affiliationId": "l5r-4e-core-mantis",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 120
+  },
+  {
+    "schoolId": "l5r-4e-core-yoritomo-courtier-school",
+    "affiliationId": "l5r-4e-core-mantis",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 121
+  },
+  {
+    "schoolId": "l5r-4e-core-tsuruchi-archer-school",
+    "affiliationId": "l5r-4e-core-mantis",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 122
+  },
+  {
+    "schoolId": "l5r-4e-core-shiba-bushi-school",
+    "affiliationId": "l5r-4e-core-phoenix",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 123
+  },
+  {
+    "schoolId": "l5r-4e-core-isawa-shugenja-school",
+    "affiliationId": "l5r-4e-core-phoenix",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 124
+  },
+  {
+    "schoolId": "l5r-4e-core-asako-loremaster-school",
+    "affiliationId": "l5r-4e-core-phoenix",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 124
+  },
+  {
+    "schoolId": "l5r-4e-core-agasha-shugenja-school",
+    "affiliationId": "l5r-4e-core-phoenix",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 125
+  },
+  {
+    "schoolId": "l5r-4e-core-bayushi-bushi-school",
+    "affiliationId": "l5r-4e-core-scorpion",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 126
+  },
+  {
+    "schoolId": "l5r-4e-core-soshi-shugenja-school",
+    "affiliationId": "l5r-4e-core-scorpion",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 127
+  },
+  {
+    "schoolId": "l5r-4e-core-bayushi-courtier-school",
+    "affiliationId": "l5r-4e-core-scorpion",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 127
+  },
+  {
+    "schoolId": "l5r-4e-core-shosuro-infiltrator-school",
+    "affiliationId": "l5r-4e-core-scorpion",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 128
+  },
+  {
+    "schoolId": "l5r-4e-core-moto-bushi-school",
+    "affiliationId": "l5r-4e-core-unicorn",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 130
+  },
+  {
+    "schoolId": "l5r-4e-core-iuchi-shugenja-school",
+    "affiliationId": "l5r-4e-core-unicorn",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 130
+  },
+  {
+    "schoolId": "l5r-4e-core-ide-emissary-school",
+    "affiliationId": "l5r-4e-core-unicorn",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 131
+  },
+  {
+    "schoolId": "l5r-4e-core-utaku-battle-maiden",
+    "affiliationId": "l5r-4e-core-unicorn",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 132
+  },
+  {
+    "schoolId": "l5r-4e-core-daigotsu-bushi-school",
+    "affiliationId": "l5r-4e-core-spider",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 212
+  },
+  {
+    "schoolId": "l5r-4e-core-chuda-shugenja-school",
+    "affiliationId": "l5r-4e-core-spider",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 213
+  },
+  {
+    "schoolId": "l5r-4e-core-daigotsu-courtier-school",
+    "affiliationId": "l5r-4e-core-spider",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 213
+  },
+  {
+    "schoolId": "l5r-4e-core-order-of-the-spider-monks",
+    "affiliationId": "l5r-4e-core-spider",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 215
+  },
+  {
+    "schoolId": "l5r-4e-core-ichiro-bushi-school",
+    "affiliationId": "l5r-4e-core-badger",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 215
+  },
+  {
+    "schoolId": "l5r-4e-core-komori-shugenja-school",
+    "affiliationId": "l5r-4e-core-bat",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 216
+  },
+  {
+    "schoolId": "l5r-4e-core-heichi-bushi-school",
+    "affiliationId": "l5r-4e-core-boar",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 217
+  },
+  {
+    "schoolId": "l5r-4e-core-tonbo-shugenja-school",
+    "affiliationId": "l5r-4e-core-dragonfly",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 218
+  },
+  {
+    "schoolId": "l5r-4e-core-toritaka-bushi-school",
+    "affiliationId": "l5r-4e-core-falcon",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 219
+  },
+  {
+    "schoolId": "l5r-4e-core-kitsune-shugenja-school",
+    "affiliationId": "l5r-4e-core-fox",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 219
+  },
+  {
+    "schoolId": "l5r-4e-core-usagi-bushi-school",
+    "affiliationId": "l5r-4e-core-hare",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 220
+  },
+  {
+    "schoolId": "l5r-4e-core-toku-bushi-school",
+    "affiliationId": "l5r-4e-core-monkey",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 221
+  },
+  {
+    "schoolId": "l5r-4e-core-tsi-smith-school",
+    "affiliationId": "l5r-4e-core-oriole",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 222
+  },
+  {
+    "schoolId": "l5r-4e-core-morito-bushi-school",
+    "affiliationId": "l5r-4e-core-ox",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 223
+  },
+  {
+    "schoolId": "l5r-4e-core-chuda-shugenja-school-original",
+    "affiliationId": "l5r-4e-core-snake",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 224
+  },
+  {
+    "schoolId": "l5r-4e-core-suzume-bushi-school",
+    "affiliationId": "l5r-4e-core-sparrow",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 225
+  },
+  {
+    "schoolId": "l5r-4e-core-kasuga-smuggler-school",
+    "affiliationId": "l5r-4e-core-tortoise",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 225
+  },
+  {
+    "schoolId": "l5r-4e-core-seppun-guardsman-school",
+    "affiliationId": "l5r-4e-core-imperial",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 228
+  },
+  {
+    "schoolId": "l5r-4e-core-seppun-shugenja-school",
+    "affiliationId": "l5r-4e-core-imperial",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 228
+  },
+  {
+    "schoolId": "l5r-4e-core-otomo-courtier-school",
+    "affiliationId": "l5r-4e-core-imperial",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 229
+  },
+  {
+    "schoolId": "l5r-4e-core-miya-herald-school",
+    "affiliationId": "l5r-4e-core-imperial",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 230
+  },
+  {
+    "schoolId": "l5r-4e-core-the-four-temples-monk",
+    "affiliationId": "l5r-4e-core-brotherhood",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 231
+  },
+  {
+    "schoolId": "l5r-4e-core-the-order-of-heroes-monk",
+    "affiliationId": "l5r-4e-core-brotherhood",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 232
+  },
+  {
+    "schoolId": "l5r-4e-core-the-shrine-of-the-seven-thunders-monk",
+    "affiliationId": "l5r-4e-core-brotherhood",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 232
+  },
+  {
+    "schoolId": "l5r-4e-core-the-temple-of-kaimetsu-uo-monk",
+    "affiliationId": "l5r-4e-core-brotherhood",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 232
+  },
+  {
+    "schoolId": "l5r-4e-core-the-temple-of-osano-wo-monk",
+    "affiliationId": "l5r-4e-core-brotherhood",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 233
+  },
+  {
+    "schoolId": "l5r-4e-core-the-temples-of-the-thousand-fortunes-monk",
+    "affiliationId": "l5r-4e-core-brotherhood",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 233
+  },
+  {
+    "schoolId": "l5r-4e-core-disciples-of-sun-tao",
+    "affiliationId": "l5r-4e-core-ronin",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 234
+  },
+  {
+    "schoolId": "l5r-4e-core-forest-killers",
+    "affiliationId": "l5r-4e-core-ronin",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 234
+  },
+  {
+    "schoolId": "l5r-4e-core-tawagotos-army",
+    "affiliationId": "l5r-4e-core-ronin",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 235
+  },
+  {
+    "schoolId": "l5r-4e-core-tengokus-justice",
+    "affiliationId": "l5r-4e-core-ronin",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 235
+  },
+  {
+    "schoolId": "l5r-4e-core-the-tessen",
+    "affiliationId": "l5r-4e-core-ronin",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 235
+  },
+  {
+    "schoolId": "l5r-4e-core-defender-of-the-wall",
+    "affiliationId": "l5r-4e-core-crab",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 247
+  },
+  {
+    "schoolId": "l5r-4e-core-kenshinzen",
+    "affiliationId": "l5r-4e-core-crane",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 247
+  },
+  {
+    "schoolId": "l5r-4e-core-swordmasters",
+    "affiliationId": "l5r-4e-core-dragon",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 247
+  },
+  {
+    "schoolId": "l5r-4e-core-the-lions-pride",
+    "affiliationId": "l5r-4e-core-lion",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 248
+  },
+  {
+    "schoolId": "l5r-4e-core-storm-riders",
+    "affiliationId": "l5r-4e-core-mantis",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 248
+  },
+  {
+    "schoolId": "l5r-4e-core-elemental-guard",
+    "affiliationId": "l5r-4e-core-phoenix",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 249
+  },
+  {
+    "schoolId": "l5r-4e-core-scorpion-instigator",
+    "affiliationId": "l5r-4e-core-scorpion",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 249
+  },
+  {
+    "schoolId": "l5r-4e-core-obsidian-warrior",
+    "affiliationId": "l5r-4e-core-spider",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 250
+  },
+  {
+    "schoolId": "l5r-4e-core-the-white-guard",
+    "affiliationId": "l5r-4e-core-unicorn",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 250
+  },
+  {
+    "schoolId": "l5r-4e-core-crab-berserker",
+    "affiliationId": "l5r-4e-core-crab",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 251
+  },
+  {
+    "schoolId": "l5r-4e-core-oni-slayer",
+    "affiliationId": "l5r-4e-core-crab",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 251
+  },
+  {
+    "schoolId": "l5r-4e-core-empress-guard",
+    "affiliationId": "l5r-4e-core-crane",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 252
+  },
+  {
+    "schoolId": "l5r-4e-core-asahina-fetishist",
+    "affiliationId": "l5r-4e-core-crane",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 252
+  },
+  {
+    "schoolId": "l5r-4e-core-mirumoto-mountaineer",
+    "affiliationId": "l5r-4e-core-dragon",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 252
+  },
+  {
+    "schoolId": "l5r-4e-core-tamori-warrior-priest",
+    "affiliationId": "l5r-4e-core-dragon",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 252
+  },
+  {
+    "schoolId": "l5r-4e-core-deathseeker",
+    "affiliationId": "l5r-4e-core-lion",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 253
+  },
+  {
+    "schoolId": "l5r-4e-core-bishamons-chosen",
+    "affiliationId": "l5r-4e-core-lion",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 253
+  },
+  {
+    "schoolId": "l5r-4e-core-yoritomo-scoundrel",
+    "affiliationId": "l5r-4e-core-mantis",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 253
+  },
+  {
+    "schoolId": "l5r-4e-core-mantis-navigator",
+    "affiliationId": "l5r-4e-core-mantis",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 253
+  },
+  {
+    "schoolId": "l5r-4e-core-shiba-yojimbo",
+    "affiliationId": "l5r-4e-core-phoenix",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 254
+  },
+  {
+    "schoolId": "l5r-4e-core-isawa-tensai",
+    "affiliationId": "l5r-4e-core-phoenix",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 254
+  },
+  {
+    "schoolId": "l5r-4e-core-bitter-lies-swordsman",
+    "affiliationId": "l5r-4e-core-scorpion",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 254
+  },
+  {
+    "schoolId": "l5r-4e-core-shadow-hunter",
+    "affiliationId": "l5r-4e-core-scorpion",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 254
+  },
+  {
+    "schoolId": "l5r-4e-core-obsidian-magistrate",
+    "affiliationId": "l5r-4e-core-spider",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 255
+  },
+  {
+    "schoolId": "l5r-4e-core-chuda-subversive",
+    "affiliationId": "l5r-4e-core-spider",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 255
+  },
+  {
+    "schoolId": "l5r-4e-core-shinjo-scout",
+    "affiliationId": "l5r-4e-core-unicorn",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 255
+  },
+  {
+    "schoolId": "l5r-4e-core-iuchi-traveler",
+    "affiliationId": "l5r-4e-core-unicorn",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 255
+  },
+  {
+    "schoolId": "l5r-4e-core-the-amethyst-champion",
+    "affiliationId": "l5r-4e-core-imperial",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 256
+  },
+  {
+    "schoolId": "l5r-4e-core-the-emerald-champion",
+    "affiliationId": "l5r-4e-core-imperial",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 256
+  },
+  {
+    "schoolId": "l5r-4e-core-emerald-magistrate",
+    "affiliationId": "l5r-4e-core-imperial",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 256
+  },
+  {
+    "schoolId": "l5r-4e-core-imperial-legionnaire",
+    "affiliationId": "l5r-4e-core-imperial",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 256
+  },
+  {
+    "schoolId": "l5r-4e-core-the-jade-champion",
+    "affiliationId": "l5r-4e-core-imperial",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 257
+  },
+  {
+    "schoolId": "l5r-4e-core-jade-legionnaire",
+    "affiliationId": "l5r-4e-core-imperial",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 257
+  },
+  {
+    "schoolId": "l5r-4e-core-jade-magistrate",
+    "affiliationId": "l5r-4e-core-imperial",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 257
+  },
+  {
+    "schoolId": "l5r-4e-core-the-ruby-champion",
+    "affiliationId": "l5r-4e-core-imperial",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 257
+  },
+  {
+    "schoolId": "l5r-4e-core-the-topaz-champion",
+    "affiliationId": "l5r-4e-core-imperial",
+    "kind": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 257
+  },
+  {
+    "schoolId": "l5r-4e-core-toritaka-bushi-school",
+    "affiliationId": "l5r-4e-core-crab",
+    "kind": "HISTORICAL_REUSE",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 217,
+    "context": "Le Clan du Faucon est absorbé par le Clan du Crabe. Son école figure à la section du Clan du Faucon (p. 217–219)."
+  },
+  {
+    "schoolId": "l5r-4e-core-kitsune-shugenja-school",
+    "affiliationId": "l5r-4e-core-mantis",
+    "kind": "HISTORICAL_REUSE",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 217,
+    "context": "L’école du Clan du Renard figure à la section de ce clan, qui rejoint le Clan de la Mante en 1170 (p. 217 et 219–220).",
+    "validFromYear": 1170
+  },
+  {
+    "schoolId": "l5r-4e-core-moshi-shugenja-school",
+    "affiliationId": "l5r-4e-core-centipede",
+    "kind": "HISTORICAL_REUSE",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 217,
+    "context": "Utilisez l’école de shugenja Moshi pour le Clan du Mille-Pattes avant sa fusion avec la Mante, comme indiqué p. 217."
+  },
+  {
+    "schoolId": "l5r-4e-core-tsuruchi-archer-school",
+    "affiliationId": "l5r-4e-core-wasp",
+    "kind": "HISTORICAL_REUSE",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 217,
+    "context": "Utilisez l’école d’archers Tsuruchi pour le Clan de la Guêpe avant sa fusion avec la Mante, comme indiqué p. 217."
+  },
+  {
+    "schoolId": "l5r-4e-core-agasha-shugenja-school",
+    "affiliationId": "l5r-4e-core-dragon",
+    "kind": "HISTORICAL_REUSE",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePage": 125,
+    "context": "L’école de shugenja Agasha existait dans le Clan du Dragon avant le rattachement de la famille au Clan du Phénix. Les règles publiées décrivent l’école au sein du Phénix."
+  }
+]

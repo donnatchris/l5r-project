@@ -1,0 +1,26 @@
+# Catalogue français du livre de base L5R 4e
+
+Les douze fichiers localisent les entrées du [catalogue VO](../README.md). Les identifiants, slugs, types, liens, valeurs structurées et références suivent la VO de 2010. Les pages sont celles imprimées dans l’ouvrage anglais. Dans `sourcebooks.json`, le nom affiché est localisé et les métadonnées identifient l’édition anglaise.
+
+Le catalogue comprend 216 sorts, 17 katas, 33 liens entre katas et écoles et 131 avantages ou désavantages. Les écoles utilisent les mêmes slugs de sorts et identifiants de groupes de choix dans les deux langues. Les 33 liens n’ont aucun champ d’affichage à traduire.
+
+Les nouveaux intitulés français sont des propositions de travail fondées sur la VO et le glossaire. Les descriptions de sorts, d’avantages et de désavantages ont été traduites avec l’aide d’un modèle local. Les passages techniques incertains doivent être vérifiés à la page imprimée citée, notamment lorsqu’ils proviennent de l’OCR.
+
+## Terminologie
+
+Le [glossaire L5R 4e](../../../../.agents/skills/l5r-translation/references/GLOSSARY.md) sert de référence, notamment pour le rang de maîtrise, le rang de Réputation, le ND d’armure, les Augmentations et les emplacements de sorts. Les formes françaises des intitulés propres au catalogue restent des propositions lorsqu’elles ne sont pas attestées par la VF officielle de la 4e édition.
+
+| Terme VO                        | Forme proposée                                | Provenance                                                                                                                                        |
+| ------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sense, Commune, Summon          | Sensation, Communion, Invocation              | Propositions corroborées par l’aide communautaire [Écoles L5R 4e](https://fr.scribd.com/document/697271251/L5R-EcolesV4). Exemple VO à la p. 220. |
+| Battle                          | Art de la guerre                              | Proposition pour la compétence. Exemple VO à la p. 119.                                                                                           |
+| Spellcraft                      | Art de la magie                               | Proposition pour la compétence. Exemple VO à la p. 220.                                                                                           |
+| Assessment Roll, Focus Roll     | jet d’évaluation, jet de concentration        | Propositions pour les étapes du duel d’iaijutsu. Exemple VO à la p. 248.                                                                          |
+| Dazed, Stunned                  | Hébété, Étourdi                               | Propositions pour deux états distincts cités à la p. 107 de la VO.                                                                                |
+| Great Carpenter Wall, Kaiu Wall | Grande Muraille des Bâtisseurs, Muraille Kaiu | Propositions pour les deux appellations de la VO, aux p. 56 et 217.                                                                               |
+
+## Vérifications de la VO
+
+- Les deux occurrences d’« Armor IN » ont été relues dans le livre de base VO. La technique Suzume « La Pureté du chi » (p. 225) et la voie « Garde de l’Impératrice » (p. 252) portent toutes deux « Armor TN » sur la page imprimée. Leur traduction emploie « ND d’armure ».
+- La VO imprimée donne « Iuchiban » dans le passage sur le Lièvre (p. 220) et « Jiujutsu » dans les compétences de l’école Usagi (p. 221). Les graphies imprimées sont reprises dans les champs d’affichage français.
+- Le bonus des Kitsune reste celui de chaque profil source. Le profil de la Mante donne Intuition (p. 120) et celui du Renard donne Volonté (p. 219). La p. 217 présente pourtant le second comme une reprise du premier.

@@ -1,0 +1,2489 @@
+[
+  {
+    "slug": "acting",
+    "name": "Art dramatique",
+    "originalName": "Acting",
+    "description": "Interpréter un rôle ou passer pour une autre personne.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 135,
+    "category": "HIGH",
+    "social": true,
+    "effectGroups": ["PERFORM"],
+    "emphases": [
+      {
+        "slug": "clan",
+        "name": "Clan",
+        "originalName": "Clan",
+        "sourcePage": 135
+      },
+      {
+        "slug": "gender",
+        "name": "Genre",
+        "originalName": "Gender",
+        "sourcePage": 135
+      },
+      {
+        "slug": "profession",
+        "name": "Profession",
+        "originalName": "Profession",
+        "sourcePage": 135
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Réduit de 5 le ND pour créer un déguisement.",
+        "sourcePage": 135
+      },
+      {
+        "rank": 5,
+        "description": "La réduction totale du ND pour créer un déguisement passe à 10.",
+        "sourcePage": 135
+      },
+      {
+        "rank": 7,
+        "description": "La réduction totale passe à 15.",
+        "sourcePage": 135
+      }
+    ]
+  },
+  {
+    "slug": "animal-handling",
+    "name": "Dressage",
+    "originalName": "Animal Handling",
+    "description": "Dresser et guider des animaux. Les spécialisations sont propres à chaque animal.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "OPEN",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "emphases": [
+      {
+        "slug": "dogs",
+        "name": "Chiens",
+        "originalName": "Dogs",
+        "sourcePage": 143
+      },
+      {
+        "slug": "horses",
+        "name": "Chevaux",
+        "originalName": "Horses",
+        "sourcePage": 143
+      },
+      {
+        "slug": "falcons",
+        "name": "Faucons",
+        "originalName": "Falcons",
+        "sourcePage": 143
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Permet de dresser les animaux domestiques courants pour autrui.",
+        "sourcePage": 143
+      },
+      {
+        "rank": 5,
+        "description": "Permet d’ordonner aux animaux dressés que l’on possède d’attaquer une cible. Une blessure grave les fait fuir.",
+        "sourcePage": 143
+      },
+      {
+        "rank": 7,
+        "description": "Permet de transmettre des ordres sans parole aux animaux dressés par le personnage.",
+        "sourcePage": 143
+      }
+    ]
+  },
+  {
+    "slug": "artisan-bonsai",
+    "name": "Art : Bonsaï",
+    "originalName": "Artisan: Bonsai",
+    "description": "Pratiquer cet art noble. Domaine : bonsaï.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 135,
+    "category": "HIGH",
+    "group": "ARTISAN"
+  },
+  {
+    "slug": "artisan-gardening",
+    "name": "Art : Jardinage",
+    "originalName": "Artisan: Gardening",
+    "description": "Pratiquer cet art noble. Domaine : jardinage.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 135,
+    "category": "HIGH",
+    "group": "ARTISAN"
+  },
+  {
+    "slug": "artisan-ikebana",
+    "name": "Art : Ikebana",
+    "originalName": "Artisan: Ikebana",
+    "description": "Pratiquer l’art de l’Ikebana.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 135,
+    "category": "HIGH",
+    "group": "ARTISAN"
+  },
+  {
+    "slug": "artisan-origami",
+    "name": "Art : Origami",
+    "originalName": "Artisan: Origami",
+    "description": "Pratiquer l’art de l’Origami.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 135,
+    "category": "HIGH",
+    "group": "ARTISAN"
+  },
+  {
+    "slug": "artisan-painting",
+    "name": "Art : Peinture",
+    "originalName": "Artisan: Painting",
+    "description": "Pratiquer cet art noble. Domaine : peinture.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 135,
+    "category": "HIGH",
+    "group": "ARTISAN"
+  },
+  {
+    "slug": "artisan-poetry",
+    "name": "Art : Poésie",
+    "originalName": "Artisan: Poetry",
+    "description": "Pratiquer cet art noble. Domaine : poésie.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 135,
+    "category": "HIGH",
+    "group": "ARTISAN"
+  },
+  {
+    "slug": "artisan-sculpture",
+    "name": "Art : Sculpture",
+    "originalName": "Artisan: Sculpture",
+    "description": "Pratiquer cet art noble. Domaine : sculpture.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 135,
+    "category": "HIGH",
+    "group": "ARTISAN"
+  },
+  {
+    "slug": "artisan-tattooing",
+    "name": "Art : Tatouage",
+    "originalName": "Artisan: Tattooing",
+    "description": "Pratiquer cet art noble. Domaine : tatouage.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 135,
+    "category": "HIGH",
+    "group": "ARTISAN"
+  },
+  {
+    "slug": "athletics",
+    "name": "Athlétisme",
+    "originalName": "Athletics",
+    "description": "Grimper, courir, nager et lancer des objets.",
+    "usualAttributes": ["STRENGTH"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 139,
+    "category": "BUGEI",
+    "emphases": [
+      {
+        "slug": "climbing",
+        "name": "Escalade",
+        "originalName": "Climbing",
+        "sourcePage": 139
+      },
+      {
+        "slug": "running",
+        "name": "Course",
+        "originalName": "Running",
+        "sourcePage": 139
+      },
+      {
+        "slug": "swimming",
+        "name": "Natation",
+        "originalName": "Swimming",
+        "sourcePage": 139
+      },
+      {
+        "slug": "throwing",
+        "name": "Lancer",
+        "originalName": "Throwing",
+        "sourcePage": 139,
+        "attribute": "AGILITY"
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Le terrain modéré ne ralentit plus le personnage. Le terrain difficile réduit de 1 le rang d’Eau utilisé pour le déplacement au lieu de 2.",
+        "sourcePage": 139
+      },
+      {
+        "rank": 5,
+        "description": "Le terrain ne pénalise plus ses déplacements.",
+        "sourcePage": 139
+      },
+      {
+        "rank": 7,
+        "description": "Ajoute 1,50 m (5 pieds) à une action de déplacement par round, dans la limite de la distance maximale.",
+        "sourcePage": 139
+      }
+    ]
+  },
+  {
+    "slug": "battle",
+    "name": "Art de la guerre",
+    "originalName": "Battle",
+    "description": "Comprendre et conduire les opérations militaires.",
+    "usualAttributes": ["PERCEPTION"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 139,
+    "category": "BUGEI",
+    "emphases": [
+      {
+        "slug": "mass-combat",
+        "name": "Combat de masse",
+        "originalName": "Mass Combat",
+        "sourcePage": 139
+      },
+      {
+        "slug": "skirmish",
+        "name": "Escarmouche",
+        "originalName": "Skirmish",
+        "sourcePage": 139
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 5,
+        "description": "Ajoute le rang d’Art de la guerre au score d’initiative en escarmouche.",
+        "sourcePage": 139
+      }
+    ]
+  },
+  {
+    "slug": "calligraphy",
+    "name": "Calligraphie",
+    "originalName": "Calligraphy",
+    "description": "Rédiger avec soin, utiliser des codes et lire le haut rokugani.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 135,
+    "category": "HIGH",
+    "effectGroups": ["ARTISAN"],
+    "emphases": [
+      {
+        "slug": "cipher",
+        "name": "Cryptographie",
+        "originalName": "Cipher",
+        "sourcePage": 135
+      },
+      {
+        "slug": "high-rokugani",
+        "name": "Haut rokugani",
+        "originalName": "High Rokugani",
+        "sourcePage": 135
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 5,
+        "description": "Ajoute 10 au jet pour déchiffrer un code.",
+        "sourcePage": 135
+      }
+    ]
+  },
+  {
+    "slug": "chain-weapons",
+    "name": "Armes à chaîne",
+    "originalName": "Chain Weapons",
+    "description": "Manier les armes à chaîne.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 141,
+    "category": "BUGEI",
+    "group": "WEAPONS",
+    "emphases": [
+      {
+        "slug": "kusarigama",
+        "name": "Kusarigama",
+        "originalName": "Kusarigama",
+        "sourcePage": 141
+      },
+      {
+        "slug": "kyoketsu-shogi",
+        "name": "Kyoketsu-shogi",
+        "originalName": "Kyoketsu-shogi",
+        "sourcePage": 141
+      },
+      {
+        "slug": "manrikikusari",
+        "name": "Manrikikusari",
+        "originalName": "Manrikikusari",
+        "sourcePage": 141
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Permet d’engager une lutte avec une arme à chaîne.",
+        "sourcePage": 141
+      },
+      {
+        "rank": 5,
+        "description": "Ajoute +1g0 aux jets d’opposition contre un adversaire pris dans l’arme.",
+        "sourcePage": 141
+      },
+      {
+        "rank": 7,
+        "description": "Accorde une augmentation gratuite aux manœuvres de désarmement ou de renversement avec l’arme.",
+        "sourcePage": 141
+      }
+    ]
+  },
+  {
+    "slug": "commerce",
+    "name": "Commerce",
+    "originalName": "Commerce",
+    "description": "Estimer les biens, calculer les coûts et négocier.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "emphases": [
+      {
+        "slug": "appraisal",
+        "name": "Estimation",
+        "originalName": "Appraisal",
+        "sourcePage": 143
+      },
+      {
+        "slug": "mathematics",
+        "name": "Mathématiques",
+        "originalName": "Mathematics",
+        "sourcePage": 143
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 5,
+        "description": "Permet de modifier d’au plus 20 % le prix d’un achat ou d’une vente.",
+        "sourcePage": 143
+      }
+    ]
+  },
+  {
+    "slug": "courtier",
+    "name": "Courtisan",
+    "originalName": "Courtier",
+    "description": "Influencer autrui à la cour et faire circuler des rumeurs.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 135,
+    "category": "HIGH",
+    "social": true,
+    "emphases": [
+      {
+        "slug": "gossip",
+        "name": "Rumeurs",
+        "originalName": "Gossip",
+        "sourcePage": 135
+      },
+      {
+        "slug": "manipulation",
+        "name": "Manipulation",
+        "originalName": "Manipulation",
+        "sourcePage": 135
+      },
+      {
+        "slug": "rhetoric",
+        "name": "Rhétorique",
+        "originalName": "Rhetoric",
+        "sourcePage": 135
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Ajoute 3 au score de Réputation.",
+        "sourcePage": 135,
+        "effects": [
+          {
+            "kind": "INSIGHT_BONUS",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "description": "Ajoute +1g0 aux jets d’opposition effectués avec cette compétence.",
+        "sourcePage": 135
+      },
+      {
+        "rank": 7,
+        "description": "Ajoute 7 au score de Réputation, en plus du bonus du rang 3.",
+        "sourcePage": 135,
+        "effects": [
+          {
+            "kind": "INSIGHT_BONUS",
+            "amount": 7
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "craft-armorsmithing",
+    "name": "Artisanat : fabrication d’armures",
+    "originalName": "Craft: Armorsmithing",
+    "description": "Exercer ce métier : fabrication d’armures.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "HIGH",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-blacksmithing",
+    "name": "Artisanat : forge",
+    "originalName": "Craft: Blacksmithing",
+    "description": "Exercer ce métier : forge.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-bowyer",
+    "name": "Artisanat : facture d’arcs",
+    "originalName": "Craft: Bowyer",
+    "description": "Exercer ce métier : facture d’arcs.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "HIGH",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-brewing",
+    "name": "Artisanat : brassage",
+    "originalName": "Craft: Brewing",
+    "description": "Exercer ce métier : brassage.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-carpentry",
+    "name": "Artisanat : menuiserie",
+    "originalName": "Craft: Carpentry",
+    "description": "Exercer ce métier : menuiserie.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-cartography",
+    "name": "Artisanat : cartographie",
+    "originalName": "Craft: Cartography",
+    "description": "Exercer ce métier : cartographie.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-cobbling",
+    "name": "Artisanat : cordonnerie",
+    "originalName": "Craft: Cobbling",
+    "description": "Exercer ce métier : cordonnerie.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-cooking",
+    "name": "Artisanat : cuisine",
+    "originalName": "Craft: Cooking",
+    "description": "Exercer ce métier : cuisine.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-farming",
+    "name": "Artisanat : agriculture",
+    "originalName": "Craft: Farming",
+    "description": "Exercer ce métier : agriculture.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-fishing",
+    "name": "Artisanat : pêche",
+    "originalName": "Craft: Fishing",
+    "description": "Exercer ce métier : pêche.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-masonry",
+    "name": "Artisanat : maçonnerie",
+    "originalName": "Craft: Masonry",
+    "description": "Exercer ce métier : maçonnerie.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-mining",
+    "name": "Artisanat : exploitation minière",
+    "originalName": "Craft: Mining",
+    "description": "Exercer ce métier : exploitation minière.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-poison",
+    "name": "Artisanat : poisons",
+    "originalName": "Craft: Poison",
+    "description": "Exercer ce métier : poisons.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "LOW",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-pottery",
+    "name": "Artisanat : poterie",
+    "originalName": "Craft: Pottery",
+    "description": "Exercer ce métier : poterie.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-shipbuilding",
+    "name": "Artisanat : construction navale",
+    "originalName": "Craft: Shipbuilding",
+    "description": "Exercer ce métier : construction navale.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-tailoring",
+    "name": "Artisanat : couture",
+    "originalName": "Craft: Tailoring",
+    "description": "Exercer ce métier : couture.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-weaponsmithing",
+    "name": "Artisanat : fabrication d’armes",
+    "originalName": "Craft: Weaponsmithing",
+    "description": "Exercer ce métier : fabrication d’armes.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "HIGH",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "craft-weaving",
+    "name": "Artisanat : tissage",
+    "originalName": "Craft: Weaving",
+    "description": "Exercer ce métier : tissage.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "group": "CRAFT"
+  },
+  {
+    "slug": "defense",
+    "name": "Défense",
+    "originalName": "Defense",
+    "description": "Se protéger en adoptant une posture défensive.",
+    "usualAttributes": ["REFLEXES"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 139,
+    "category": "BUGEI",
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "En Défense totale maintenue, permet de conserver le résultat précédent du jet Défense/Réflexes.",
+        "sourcePage": 139
+      },
+      {
+        "rank": 5,
+        "description": "Augmente de 3 le ND d’armure en Défense ou en Défense totale.",
+        "sourcePage": 139
+      },
+      {
+        "rank": 7,
+        "description": "Autorise une action simple en Défense totale, hors attaque.",
+        "sourcePage": 139
+      }
+    ]
+  },
+  {
+    "slug": "divination",
+    "name": "Divination",
+    "originalName": "Divination",
+    "description": "Chercher des présages et interpréter leurs indications.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 135,
+    "category": "HIGH",
+    "sourcePageEnd": 136,
+    "emphases": [
+      {
+        "slug": "astrology",
+        "name": "Astrologie",
+        "originalName": "Astrology",
+        "sourcePage": 135
+      },
+      {
+        "slug": "kawaru",
+        "name": "Kawaru",
+        "originalName": "Kawaru",
+        "sourcePage": 135
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 5,
+        "description": "Peut tenter le second jet de Divination sans dépenser de point de Vide. Les autres conditions s’appliquent.",
+        "sourcePage": 136
+      }
+    ]
+  },
+  {
+    "slug": "engineering",
+    "name": "Ingénierie",
+    "originalName": "Engineering",
+    "description": "Concevoir, évaluer ou détruire des ouvrages et fortifications.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 143,
+    "category": "MERCHANT",
+    "effectGroups": ["CRAFT"],
+    "emphases": [
+      {
+        "slug": "construction",
+        "name": "Construction",
+        "originalName": "Construction",
+        "sourcePage": 143
+      },
+      {
+        "slug": "siege",
+        "name": "Siège",
+        "originalName": "Siege",
+        "sourcePage": 143
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 5,
+        "description": "Ajoute 5 au résultat d’un jet d’Ingénierie coopératif ou cumulatif.",
+        "sourcePage": 143
+      }
+    ]
+  },
+  {
+    "slug": "etiquette",
+    "name": "Étiquette",
+    "originalName": "Etiquette",
+    "description": "Respecter les usages et résister aux pressions sociales.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 136,
+    "category": "HIGH",
+    "social": true,
+    "emphases": [
+      {
+        "slug": "bureaucracy",
+        "name": "Bureaucratie",
+        "originalName": "Bureaucracy",
+        "sourcePage": 136
+      },
+      {
+        "slug": "conversation",
+        "name": "Conversation",
+        "originalName": "Conversation",
+        "sourcePage": 136
+      },
+      {
+        "slug": "courtesy",
+        "name": "Courtoisie",
+        "originalName": "Courtesy",
+        "sourcePage": 136
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Ajoute 3 au score de Réputation.",
+        "sourcePage": 136,
+        "effects": [
+          {
+            "kind": "INSIGHT_BONUS",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "rank": 5,
+        "description": "Ajoute +1g0 aux jets d’opposition effectués avec cette compétence.",
+        "sourcePage": 136
+      },
+      {
+        "rank": 7,
+        "description": "Ajoute 7 au score de Réputation, en plus du bonus du rang 3.",
+        "sourcePage": 136,
+        "effects": [
+          {
+            "kind": "INSIGHT_BONUS",
+            "amount": 7
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "forgery",
+    "name": "Contrefaçon",
+    "originalName": "Forgery",
+    "description": "Falsifier des objets, des documents ou des sceaux.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "OPEN",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 144,
+    "category": "LOW",
+    "effectGroups": ["CRAFT"],
+    "emphases": [
+      {
+        "slug": "artwork",
+        "name": "Œuvres d’art",
+        "originalName": "Artwork",
+        "sourcePage": 144
+      },
+      {
+        "slug": "documents",
+        "name": "Documents",
+        "originalName": "Documents",
+        "sourcePage": 144
+      },
+      {
+        "slug": "personal-seals",
+        "name": "Sceaux personnels",
+        "originalName": "Personal Seals",
+        "sourcePage": 144
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Ajoute +1g0 au jet de Contrefaçon qui fixe le ND pour détecter le faux.",
+        "sourcePage": 144
+      },
+      {
+        "rank": 5,
+        "description": "Ajoute +1g0 aux jets de détection d’un faux produit par autrui.",
+        "sourcePage": 144
+      },
+      {
+        "rank": 7,
+        "description": "Ajoute encore +0g1 au jet qui fixe le ND de détection du faux, soit +1g1 au total.",
+        "sourcePage": 144
+      }
+    ]
+  },
+  {
+    "slug": "games-fortunes-winds",
+    "name": "Jeux : Fortunes et Vents",
+    "originalName": "Games: Fortunes & Winds",
+    "description": "Pratiquer le jeu ou passe-temps suivant : Fortunes et Vents.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 136,
+    "category": "HIGH",
+    "group": "GAMES"
+  },
+  {
+    "slug": "games-go",
+    "name": "Jeux : Go",
+    "originalName": "Games: Go",
+    "description": "Pratiquer le jeu ou passe-temps suivant : Go.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 136,
+    "category": "HIGH",
+    "group": "GAMES"
+  },
+  {
+    "slug": "games-kemari",
+    "name": "Jeux : Kemari",
+    "originalName": "Games: Kemari",
+    "description": "Pratiquer le jeu ou passe-temps suivant : Kemari.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 136,
+    "category": "HIGH",
+    "group": "GAMES"
+  },
+  {
+    "slug": "games-letters",
+    "name": "Jeux : Lettres",
+    "originalName": "Games: Letters",
+    "description": "Pratiquer le jeu ou passe-temps suivant : Lettres.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 136,
+    "category": "HIGH",
+    "group": "GAMES"
+  },
+  {
+    "slug": "games-sadane",
+    "name": "Jeux : Sadane",
+    "originalName": "Games: Sadane",
+    "description": "Pratiquer le jeu ou passe-temps suivant : Sadane.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 136,
+    "category": "HIGH",
+    "group": "GAMES"
+  },
+  {
+    "slug": "games-shogi",
+    "name": "Jeux : Shogi",
+    "originalName": "Games: Shogi",
+    "description": "Pratiquer le jeu ou passe-temps suivant : Shogi.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 136,
+    "category": "HIGH",
+    "group": "GAMES"
+  },
+  {
+    "slug": "heavy-weapons",
+    "name": "Armes lourdes",
+    "originalName": "Heavy Weapons",
+    "description": "Manier les armes lourdes.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 141,
+    "category": "BUGEI",
+    "group": "WEAPONS",
+    "emphases": [
+      {
+        "slug": "dai-tsuchi",
+        "name": "Dai Tsuchi",
+        "originalName": "Dai Tsuchi",
+        "sourcePage": 141
+      },
+      {
+        "slug": "masakari",
+        "name": "Masakari",
+        "originalName": "Masakari",
+        "sourcePage": 141
+      },
+      {
+        "slug": "ono",
+        "name": "Ono",
+        "originalName": "Ono",
+        "sourcePage": 141
+      },
+      {
+        "slug": "tetsubo",
+        "name": "Tetsubo",
+        "originalName": "Tetsubo",
+        "sourcePage": 141
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Réduit de 2 la Réduction de la cible d’une attaque avec une arme lourde.",
+        "sourcePage": 141
+      },
+      {
+        "rank": 5,
+        "description": "Accorde une augmentation gratuite à la manœuvre de renversement.",
+        "sourcePage": 141
+      },
+      {
+        "rank": 7,
+        "description": "Les dés de dégâts d’arme lourde explosent sur 9 et 10.",
+        "sourcePage": 141
+      }
+    ]
+  },
+  {
+    "slug": "horsemanship",
+    "name": "Équitation",
+    "originalName": "Horsemanship",
+    "description": "Monter et maîtriser sa monture dans les situations difficiles.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 139,
+    "category": "BUGEI",
+    "sourcePageEnd": 140,
+    "emphases": [
+      {
+        "slug": "gaijin-riding-horse",
+        "name": "Cheval de selle gaijin",
+        "originalName": "Gaijin Riding Horse",
+        "sourcePage": 139
+      },
+      {
+        "slug": "rokugani-pony",
+        "name": "Poney rokugani",
+        "originalName": "Rokugani Pony",
+        "sourcePage": 139
+      },
+      {
+        "slug": "utaku-steed",
+        "name": "Monture Utaku",
+        "originalName": "Utaku Steed",
+        "sourcePage": 139
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Autorise la posture d’Attaque totale à cheval.",
+        "sourcePage": 140
+      },
+      {
+        "rank": 5,
+        "description": "Monter devient une action simple et mettre pied à terre une action gratuite.",
+        "sourcePage": 140
+      },
+      {
+        "rank": 7,
+        "description": "Monter devient une action gratuite.",
+        "sourcePage": 140
+      }
+    ]
+  },
+  {
+    "slug": "hunting",
+    "name": "Chasse",
+    "originalName": "Hunting",
+    "description": "Survivre en pleine nature, s’orienter et suivre une piste.",
+    "usualAttributes": ["PERCEPTION"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 140,
+    "category": "BUGEI",
+    "emphases": [
+      {
+        "slug": "survival",
+        "name": "Survie",
+        "originalName": "Survival",
+        "sourcePage": 140
+      },
+      {
+        "slug": "tracking",
+        "name": "Pistage",
+        "originalName": "Tracking",
+        "sourcePage": 140
+      },
+      {
+        "slug": "trailblazing",
+        "name": "Orientation",
+        "originalName": "Trailblazing",
+        "sourcePage": 140
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 5,
+        "description": "Ajoute +1g0 aux jets de Discrétion en milieu sauvage.",
+        "sourcePage": 140
+      }
+    ]
+  },
+  {
+    "slug": "iaijutsu",
+    "name": "Iaijutsu",
+    "originalName": "Iaijutsu",
+    "description": "Pratiquer le duel formel au sabre.",
+    "usualAttributes": ["REFLEXES"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 140,
+    "category": "BUGEI",
+    "emphases": [
+      {
+        "slug": "assessment",
+        "name": "Évaluation",
+        "originalName": "Assessment",
+        "sourcePage": 140
+      },
+      {
+        "slug": "focus",
+        "name": "Concentration",
+        "originalName": "Focus",
+        "sourcePage": 140
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Préparer un katana devient une action gratuite.",
+        "sourcePage": 140
+      },
+      {
+        "rank": 5,
+        "description": "Accorde une augmentation gratuite au jet Iaijutsu (Concentration)/Vide pendant la phase de concentration du duel.",
+        "sourcePage": 140
+      },
+      {
+        "rank": 7,
+        "description": "Si l’évaluation dépasse celle de l’adversaire d’au moins 10, le bonus aux jets de concentration est de +2g2 au lieu de +1g1.",
+        "sourcePage": 140
+      }
+    ]
+  },
+  {
+    "slug": "intimidation",
+    "name": "Intimidation",
+    "originalName": "Intimidation",
+    "description": "Obtenir l’obéissance ou des informations par la menace.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 144,
+    "category": "LOW",
+    "sourcePageEnd": 145,
+    "social": true,
+    "emphases": [
+      {
+        "slug": "bullying",
+        "name": "Brimades",
+        "originalName": "Bullying",
+        "sourcePage": 144
+      },
+      {
+        "slug": "control",
+        "name": "Contrôle",
+        "originalName": "Control",
+        "sourcePage": 144
+      },
+      {
+        "slug": "torture",
+        "name": "Torture",
+        "originalName": "Torture",
+        "sourcePage": 144
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 5,
+        "description": "Ajoute 5 aux jets d’opposition d’Intimidation.",
+        "sourcePage": 145
+      }
+    ]
+  },
+  {
+    "slug": "investigation",
+    "name": "Enquête",
+    "originalName": "Investigation",
+    "description": "Repérer des indices, interroger et fouiller.",
+    "usualAttributes": ["PERCEPTION"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 136,
+    "category": "HIGH",
+    "sourcePageEnd": 137,
+    "emphases": [
+      {
+        "slug": "interrogation",
+        "name": "Interrogatoire",
+        "originalName": "Interrogation",
+        "sourcePage": 136
+      },
+      {
+        "slug": "notice",
+        "name": "Observation",
+        "originalName": "Notice",
+        "sourcePage": 136
+      },
+      {
+        "slug": "search",
+        "name": "Fouille",
+        "originalName": "Search",
+        "sourcePage": 136
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Permet une deuxième tentative de Fouille au ND initial.",
+        "sourcePage": 137
+      },
+      {
+        "rank": 5,
+        "description": "Ajoute 5 aux jets d’opposition d’Enquête.",
+        "sourcePage": 137
+      },
+      {
+        "rank": 7,
+        "description": "Permet une troisième tentative de Fouille si la deuxième a échoué.",
+        "sourcePage": 137
+      }
+    ]
+  },
+  {
+    "slug": "jiujutsu",
+    "name": "Jiujutsu",
+    "originalName": "Jiujutsu",
+    "description": "Combattre à mains nues, saisir un adversaire ou employer des armes improvisées.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 140,
+    "category": "BUGEI",
+    "emphases": [
+      {
+        "slug": "grappling",
+        "name": "Lutte",
+        "originalName": "Grappling",
+        "sourcePage": 140
+      },
+      {
+        "slug": "improvised-weapons",
+        "name": "Armes improvisées",
+        "originalName": "Improvised Weapons",
+        "sourcePage": 140
+      },
+      {
+        "slug": "martial-arts",
+        "name": "Arts martiaux",
+        "originalName": "Martial Arts",
+        "sourcePage": 140
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Ajoute +1g0 aux dégâts des attaques à mains nues.",
+        "sourcePage": 140
+      },
+      {
+        "rank": 5,
+        "description": "Accorde une augmentation gratuite pour engager une lutte avec cette compétence.",
+        "sourcePage": 140
+      },
+      {
+        "rank": 7,
+        "description": "Ajoute encore +0g1 aux dégâts à mains nues, soit +1g1 au total.",
+        "sourcePage": 140
+      }
+    ]
+  },
+  {
+    "slug": "kenjutsu",
+    "name": "Kenjutsu",
+    "originalName": "Kenjutsu",
+    "description": "Manier les sabres et les épées de cette discipline.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 141,
+    "category": "BUGEI",
+    "group": "WEAPONS",
+    "emphases": [
+      {
+        "slug": "katana",
+        "name": "Katana",
+        "originalName": "Katana",
+        "sourcePage": 141
+      },
+      {
+        "slug": "ninja-to",
+        "name": "Ninja-to",
+        "originalName": "Ninja-to",
+        "sourcePage": 141
+      },
+      {
+        "slug": "no-dachi",
+        "name": "No-dachi",
+        "originalName": "No-dachi",
+        "sourcePage": 141
+      },
+      {
+        "slug": "parangu",
+        "name": "Parangu",
+        "originalName": "Parangu",
+        "sourcePage": 141
+      },
+      {
+        "slug": "scimitar",
+        "name": "Cimeterre",
+        "originalName": "Scimitar",
+        "sourcePage": 141
+      },
+      {
+        "slug": "wakizashi",
+        "name": "Wakizashi",
+        "originalName": "Wakizashi",
+        "sourcePage": 141
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Ajoute +1g0 aux jets de dégâts à l’épée.",
+        "sourcePage": 141
+      },
+      {
+        "rank": 5,
+        "description": "Préparer l’épée devient une action gratuite.",
+        "sourcePage": 141
+      },
+      {
+        "rank": 7,
+        "description": "Les dés de dégâts à l’épée explosent sur 9 et 10.",
+        "sourcePage": 141
+      }
+    ]
+  },
+  {
+    "slug": "knives",
+    "name": "Couteaux",
+    "originalName": "Knives",
+    "description": "Manier les couteaux et armes analogues.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 141,
+    "category": "BUGEI",
+    "group": "WEAPONS",
+    "emphases": [
+      {
+        "slug": "aiguchi",
+        "name": "Aiguchi",
+        "originalName": "Aiguchi",
+        "sourcePage": 141
+      },
+      {
+        "slug": "jitte",
+        "name": "Jitte",
+        "originalName": "Jitte",
+        "sourcePage": 141
+      },
+      {
+        "slug": "kama",
+        "name": "Kama",
+        "originalName": "Kama",
+        "sourcePage": 141
+      },
+      {
+        "slug": "sai",
+        "name": "Sai",
+        "originalName": "Sai",
+        "sourcePage": 141
+      },
+      {
+        "slug": "tanto",
+        "name": "Tanto",
+        "originalName": "Tanto",
+        "sourcePage": 141
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Supprime les pénalités de main non directrice avec un couteau.",
+        "sourcePage": 141
+      },
+      {
+        "rank": 5,
+        "description": "Accorde une augmentation gratuite au désarmement avec un sai ou un jitte.",
+        "sourcePage": 141
+      },
+      {
+        "rank": 7,
+        "description": "Accorde une augmentation gratuite à la manœuvre d’attaque supplémentaire avec un couteau.",
+        "sourcePage": 141
+      }
+    ]
+  },
+  {
+    "slug": "kyujutsu",
+    "name": "Kyujutsu",
+    "originalName": "Kyujutsu",
+    "description": "Tirer à l’arc.",
+    "usualAttributes": ["REFLEXES"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 142,
+    "category": "BUGEI",
+    "group": "WEAPONS",
+    "emphases": [
+      {
+        "slug": "dai-kyu",
+        "name": "Dai-kyu",
+        "originalName": "Dai-kyu",
+        "sourcePage": 142
+      },
+      {
+        "slug": "han-kyu",
+        "name": "Han-kyu",
+        "originalName": "Han-kyu",
+        "sourcePage": 142
+      },
+      {
+        "slug": "yumi",
+        "name": "Yumi",
+        "originalName": "Yumi",
+        "sourcePage": 142
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Bander l’arc devient une action simple.",
+        "sourcePage": 142
+      },
+      {
+        "rank": 5,
+        "description": "Augmente de moitié la portée maximale de l’arc.",
+        "sourcePage": 142
+      },
+      {
+        "rank": 7,
+        "description": "Augmente de 1 la Force de l’arc utilisé.",
+        "sourcePage": 142
+      }
+    ]
+  },
+  {
+    "slug": "lore-anatomy",
+    "name": "Connaissance : anatomie",
+    "originalName": "Lore: Anatomy",
+    "description": "Étudier ce domaine de connaissance : anatomie.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "LOW",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-ancestors",
+    "name": "Connaissance : ancêtres",
+    "originalName": "Lore: Ancestors",
+    "description": "Étudier ce domaine de connaissance : ancêtres.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 217,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-architecture",
+    "name": "Connaissance : architecture",
+    "originalName": "Lore: Architecture",
+    "description": "Étudier ce domaine de connaissance : architecture.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-bushido",
+    "name": "Connaissance : bushido",
+    "originalName": "Lore: Bushido",
+    "description": "Étudier ce domaine de connaissance : bushido.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-elements",
+    "name": "Connaissance : éléments",
+    "originalName": "Lore: Elements",
+    "description": "Étudier ce domaine de connaissance : éléments.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-ghosts",
+    "name": "Connaissance : fantômes",
+    "originalName": "Lore: Ghosts",
+    "description": "Étudier ce domaine de connaissance : fantômes.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-heraldry",
+    "name": "Connaissance : héraldique",
+    "originalName": "Lore: Heraldry",
+    "description": "Étudier ce domaine de connaissance : héraldique.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-history",
+    "name": "Connaissance : histoire",
+    "originalName": "Lore: History",
+    "description": "Étudier ce domaine de connaissance : histoire.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "LORE",
+    "emphases": [
+      {
+        "slug": "lion-clan",
+        "name": "Clan du Lion",
+        "originalName": "Lion Clan",
+        "sourcePage": 118
+      }
+    ]
+  },
+  {
+    "slug": "lore-kolat",
+    "name": "Connaissance : Kolat",
+    "originalName": "Lore: Kolat",
+    "description": "Étudier ce domaine de connaissance : Kolat.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 221,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-maho",
+    "name": "Connaissance : maho",
+    "originalName": "Lore: Maho",
+    "description": "Étudier ce domaine de connaissance : maho.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "LOW",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-nature",
+    "name": "Connaissance : nature",
+    "originalName": "Lore: Nature",
+    "description": "Étudier ce domaine de connaissance : nature.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-omens",
+    "name": "Connaissance : présages",
+    "originalName": "Lore: Omens",
+    "description": "Étudier ce domaine de connaissance : présages.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-shadowlands",
+    "name": "Connaissance : Outremonde",
+    "originalName": "Lore: Shadowlands",
+    "description": "Étudier ce domaine de connaissance : Outremonde.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "LOW",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-shourido",
+    "name": "Connaissance : Shourido",
+    "originalName": "Lore: Shourido",
+    "description": "Étudier ce domaine de connaissance : Shourido.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 250,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-shugenja",
+    "name": "Connaissance : shugenja",
+    "originalName": "Lore: Shugenja",
+    "description": "Étudier ce domaine de connaissance : shugenja.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-spirit-realms",
+    "name": "Connaissance : royaumes spirituels",
+    "originalName": "Lore: Spirit Realms",
+    "description": "Étudier ce domaine de connaissance : royaumes spirituels.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-the-sea",
+    "name": "Connaissance : mer",
+    "originalName": "Lore: The Sea",
+    "description": "Étudier ce domaine de connaissance : mer.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 248,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-underworld",
+    "name": "Connaissance : pègre",
+    "originalName": "Lore: Underworld",
+    "description": "Étudier ce domaine de connaissance : pègre.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "LOW",
+    "group": "LORE"
+  },
+  {
+    "slug": "lore-war",
+    "name": "Connaissance : guerre",
+    "originalName": "Lore: War",
+    "description": "Étudier ce domaine de connaissance : guerre.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "medicine",
+    "name": "Médecine",
+    "originalName": "Medicine",
+    "description": "Diagnostiquer et traiter les blessures, poisons et maladies.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "OPEN",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "emphases": [
+      {
+        "slug": "antidotes",
+        "name": "Antidotes",
+        "originalName": "Antidotes",
+        "sourcePage": 137
+      },
+      {
+        "slug": "disease",
+        "name": "Maladies",
+        "originalName": "Disease",
+        "sourcePage": 137
+      },
+      {
+        "slug": "herbalism",
+        "name": "Herboristerie",
+        "originalName": "Herbalism",
+        "sourcePage": 137
+      },
+      {
+        "slug": "wound-treatment",
+        "name": "Soins des blessures",
+        "originalName": "Wound Treatment",
+        "sourcePage": 137
+      },
+      {
+        "slug": "nezumi",
+        "name": "Nezumi",
+        "originalName": "Nezumi",
+        "sourcePage": 137,
+        "usage": "La médecine des non-humains s’achète séparément pour chaque peuple."
+      },
+      {
+        "slug": "naga",
+        "name": "Naga",
+        "originalName": "Naga",
+        "sourcePage": 137,
+        "usage": "La médecine des non-humains s’achète séparément pour chaque peuple."
+      },
+      {
+        "slug": "zokujin",
+        "name": "Zokujin",
+        "originalName": "Zokujin",
+        "sourcePage": 137,
+        "usage": "La médecine des non-humains s’achète séparément pour chaque peuple."
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 5,
+        "description": "Ajoute +1g0 aux blessures soignées lors d’un jet de Médecine réussi.",
+        "sourcePage": 137
+      }
+    ]
+  },
+  {
+    "slug": "meditation",
+    "name": "Méditation",
+    "originalName": "Meditation",
+    "description": "Se recentrer pour récupérer du Vide ou supporter le jeûne.",
+    "usualAttributes": ["VOID"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "emphases": [
+      {
+        "slug": "fasting",
+        "name": "Jeûne",
+        "originalName": "Fasting",
+        "sourcePage": 137,
+        "attribute": "STAMINA"
+      },
+      {
+        "slug": "void-recovery",
+        "name": "Récupération du Vide",
+        "originalName": "Void Recovery",
+        "sourcePage": 137
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Un jet réussi peut rendre jusqu’à 2 points de Vide.",
+        "sourcePage": 137
+      },
+      {
+        "rank": 5,
+        "description": "Réduit de 5 le ND des jets de Méditation (Jeûne).",
+        "sourcePage": 137
+      },
+      {
+        "rank": 7,
+        "description": "Un jet réussi peut rendre jusqu’à 3 points de Vide.",
+        "sourcePage": 137
+      }
+    ]
+  },
+  {
+    "slug": "ninjutsu",
+    "name": "Ninjutsu",
+    "originalName": "Ninjutsu",
+    "description": "Manier des armes associées aux ninja.",
+    "usualAttributes": ["AGILITY", "REFLEXES"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 142,
+    "category": "BUGEI",
+    "group": "WEAPONS",
+    "lowUse": true,
+    "emphases": [
+      {
+        "slug": "blowgun",
+        "name": "Sarbacane",
+        "originalName": "Blowgun",
+        "sourcePage": 142
+      },
+      {
+        "slug": "shuriken",
+        "name": "Shuriken",
+        "originalName": "Shuriken",
+        "sourcePage": 142
+      },
+      {
+        "slug": "tsubute",
+        "name": "Tsubute",
+        "originalName": "Tsubute",
+        "sourcePage": 142
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Ajoute +1g0 aux dégâts des armes de Ninjutsu.",
+        "sourcePage": 142
+      },
+      {
+        "rank": 5,
+        "description": "Les dés de dégâts explosent selon la règle normale.",
+        "sourcePage": 142
+      },
+      {
+        "rank": 7,
+        "description": "Ajoute encore +0g1 aux dégâts, soit +1g1 au total.",
+        "sourcePage": 142
+      }
+    ]
+  },
+  {
+    "slug": "perform-biwa",
+    "name": "Représentation : Biwa",
+    "originalName": "Perform: Biwa",
+    "description": "Divertir un public par cette discipline : Biwa.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "PERFORM",
+    "social": true
+  },
+  {
+    "slug": "perform-dance",
+    "name": "Représentation : Danse",
+    "originalName": "Perform: Dance",
+    "description": "Divertir un public par cette discipline : Danse.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "PERFORM",
+    "social": true
+  },
+  {
+    "slug": "perform-drums",
+    "name": "Représentation : Tambours",
+    "originalName": "Perform: Drums",
+    "description": "Divertir un public par cette discipline : Tambours.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "PERFORM",
+    "social": true
+  },
+  {
+    "slug": "perform-flute",
+    "name": "Représentation : Flûte",
+    "originalName": "Perform: Flute",
+    "description": "Divertir un public par cette discipline : Flûte.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "PERFORM",
+    "social": true
+  },
+  {
+    "slug": "perform-oratory",
+    "name": "Représentation : Éloquence",
+    "originalName": "Perform: Oratory",
+    "description": "Divertir un public par cette discipline : Éloquence.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "PERFORM",
+    "social": true
+  },
+  {
+    "slug": "perform-puppeteer",
+    "name": "Représentation : Marionnettes",
+    "originalName": "Perform: Puppeteer",
+    "description": "Divertir un public par cette discipline : Marionnettes.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "PERFORM",
+    "social": true
+  },
+  {
+    "slug": "perform-samisen",
+    "name": "Représentation : Samisen",
+    "originalName": "Perform: Samisen",
+    "description": "Divertir un public par cette discipline : Samisen.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "PERFORM",
+    "social": true
+  },
+  {
+    "slug": "perform-song",
+    "name": "Représentation : Chant",
+    "originalName": "Perform: Song",
+    "description": "Divertir un public par cette discipline : Chant.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "PERFORM",
+    "social": true
+  },
+  {
+    "slug": "perform-storytelling",
+    "name": "Représentation : Conte",
+    "originalName": "Perform: Storytelling",
+    "description": "Divertir un public par cette discipline : Conte.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "PERFORM",
+    "social": true
+  },
+  {
+    "slug": "polearms",
+    "name": "Armes d’hast",
+    "originalName": "Polearms",
+    "description": "Manier les armes d’hast.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 142,
+    "category": "BUGEI",
+    "group": "WEAPONS",
+    "emphases": [
+      {
+        "slug": "bisento",
+        "name": "Bisento",
+        "originalName": "Bisento",
+        "sourcePage": 142
+      },
+      {
+        "slug": "nagamaki",
+        "name": "Nagamaki",
+        "originalName": "Nagamaki",
+        "sourcePage": 142
+      },
+      {
+        "slug": "naginata",
+        "name": "Naginata",
+        "originalName": "Naginata",
+        "sourcePage": 142
+      },
+      {
+        "slug": "sasumata",
+        "name": "Sasumata",
+        "originalName": "Sasumata",
+        "sourcePage": 142
+      },
+      {
+        "slug": "sodegarami",
+        "name": "Sodegarami",
+        "originalName": "Sodegarami",
+        "sourcePage": 142
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Ajoute 5 à l’initiative au premier round d’une escarmouche avec une arme d’hast.",
+        "sourcePage": 142
+      },
+      {
+        "rank": 5,
+        "description": "Ajoute +1g0 aux dégâts contre un adversaire monté ou nettement plus grand.",
+        "sourcePage": 142
+      },
+      {
+        "rank": 7,
+        "description": "Préparer l’arme d’hast devient une action gratuite.",
+        "sourcePage": 142
+      }
+    ]
+  },
+  {
+    "slug": "sailing",
+    "name": "Navigation",
+    "originalName": "Sailing",
+    "description": "Manœuvrer à bord d’un bateau et s’orienter en mer.",
+    "usualAttributes": ["AGILITY", "INTELLIGENCE"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 144,
+    "category": "MERCHANT",
+    "effectGroups": ["CRAFT"],
+    "emphases": [
+      {
+        "slug": "knot-work",
+        "name": "Matelotage",
+        "originalName": "Knot-work",
+        "sourcePage": 144
+      },
+      {
+        "slug": "navigation",
+        "name": "Navigation",
+        "originalName": "Navigation",
+        "sourcePage": 144
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 5,
+        "description": "Ajoute 5 au résultat d’un jet de Navigation coopératif ou cumulatif.",
+        "sourcePage": 144
+      }
+    ]
+  },
+  {
+    "slug": "sincerity",
+    "name": "Sincérité",
+    "originalName": "Sincerity",
+    "description": "Présenter ses propos de manière convaincante.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 138,
+    "category": "HIGH",
+    "social": true,
+    "emphases": [
+      {
+        "slug": "honesty",
+        "name": "Honnêteté",
+        "originalName": "Honesty",
+        "sourcePage": 138
+      },
+      {
+        "slug": "deceit",
+        "name": "Tromperie",
+        "originalName": "Deceit",
+        "sourcePage": 138,
+        "usage": "Cet usage est considéré comme une compétence dégradante."
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 5,
+        "description": "Ajoute 5 aux jets d’opposition de Sincérité.",
+        "sourcePage": 138
+      }
+    ]
+  },
+  {
+    "slug": "sleight-of-hand",
+    "name": "Escamotage",
+    "originalName": "Sleight of Hand",
+    "description": "Dissimuler des objets, se libérer d’entraves ou subtiliser des biens.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 145,
+    "category": "LOW",
+    "emphases": [
+      {
+        "slug": "conceal",
+        "name": "Dissimulation",
+        "originalName": "Conceal",
+        "sourcePage": 145
+      },
+      {
+        "slug": "escape",
+        "name": "Évasion",
+        "originalName": "Escape",
+        "sourcePage": 145
+      },
+      {
+        "slug": "pick-pocket",
+        "name": "Vol à la tire",
+        "originalName": "Pick Pocket",
+        "sourcePage": 145
+      },
+      {
+        "slug": "prestidigitation",
+        "name": "Prestidigitation",
+        "originalName": "Prestidigitation",
+        "sourcePage": 145
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 5,
+        "description": "Permet de dissimuler de petites armes avec la spécialisation Dissimulation.",
+        "sourcePage": 145
+      }
+    ]
+  },
+  {
+    "slug": "spears",
+    "name": "Lances",
+    "originalName": "Spears",
+    "description": "Manier les lances.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 142,
+    "category": "BUGEI",
+    "group": "WEAPONS",
+    "emphases": [
+      {
+        "slug": "mai-chong",
+        "name": "Mai Chong",
+        "originalName": "Mai Chong",
+        "sourcePage": 142
+      },
+      {
+        "slug": "kumade",
+        "name": "Kumade",
+        "originalName": "Kumade",
+        "sourcePage": 142
+      },
+      {
+        "slug": "lance",
+        "name": "Lance",
+        "originalName": "Lance",
+        "sourcePage": 142
+      },
+      {
+        "slug": "nage-yari",
+        "name": "Nage-yari",
+        "originalName": "Nage-yari",
+        "sourcePage": 142
+      },
+      {
+        "slug": "yari",
+        "name": "Yari",
+        "originalName": "Yari",
+        "sourcePage": 142
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Au premier round d’une escarmouche, ignore 3 points de Réduction lors des attaques de mêlée à la lance.",
+        "sourcePage": 142
+      },
+      {
+        "rank": 5,
+        "description": "Augmente la portée maximale des lancers de lance de 1,50 m (5 pieds).",
+        "sourcePage": 142
+      },
+      {
+        "rank": 7,
+        "description": "Préparer la lance devient une action gratuite.",
+        "sourcePage": 142
+      }
+    ]
+  },
+  {
+    "slug": "spellcraft",
+    "name": "Art de la magie",
+    "originalName": "Spellcraft",
+    "description": "Comprendre la magie des shugenja, rechercher des sorts ou solliciter les kami.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 138,
+    "category": "HIGH",
+    "emphases": [
+      {
+        "slug": "importune",
+        "name": "Sollicitation",
+        "originalName": "Importune",
+        "sourcePage": 138,
+        "usage": "Compte comme usage d’une compétence sociale en interaction avec les kami."
+      },
+      {
+        "slug": "spell-research",
+        "name": "Recherche de sorts",
+        "originalName": "Spell Research",
+        "sourcePage": 138
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 5,
+        "description": "Ajoute +1g0 aux jets d’incantation.",
+        "sourcePage": 138
+      }
+    ]
+  },
+  {
+    "slug": "staves",
+    "name": "Bâtons",
+    "originalName": "Staves",
+    "description": "Manier les bâtons et armes similaires.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 142,
+    "category": "BUGEI",
+    "group": "WEAPONS",
+    "emphases": [
+      {
+        "slug": "bo",
+        "name": "Bo",
+        "originalName": "Bo",
+        "sourcePage": 142
+      },
+      {
+        "slug": "jo",
+        "name": "Jo",
+        "originalName": "Jo",
+        "sourcePage": 142
+      },
+      {
+        "slug": "machi-kanshisha",
+        "name": "Machi-kanshisha",
+        "originalName": "Machi-kanshisha",
+        "sourcePage": 142
+      },
+      {
+        "slug": "nunchaku",
+        "name": "Nunchaku",
+        "originalName": "Nunchaku",
+        "sourcePage": 142
+      },
+      {
+        "slug": "sang-kauw",
+        "name": "Sang Kauw",
+        "originalName": "Sang Kauw",
+        "sourcePage": 142
+      },
+      {
+        "slug": "tonfa",
+        "name": "Tonfa",
+        "originalName": "Tonfa",
+        "sourcePage": 142
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Les attaques au bâton ne doublent plus le bonus d’armure de l’adversaire au ND d’armure.",
+        "sourcePage": 142
+      },
+      {
+        "rank": 5,
+        "description": "Accorde une augmentation gratuite à la manœuvre de renversement avec un bâton.",
+        "sourcePage": 142
+      },
+      {
+        "rank": 7,
+        "description": "Préparer un grand bâton devient une action gratuite. Les petits bâtons gagnent +1g0 aux dégâts.",
+        "sourcePage": 142
+      }
+    ]
+  },
+  {
+    "slug": "stealth",
+    "name": "Discrétion",
+    "originalName": "Stealth",
+    "description": "Se cacher, suivre une cible ou agir à son insu.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 145,
+    "category": "LOW",
+    "emphases": [
+      {
+        "slug": "ambush",
+        "name": "Embuscade",
+        "originalName": "Ambush",
+        "sourcePage": 145
+      },
+      {
+        "slug": "shadowing",
+        "name": "Filature",
+        "originalName": "Shadowing",
+        "sourcePage": 145
+      },
+      {
+        "slug": "sneaking",
+        "name": "Furtivité",
+        "originalName": "Sneaking",
+        "sourcePage": 145,
+        "usage": "Cet usage n’entraîne pas de perte d’Honneur."
+      },
+      {
+        "slug": "spell-casting",
+        "name": "Incantation",
+        "originalName": "Spell Casting",
+        "sourcePage": 145
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Un déplacement simple en étant caché couvre une distance égale au rang d’Eau multiplié par 5 pieds.",
+        "sourcePage": 145
+      },
+      {
+        "rank": 5,
+        "description": "Cette distance passe au rang d’Eau multiplié par 10 pieds.",
+        "sourcePage": 145
+      },
+      {
+        "rank": 7,
+        "description": "Autorise à nouveau les déplacements gratuits en restant caché.",
+        "sourcePage": 145
+      }
+    ]
+  },
+  {
+    "slug": "tea-ceremony",
+    "name": "Cérémonie du thé",
+    "originalName": "Tea Ceremony",
+    "description": "Conduire la cérémonie afin de rendre du Vide aux participants.",
+    "usualAttributes": ["VOID"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 139,
+    "category": "HIGH",
+    "masteries": [
+      {
+        "rank": 5,
+        "description": "Rend 2 points de Vide à chaque participant au lieu de 1.",
+        "sourcePage": 139
+      }
+    ]
+  },
+  {
+    "slug": "temptation",
+    "name": "Tentation",
+    "originalName": "Temptation",
+    "description": "Influencer par la corruption ou la séduction.",
+    "usualAttributes": ["AWARENESS"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 145,
+    "category": "LOW",
+    "social": true,
+    "emphases": [
+      {
+        "slug": "bribery",
+        "name": "Corruption",
+        "originalName": "Bribery",
+        "sourcePage": 145
+      },
+      {
+        "slug": "seduction",
+        "name": "Séduction",
+        "originalName": "Seduction",
+        "sourcePage": 145
+      }
+    ],
+    "masteries": [
+      {
+        "rank": 5,
+        "description": "Ajoute 5 aux jets d’opposition de Tentation.",
+        "sourcePage": 145
+      }
+    ]
+  },
+  {
+    "slug": "theology",
+    "name": "Théologie",
+    "originalName": "Theology",
+    "description": "Étudier ce domaine de connaissance : théologie.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 137,
+    "category": "HIGH",
+    "group": "LORE",
+    "emphases": [
+      {
+        "slug": "fortunes",
+        "name": "Fortunes",
+        "originalName": "Fortunes",
+        "sourcePage": 125
+      },
+      {
+        "slug": "shintao",
+        "name": "Shintao",
+        "originalName": "Shintao",
+        "sourcePage": 231
+      }
+    ]
+  },
+  {
+    "slug": "war-fan",
+    "name": "Éventail de guerre",
+    "originalName": "War Fan",
+    "description": "Se battre avec un éventail de guerre.",
+    "usualAttributes": ["AGILITY"],
+    "emphasisMode": "LISTED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 142,
+    "category": "BUGEI",
+    "group": "WEAPONS",
+    "sourcePageEnd": 143,
+    "masteries": [
+      {
+        "rank": 3,
+        "description": "Supprime les pénalités de main non directrice avec un éventail de guerre.",
+        "sourcePage": 143
+      },
+      {
+        "rank": 5,
+        "description": "Augmente de 1 le ND d’armure en maniant un éventail de guerre.",
+        "sourcePage": 143
+      },
+      {
+        "rank": 7,
+        "description": "Le bonus au ND d’armure passe à 3.",
+        "sourcePage": 143
+      }
+    ]
+  },
+  {
+    "slug": "weapon-crossbow",
+    "name": "Armes : arbalète",
+    "originalName": "Weapon: Crossbow",
+    "description": "Manier l’arbalète mentionnée dans le groupe des armes.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 140,
+    "category": "BUGEI",
+    "group": "WEAPONS"
+  },
+  {
+    "slug": "lore-gozoku",
+    "name": "Connaissance : Gozoku",
+    "originalName": "Lore: Gozoku",
+    "description": "Connaissance de la conspiration Gozoku.",
+    "usualAttributes": ["INTELLIGENCE"],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 148,
+    "category": "HIGH",
+    "group": "LORE"
+  },
+  {
+    "slug": "craft-explosives",
+    "name": "Artisanat : explosifs",
+    "originalName": "Craft: Explosives",
+    "description": "Compétence citée dans le choix de Savoir interdit, p. 148 du livre de base.",
+    "usualAttributes": [],
+    "emphasisMode": "UNSPECIFIED",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 148,
+    "group": "CRAFT"
+  }
+]

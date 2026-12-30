@@ -1,0 +1,780 @@
+import { randomUUID } from "node:crypto";
+
+import { z } from "zod";
+
+import type { Prisma } from "@/generated/prisma/client";
+import { CharacterTraitKind } from "@/generated/prisma/enums";
+import { prisma } from "@/lib/prisma";
+import { evaluateTraitPrice } from "@/rules-engine/creation/catalog-rules";
+import {
+  traitChoicesSchema,
+  traitEffectsSchema,
+  traitPricingSchema,
+} from "@/rules-engine/creation/catalog-schemas";
+import type { Source } from "@/rules-engine/creation/character-catalog";
+import { evaluateCreation } from "@/rules-engine/creation/character-rules";
+import {
+  emptyDraft,
+  saveRequestSchema,
+  storedDraftSchema,
+  traitValuesSchema,
+} from "@/rules-engine/creation/character-schema";
+import { evaluateOrigin } from "@/rules-engine/creation/origin-rules";
+import { getSkillBaseRolls } from "@/rules-engine/creation/skill-rules";
+import { traitEffectsOf } from "@/rules-engine/creation/trait-effects";
+import { rankCorrectionsSchema } from "@/rules-engine/progression/sheet-training";
+import { currentTraining } from "@/features/character-progression/school-service";
+import {
+  loadCreationCatalog,
+  loadOriginCatalog,
+  source as printedSourceReference,
+  startingTechniqueWhere,
+} from "./catalog-service";
+import { spentExperience } from "./experience";
+
+export function remainingExperience(
+  entries: readonly { phase: "CREATION" | "CAMPAIGN"; amount: number }[],
+  snapshot: unknown,
+) {
+  // Finalized characters always have a creation ledger. Older snapshots may only hold its balance.
+  const legacy = z.object({ summary: z.object({ remaining: z.int() }) });
+  const startingXp = entries.some(({ phase }) => phase === "CREATION")
+    ? 0
+    : (legacy.safeParse(snapshot).data?.summary.remaining ?? 0);
+  return entries.reduce((total, { amount }) => total + amount, startingXp);
+}
+
+const recordedTraitSchema = z.strictObject({
+  id: z.string(),
+  name: z.string(),
+  kind: z.enum(CharacterTraitKind),
+  points: z.int().nonnegative(),
+  variant: z.string().optional(),
+  acquisitionNote: z.string().optional(),
+});
+
+const summarySchema = z.strictObject({
+  attributes: z.record(z.string(), z.int()),
+  rings: z.record(z.string(), z.int()),
+  insight: z.int(),
+  insightRank: z.int(),
+  remaining: z.int(),
+  skills: z.array(z.object({ name: z.string(), rank: z.int(), emphases: z.array(z.string()) })),
+  techniques: z.array(z.string()),
+  traits: z.union([z.array(recordedTraitSchema), z.array(z.string())]),
+  spells: z.array(z.string()),
+  katas: z.array(z.string()),
+});
+
+const finalSnapshotSchema = z.strictObject({
+  draft: storedDraftSchema,
+  summary: summarySchema,
+  rankCorrections: rankCorrectionsSchema.optional(),
+  sources: z.array(
+    z.object({
+      name: z.string(),
+      sourcebook: z.string(),
+      page: z.int(),
+      endPage: z.int().optional(),
+    }),
+  ),
+});
+
+type SaveRequest = z.infer<typeof saveRequestSchema>;
+type Evaluation = ReturnType<typeof evaluateCreation>;
+
+export async function listCharacters(ownerId: string) {
+  return prisma.character.findMany({
+    where: { ownerId },
+    orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
+    select: {
+      id: true,
+      name: true,
+      updatedAt: true,
+      finalizedAt: true,
+      affiliation: { select: { name: true } },
+      initialSchool: { select: { name: true } },
+    },
+  });
+}
+
+export async function readDraft(ownerId: string, id: string) {
+  const character = await prisma.character.findFirst({
+    where: { id, ownerId, finalizedAt: null },
+    select: {
+      id: true,
+      name: true,
+      notes: true,
+      settingYear: true,
+      campaignId: true,
+      affiliationId: true,
+      familyProfileId: true,
+      initialSchoolId: true,
+      updatedAt: true,
+      rulesSnapshot: { select: { data: true } },
+    },
+  });
+  if (!character) return null;
+  const snapshot = character.rulesSnapshot
+    ? storedDraftSchema.parse(character.rulesSnapshot.data)
+    : null;
+  // Drafts that predate this form may have only the relational origin fields.
+  return {
+    id: character.id,
+    revision: character.updatedAt.toISOString(),
+    draft: snapshot?.choices ?? {
+      ...emptyDraft,
+      name: character.name ?? "",
+      notes: character.notes ?? "",
+      settingYear: character.settingYear?.toString() ?? "",
+      affiliationId: character.affiliationId ?? "",
+      familyProfileId: character.familyProfileId ?? "",
+      schoolId: character.initialSchoolId ?? "",
+      campaignId: character.campaignId ?? "",
+    },
+  };
+}
+
+const entryFields = {
+  id: true,
+  name: true,
+  description: true,
+  sourcebook: { select: { name: true } },
+} as const;
+
+const paginatedEntryFields = {
+  ...entryFields,
+  sourcePageStart: true,
+  sourcePageEnd: true,
+} as const;
+
+type CatalogEntry = {
+  id: string;
+  name: string;
+  description: string;
+  sourcebook: { name: string } | null;
+};
+
+export type CharacterEntryReference = { description: string; source?: Source };
+
+function referenceIndex<T extends CatalogEntry, R extends CharacterEntryReference>(
+  entries: T[],
+  toReference: (entry: T) => R,
+) {
+  // Snapshots store names. Only attach text when the character's own relations
+  // identify a unique catalog entry with that name.
+  const byName = new Map<string, T[]>();
+  for (const entry of new Map(entries.map((row) => [row.id, row])).values()) {
+    const matches = byName.get(entry.name) ?? [];
+    matches.push(entry);
+    byName.set(entry.name, matches);
+  }
+  const references = new Map<string, R>();
+  for (const [name, [entry, ...otherMatches]] of byName) {
+    if (entry && otherMatches.length === 0) {
+      references.set(name, toReference(entry));
+    }
+  }
+  return references;
+}
+
+function traitVariant(
+  pricing: z.infer<typeof traitPricingSchema> | null | undefined,
+  definitions: z.infer<typeof traitChoicesSchema> | null | undefined,
+  choices: z.infer<typeof traitValuesSchema>,
+) {
+  const basis = pricing?.basis;
+  const labels =
+    basis?.kind === "SUM"
+      ? basis.parameters.flatMap(({ key }) => {
+          const definition = definitions?.find((choice) => choice.key === key);
+          const option =
+            definition?.kind === "OPTIONS"
+              ? definition.options.find(({ key: value }) => value === choices[key])
+              : undefined;
+          return option ? [option.label] : [];
+        })
+      : [];
+  const share = pricing?.share && choices[pricing.share.key];
+  if (typeof share === "number") labels.push(`Part personnelle · ${share} points`);
+  for (const definition of definitions ?? []) {
+    if (basis?.kind === "SUM" && basis.parameters.some(({ key }) => key === definition.key))
+      continue;
+    if (
+      "when" in definition &&
+      definition.when &&
+      choices[definition.when.key] !== definition.when.value
+    )
+      continue;
+    const value = choices[definition.key];
+    if (typeof value !== "string" || !value) continue;
+    if (definition.kind === "OPTIONS") {
+      const label = definition.options.find(({ key }) => key === value)?.label;
+      if (label) labels.push(label);
+    } else if (definition.kind === "RING") {
+      const labelsByRing: Record<string, string> = {
+        AIR: "Air",
+        EARTH: "Terre",
+        FIRE: "Feu",
+        WATER: "Eau",
+        VOID: "Vide",
+      };
+      if (labelsByRing[value]) labels.push(labelsByRing[value]);
+    } else if ("label" in definition && definition.label) {
+      labels.push(`${definition.label} · ${value}`);
+    }
+  }
+  if (basis?.kind === "PER_RANK" && typeof choices[basis.key] === "number")
+    labels.push(`Rang ${choices[basis.key]}`);
+  if (basis?.kind === "RANGE" && basis.label && typeof choices[basis.key] === "number")
+    labels.push(`${basis.label} · ${choices[basis.key]}`);
+  const extra = pricing?.extra;
+  const quantity = extra && choices[extra.key];
+  if (extra && typeof quantity === "number" && quantity > 0)
+    labels.push(`${extra.label} · ${quantity}`);
+  return labels.length ? labels.join(" · ") : undefined;
+}
+
+function paginatedReference(
+  entry: { description: string } & Parameters<typeof printedSourceReference>[0],
+) {
+  return { description: entry.description, source: printedSourceReference(entry) };
+}
+
+export async function readCharacter(
+  ownerId: string,
+  id: string,
+  db: Prisma.TransactionClient = prisma,
+) {
+  const character = await db.character.findFirst({
+    where: { id, ownerId, finalizedAt: { not: null } },
+    select: {
+      name: true,
+      notes: true,
+      honor: true,
+      glory: true,
+      status: true,
+      voidPoints: true,
+      updatedAt: true,
+      finalizedAt: true,
+      affiliation: { select: { name: true, slug: true } },
+      familyProfile: { select: { slug: true, family: { select: { name: true } } } },
+      schoolSteps: {
+        orderBy: { position: "desc" },
+        take: 1,
+        select: {
+          school: {
+            select: {
+              name: true,
+              types: true,
+              techniques: {
+                where: startingTechniqueWhere,
+                select: { ...entryFields, sourcePage: true },
+              },
+            },
+          },
+        },
+      },
+      initialSchool: {
+        select: {
+          name: true,
+          types: true,
+          techniques: {
+            where: startingTechniqueWhere,
+            select: { ...entryFields, sourcePage: true },
+          },
+        },
+      },
+      skills: { select: { skill: { select: { ...paginatedEntryFields, usualAttributes: true } } } },
+      traitSelections: {
+        select: {
+          choices: true,
+          phase: true,
+          acquisitionNote: true,
+          experienceEntry: { select: { amount: true, refund: { select: { id: true } } } },
+          trait: {
+            select: {
+              ...paginatedEntryFields,
+              kind: true,
+              basePoints: true,
+              pricing: true,
+              choices: true,
+              slug: true,
+              effects: true,
+            },
+          },
+        },
+      },
+      experienceEntries: { select: { phase: true, kind: true, amount: true } },
+      spells: { select: { spell: { select: paginatedEntryFields } } },
+      katas: { select: { kata: { select: paginatedEntryFields } } },
+      equipment: { select: { name: true, quantity: true } },
+      resources: { select: { name: true, amount: true } },
+      rulesSnapshot: { select: { data: true } },
+    },
+  });
+  if (!character) return null;
+  const {
+    initialSchool,
+    schoolSteps,
+    skills,
+    traitSelections,
+    experienceEntries,
+    spells,
+    katas,
+    resources,
+    rulesSnapshot,
+    ...identity
+  } = character;
+  const snapshot = finalSnapshotSchema.safeParse(rulesSnapshot?.data);
+  const sources = snapshot.data?.sources ?? [];
+  const summary = snapshot.data?.summary;
+  const skillReferences = referenceIndex(
+    skills.map(({ skill }) => skill),
+    (entry) => ({
+      ...paginatedReference(entry),
+      usualAttributes: entry.usualAttributes,
+    }),
+  );
+  const selectedEffects = traitEffectsOf(
+    traitSelections.map(({ trait, choices }) => ({
+      trait: {
+        slug: trait.slug,
+        effects: traitEffectsSchema.nullable().safeParse(trait.effects).data ?? undefined,
+      },
+      choices: traitValuesSchema.safeParse(choices ?? {}).data ?? {},
+    })),
+  );
+  const current = summary && (await currentTraining(db, id, rulesSnapshot?.data));
+  const effectiveAttributes = { ...summary?.attributes, ...current?.scores };
+  for (const attribute of selectedEffects.weaknesses) {
+    if (effectiveAttributes[attribute] !== undefined) effectiveAttributes[attribute]--;
+  }
+  const changedSchool = schoolSteps[0]?.school;
+  const techniqueRows = [
+    ...(initialSchool?.techniques ?? []),
+    ...(changedSchool?.techniques ?? []),
+  ];
+  const visibleSkills =
+    summary && current
+      ? [
+          ...current.acquired
+            .filter(({ rank }) => rank > 0)
+            .map(
+              ({
+                id,
+                name,
+                rank,
+                schoolSkill,
+                selectedEmphases,
+                availableEmphases,
+                emphasisMode,
+              }) => ({
+                id,
+                name,
+                rank,
+                schoolSkill,
+                emphases: selectedEmphases,
+                availableEmphases,
+                openEmphasis: emphasisMode === "OPEN",
+              }),
+            ),
+          ...summary.skills
+            .filter(({ name }) => !current.acquired.some((skill) => skill.name === name))
+            .map((skill) => ({
+              ...skill,
+              id: null,
+              schoolSkill: false,
+              availableEmphases: [],
+              openEmphasis: false,
+            })),
+        ].sort(
+          (a, b) =>
+            Number(b.schoolSkill) - Number(a.schoolSkill) || a.name.localeCompare(b.name, "fr"),
+        )
+      : (summary?.skills ?? []).map((skill) => ({
+          ...skill,
+          id: null,
+          schoolSkill: false,
+          availableEmphases: [],
+          openEmphasis: false,
+        }));
+  const recordedTraits = summary?.traits.filter((trait) => typeof trait !== "string");
+  const selectedTraitsById = new Map(traitSelections.map(({ trait }) => [trait.id, trait]));
+  const campaignTraits = traitSelections
+    .filter(({ phase }) => phase === "CAMPAIGN")
+    .map(({ trait, choices, experienceEntry, acquisitionNote }) => ({
+      id: trait.id,
+      name: trait.name,
+      kind: trait.kind,
+      reference: paginatedReference(trait),
+      points: Math.abs(experienceEntry?.amount ?? 0),
+      acquisitionNote,
+      variant: traitVariant(
+        traitPricingSchema.nullable().safeParse(trait.pricing).data,
+        traitChoicesSchema.nullable().safeParse(trait.choices).data,
+        traitValuesSchema.safeParse(choices ?? {}).data ?? {},
+      ),
+    }));
+  const traits = recordedTraits?.length
+    ? recordedTraits.map((trait) => {
+        const catalogEntry = selectedTraitsById.get(trait.id);
+        return {
+          ...trait,
+          reference: catalogEntry && paginatedReference(catalogEntry),
+          acquisitionNote: trait.acquisitionNote ?? null,
+        };
+      })
+    : traitSelections
+        .filter(({ phase }) => phase === "CREATION")
+        .map(({ trait, choices, experienceEntry, acquisitionNote }) => {
+          const reference = paginatedReference(trait);
+          const entry = {
+            id: trait.id,
+            name: trait.name,
+            kind: trait.kind,
+            reference,
+            acquisitionNote,
+            variant: undefined,
+          };
+          // Older snapshots only contain names. Purchases have a ledger entry,
+          // while the per-disadvantage value comes from its saved creation choices.
+          if (experienceEntry) {
+            return { ...entry, points: Math.abs(experienceEntry.amount) };
+          }
+          const selection = traitValuesSchema.safeParse(choices ?? {});
+          const pricing = traitPricingSchema.nullable().safeParse(trait.pricing);
+          if (!selection.success || !pricing.success) return { ...entry, points: null };
+          const price = evaluateTraitPrice(
+            { basePoints: trait.basePoints, pricing: pricing.data },
+            {
+              choices: selection.data,
+              affiliationSlugs: character.affiliation ? [character.affiliation.slug] : [],
+              familyProfileSlug: character.familyProfile?.slug,
+              schoolTypes: initialSchool?.types ?? [],
+              statusRank: character.status?.toNumber(),
+            },
+          );
+          return { ...entry, points: price.status === "PRICED" ? price.points : null };
+        });
+  return {
+    ...identity,
+    resources: resources.map(({ name, amount }) => ({ name, amount: amount.toString() })),
+    draftTraining: current && {
+      attributes: current.attributes,
+      skills: current.acquired,
+      unresolvedSkills: visibleSkills.filter(({ id }) => id === null),
+    },
+    rankPricingTraits: traitSelections
+      .filter(({ experienceEntry }) => !experienceEntry?.refund)
+      .map(({ trait, choices }) => ({
+        trait: { slug: trait.slug },
+        choices: traitValuesSchema.safeParse(choices ?? {}).data ?? {},
+      })),
+    effectiveAttributes,
+    weaknesses: selectedEffects.weaknesses,
+    betrothed: selectedEffects.betrothed,
+    currentSchool: changedSchool?.name,
+    remainingXp: remainingExperience(experienceEntries, rulesSnapshot?.data),
+    spentXp: spentExperience(experienceEntries),
+    traitPriceContext: {
+      affiliationSlugs: character.affiliation ? [character.affiliation.slug] : [],
+      familyProfileSlug: character.familyProfile?.slug,
+      schoolTypes: schoolSteps[0]?.school.types ?? initialSchool?.types ?? [],
+      statusRank: character.status === null ? undefined : Math.floor(character.status.toNumber()),
+    },
+    initialSchool: initialSchool && { name: initialSchool.name },
+    summary: summary && {
+      ...summary,
+      attributes: current?.scores ?? summary.attributes,
+      rings: current?.rings ?? summary.rings,
+      insight: current?.insight ?? summary.insight,
+      insightRank: current?.insightRank ?? summary.insightRank,
+      techniques: [...new Set([...summary.techniques, ...techniqueRows.map(({ name }) => name)])],
+      skills: visibleSkills.map((skill) => ({
+        ...skill,
+        rolls: getSkillBaseRolls(
+          skillReferences.get(skill.name)?.usualAttributes ?? [],
+          effectiveAttributes,
+          skill.rank,
+        ),
+      })),
+    },
+    traits: [...traits, ...campaignTraits],
+    disadvantageCredit: experienceEntries
+      .filter(({ phase, kind }) => phase === "CREATION" && kind === "DISADVANTAGE_CREDIT")
+      .reduce((total, { amount }) => total + amount, 0),
+    sources,
+    references: {
+      skills: skillReferences,
+      techniques: referenceIndex(techniqueRows, (entry) => ({
+        description: entry.description,
+        source:
+          entry.sourcebook && entry.sourcePage
+            ? { sourcebook: entry.sourcebook.name, page: entry.sourcePage }
+            : sources.find((source) => source.name === entry.name),
+      })),
+      spells: referenceIndex(
+        spells.map(({ spell }) => spell),
+        paginatedReference,
+      ),
+      katas: referenceIndex(
+        katas.map(({ kata }) => kata),
+        paginatedReference,
+      ),
+    },
+  };
+}
+
+function buildFinalData(
+  result: Evaluation,
+  catalog: NonNullable<Awaited<ReturnType<typeof loadCreationCatalog>>>,
+  draft: z.infer<typeof storedDraftSchema>,
+) {
+  const summary: z.infer<typeof summarySchema> = {
+    attributes: result.attributes,
+    rings: result.rings,
+    insight: result.insight,
+    insightRank: result.insightRank,
+    remaining: result.remaining,
+    skills: result.acquired.map(({ skill, rank, emphasisIds }) => ({
+      name: skill.name,
+      rank,
+      emphases: skill.emphases.filter(({ id }) => emphasisIds.includes(id)).map(({ name }) => name),
+    })),
+    techniques: catalog.school?.techniques.map(({ name }) => name) ?? [],
+    traits: result.pricedTraits.map(({ trait, choices, points, acquisitionNote }) => {
+      const { id, name, kind } = trait;
+      const variant = traitVariant(trait.pricing, trait.choices, choices);
+      return {
+        id,
+        name,
+        kind,
+        points,
+        ...(variant ? { variant } : {}),
+        ...(acquisitionNote ? { acquisitionNote } : {}),
+      };
+    }),
+    spells: result.spells.map(({ name }) => name),
+    katas: result.katas.map(({ name }) => name),
+  };
+  const sources = [
+    ...(result.origin.family ? [result.origin.family] : []),
+    ...(catalog.school ? [catalog.school, ...catalog.school.techniques] : []),
+    ...result.pricedTraits.map(({ trait }) => trait),
+    ...result.spells,
+    ...result.katas,
+  ].map(({ name, source }) => ({ name, ...source }));
+  return finalSnapshotSchema.parse({ draft, summary, sources });
+}
+
+async function writeFinalizedCharacter(
+  tx: Prisma.TransactionClient,
+  characterId: string,
+  result: Evaluation,
+  choices: SaveRequest["draft"],
+) {
+  const entries: Prisma.CharacterExperienceEntryCreateManyInput[] = [];
+  function recordExperience(
+    kind: "INITIAL_BUDGET" | "DISADVANTAGE_CREDIT" | "PURCHASE",
+    amount: number,
+    reason: string,
+  ) {
+    const id = randomUUID();
+    entries.push({ id, characterId, phase: "CREATION", kind, amount, reason });
+    return id;
+  }
+  recordExperience("INITIAL_BUDGET", result.initialBudget, "Budget initial");
+  if (result.disadvantageCredit)
+    recordExperience("DISADVANTAGE_CREDIT", result.disadvantageCredit, "Désavantages de création");
+
+  const newRanks = result.skillPurchases.map(({ skillId, fromRank, toRank, cost }) => ({
+    characterId,
+    skillId,
+    fromRank,
+    toRank,
+    experienceEntryId: recordExperience(
+      "PURCHASE",
+      -cost,
+      result.acquired.find(({ skill }) => skill.id === skillId)?.skill.name ?? skillId,
+    ),
+  }));
+  const newEmphases = result.acquired.flatMap(({ skill, emphasisIds }) =>
+    emphasisIds.map((emphasisId) => {
+      const purchase = result.emphasisPurchases.find((entry) => entry.emphasisId === emphasisId);
+      return {
+        characterId,
+        skillId: skill.id,
+        emphasisId,
+        experienceEntryId: purchase
+          ? recordExperience("PURCHASE", -purchase.cost, "Spécialisation")
+          : undefined,
+      };
+    }),
+  );
+  const newAttributes = result.attributePurchases.map(({ attribute, fromRank, toRank, cost }) => ({
+    characterId,
+    attribute,
+    fromRank,
+    toRank,
+    experienceEntryId: recordExperience("PURCHASE", -cost, attribute),
+  }));
+  const newTraits = result.pricedTraits.map(
+    ({ trait, choices: values, points, acquisitionNote }) => ({
+      characterId,
+      traitId: trait.id,
+      choices: values,
+      acquisitionNote,
+      experienceEntryId:
+        trait.kind === "ADVANTAGE" ? recordExperience("PURCHASE", -points, trait.name) : undefined,
+    }),
+  );
+  const newKatas = result.katas.map(({ id, masteryLevel, name }) => ({
+    characterId,
+    kataId: id,
+    experienceEntryId: recordExperience("PURCHASE", -masteryLevel, name),
+  }));
+
+  await tx.characterExperienceEntry.createMany({ data: entries });
+  await tx.characterSkill.createMany({
+    data: result.acquired.map(({ skill }) => ({ characterId, skillId: skill.id })),
+  });
+  await tx.characterSkillPurchase.createMany({ data: newRanks });
+  await tx.characterSkillEmphasis.createMany({ data: newEmphases });
+  await tx.characterAttributePurchase.createMany({ data: newAttributes });
+  await tx.characterTraitSelection.createMany({ data: newTraits });
+  await tx.characterKata.createMany({ data: newKatas });
+
+  const schoolId = result.origin.school?.id;
+  await tx.character.update({
+    where: { id: characterId },
+    data: {
+      honor: result.honor,
+      status: result.status,
+      glory: result.glory,
+      voidPoints: result.rings.VOID,
+      wounds: 0,
+      schoolSteps: schoolId
+        ? { create: { position: 0, schoolId, schoolRank: 1, insightRank: 1 } }
+        : undefined,
+      creationChoices: schoolId
+        ? {
+            create: Object.entries(choices.schoolSkills)
+              .filter(([, values]) => values.length > 0)
+              .map(([position, values]) => ({
+                origin: "SCHOOL",
+                sourceKey: schoolId,
+                groupKey: `skill-${position}`,
+                selection: values,
+              })),
+          }
+        : undefined,
+      spells: { create: result.spells.map(({ id }) => ({ spellId: id })) },
+      equipment: { create: result.items.map((name) => ({ name })) },
+      resources: {
+        create: Object.entries(result.currency).map(([name, amount]) => ({ name, amount })),
+      },
+    },
+  });
+}
+
+export async function saveCharacter(ownerId: string, request: SaveRequest) {
+  const { id, draft, revision, finalize } = request;
+  const origins = await loadOriginCatalog();
+  const origin = evaluateOrigin(origins, draft);
+  const catalog =
+    finalize && !origin.issues.length ? await loadCreationCatalog(origins, draft) : null;
+  if (finalize && !catalog) return { ok: false as const, issues: origin.issues };
+
+  const references = {
+    affiliationId: origins.affiliations.find((row) => row.id === draft.affiliationId)?.id ?? null,
+    familyProfileId:
+      origins.families.find(
+        (row) => row.id === draft.familyProfileId && row.affiliationId === draft.affiliationId,
+      )?.id ?? null,
+    initialSchoolId: origins.schools.find((row) => row.id === draft.schoolId)?.id ?? null,
+  };
+  const agreement =
+    origin.agreementKey && draft.agreement === origin.agreementKey ? origin.agreementKey : "";
+  const previous = revision ? new Date(revision) : null;
+  const updatedAt = new Date(Math.max(Date.now(), previous ? previous.getTime() + 1 : 0));
+  const conflict = {
+    ok: false as const,
+    issues: [
+      "Ce brouillon a changé ou n’est plus disponible. Rechargez-le depuis « Mes personnages ».",
+    ],
+  };
+
+  return prisma.$transaction(async (tx) => {
+    const campaign = draft.campaignId
+      ? await tx.campaign.findUnique({
+          where: { ownerId_id: { ownerId, id: draft.campaignId } },
+          select: { disadvantageCreditLimit: true },
+        })
+      : null;
+    if (draft.campaignId && !campaign)
+      return { ok: false as const, issues: ["Cette campagne est indisponible."] };
+    const result = catalog
+      ? evaluateCreation(origins, catalog, draft, campaign?.disadvantageCreditLimit)
+      : null;
+    if (result?.issues.length) return { ok: false as const, issues: result.issues };
+
+    const current = previous
+      ? await tx.character.findFirst({
+          where: { id, ownerId, finalizedAt: null, updatedAt: previous },
+          select: { rulesSnapshot: { select: { data: true } } },
+        })
+      : null;
+    if (previous && !current) return conflict;
+    const oldSnapshot = storedDraftSchema.safeParse(current?.rulesSnapshot?.data).data;
+    const recordedAt =
+      oldSnapshot?.agreement?.key === agreement
+        ? oldSnapshot.agreement.recordedAt
+        : updatedAt.toISOString();
+    const snapshot = storedDraftSchema.parse({
+      version: 1,
+      choices: { ...draft, agreement },
+      agreement: agreement ? { key: agreement, recordedAt } : null,
+    });
+    const data = {
+      ...references,
+      campaignId: draft.campaignId || null,
+      name: draft.name || null,
+      notes: draft.notes || null,
+      settingYear: draft.settingYear ? Number(draft.settingYear) : null,
+      finalizedAt: finalize ? updatedAt : null,
+      updatedAt,
+    };
+    if (previous) {
+      const updated = await tx.character.updateMany({
+        where: { id, ownerId, finalizedAt: null, updatedAt: previous },
+        data,
+      });
+      if (updated.count !== 1) return conflict;
+    } else {
+      const created = await tx.character.createMany({
+        data: { id, ownerId, ...data },
+        skipDuplicates: true,
+      });
+      if (created.count !== 1) return conflict;
+    }
+    const finalData = result && catalog ? buildFinalData(result, catalog, snapshot) : snapshot;
+    await tx.characterRulesSnapshot.upsert({
+      where: { characterId: id },
+      create: { characterId: id, schemaVersion: 1, data: finalData },
+      update: { schemaVersion: 1, data: finalData },
+    });
+    if (result) await writeFinalizedCharacter(tx, id, result, draft);
+    // Nested writes also update the character timestamp.
+    const committed = await tx.character.findUniqueOrThrow({
+      where: { id },
+      select: { updatedAt: true },
+    });
+    return {
+      ok: true as const,
+      id,
+      revision: committed.updatedAt.toISOString(),
+      finalized: finalize,
+    };
+  });
+}

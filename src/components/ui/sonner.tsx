@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { Toaster as Sonner, type ToasterProps } from "sonner";
+import { toast, Toaster as Sonner, type ToasterProps } from "sonner";
 import {
   CircleCheckIcon,
   InfoIcon,
@@ -41,5 +41,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
     />
   );
 };
+
+export function showToast(message: string, type: "error" | "success" | "info" = "info") {
+  toast[type](message, { richColors: type !== "info" });
+}
 
 export { Toaster };

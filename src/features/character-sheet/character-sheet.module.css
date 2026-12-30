@@ -1,0 +1,1019 @@
+.page {
+  --paper: #f2f1ed;
+  --ink: #222629;
+  --muted-ink: #565b5e;
+  --line: #cdd0cd;
+  --action-paper: #fffefa;
+  --clan-ink: color-mix(in srgb, var(--clan-accent) 46%, #172225);
+  --clan-wash: color-mix(in srgb, var(--clan-accent) 22%, #f5f4ed);
+  --clan-night: color-mix(in srgb, var(--clan-accent) 24%, #12191d);
+  --inset: clamp(1.25rem, 5vw, 3.75rem);
+  flex: 1;
+  width: 100%;
+  padding-block-end: 4rem;
+  color: var(--ink);
+  background: var(--paper);
+  color-scheme: light;
+  font-variant-numeric: tabular-nums;
+}
+
+.loading {
+  padding-block-start: 1.15rem;
+  padding-inline: var(--inset);
+}
+
+.page :is(a, button, summary, .skillScroll):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.65rem var(--inset);
+  font-size: 0.875rem;
+}
+
+.backLink,
+.actionButton {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.backLink svg,
+.actionButton svg {
+  flex: none;
+}
+
+.backLink {
+  min-height: 2rem;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.actionButton {
+  justify-content: center;
+  max-width: 100%;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  color: var(--clan-ink);
+  background: var(--action-paper);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: start;
+}
+
+.actionButton:hover {
+  background: var(--clan-wash);
+  border-color: var(--clan-ink);
+}
+
+.saveButton {
+  border-color: var(--clan-night);
+  color: var(--action-paper);
+  background: var(--clan-night);
+}
+
+.saveButton:hover {
+  border-color: var(--clan-ink);
+  background: var(--clan-ink);
+}
+
+.actionButton:is(:disabled, [aria-disabled="true"]) {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.sheet {
+  overflow-wrap: anywhere;
+}
+
+.identity {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  min-block-size: clamp(12.5rem, 20vw, 15.5rem);
+  padding: 1.4rem var(--inset) 1.5rem;
+  border-block-start: 0.35rem solid var(--clan-ink);
+  background: var(--clan-wash);
+}
+
+.identity::before,
+.identity::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.identity::before {
+  background: url("/estampe-fiche.webp") 62% 60% / cover no-repeat;
+  mix-blend-mode: multiply;
+}
+
+.identity::after {
+  background: linear-gradient(
+    90deg,
+    var(--clan-wash),
+    color-mix(in srgb, var(--clan-wash) 94%, transparent) 33%,
+    transparent 76%
+  );
+}
+
+.toolbarActions,
+.editToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.toolbarActions {
+  margin-inline-start: auto;
+}
+
+.identityContent {
+  max-width: 62%;
+}
+
+.clan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+}
+
+.clanSeal {
+  display: grid;
+  flex: 0 0 2.65rem;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 3px double currentColor;
+  border-radius: 50%;
+  background: var(--clan-wash);
+  color: var(--clan-ink);
+  font:
+    600 1.35rem / 1 "Hiragino Mincho ProN",
+    "Yu Mincho",
+    "Noto Serif CJK JP",
+    serif;
+}
+
+.affiliation,
+.insightRank {
+  display: inline-block;
+  padding: 0.32rem 0.65rem;
+  border: 1px solid currentColor;
+  background: var(--clan-wash);
+  color: var(--clan-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.insightRank {
+  border-color: var(--clan-ink);
+  background: var(--clan-ink);
+  color: var(--paper);
+  white-space: nowrap;
+}
+
+.identity h1 {
+  margin-block: 0.65rem 0;
+  font-size: clamp(2.15rem, 5.4vw, 4.65rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.nameInput {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border-block-end: 1px dashed currentColor;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.nameInput:focus-visible {
+  outline: 2px solid var(--clan-ink);
+  outline-offset: 0.2rem;
+}
+
+@media screen {
+  .namePreview {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.lineage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 2rem;
+  margin-block-start: 0.8rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.lineage dt,
+.stats dt,
+.skillTable thead {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+}
+
+.lineage dt {
+  color: var(--clan-ink);
+}
+
+.stats {
+  display: flex;
+  padding-inline: var(--inset);
+  padding-block: 0.95rem;
+  color: var(--paper);
+  background: var(--clan-night);
+}
+
+.stats > div {
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+  text-align: center;
+}
+
+.stats > div + div {
+  border-inline-start: 1px solid #ffffff36;
+}
+
+.stats dt {
+  color: color-mix(in srgb, var(--clan-accent) 35%, white);
+}
+
+.stats dd {
+  font-size: 1.65rem;
+  font-weight: 550;
+  line-height: 1.25;
+}
+
+.folio {
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 3rem);
+  padding: clamp(1.5rem, 4vw, 2.75rem) var(--inset);
+}
+
+.folio:empty {
+  display: none;
+}
+
+.folio h2 {
+  margin-block-end: 0.9rem;
+  color: var(--clan-ink);
+  font-size: clamp(1.15rem, 2.4vw, 1.58rem);
+  line-height: 1.2;
+}
+
+.rings h2 {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block-end: 1.25rem;
+}
+
+.rings h2::before,
+.rings h2::after {
+  content: "";
+  flex: 1;
+  border-block-end: 1px solid var(--line);
+}
+
+.ringGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-block-end: 1px solid var(--line);
+  padding-block-end: 1.35rem;
+}
+
+.ring {
+  padding-inline: clamp(0.6rem, 1.45vw, 1.15rem);
+  text-align: center;
+}
+
+.ring + .ring {
+  border-inline-start: 1px solid var(--line);
+}
+
+.ring > dt {
+  color: var(--clan-ink);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+
+.ringRank {
+  --element-ink: color-mix(in srgb, var(--element-color) 33%, var(--ink));
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: 4.65rem;
+  aspect-ratio: 1;
+  margin: 0.55rem auto 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--element-ink) 70%, var(--element-color));
+  outline: 1px solid color-mix(in srgb, var(--element-ink) 28%, var(--element-color));
+  outline-offset: 3px;
+  border-radius: 50%;
+  color: var(--element-ink);
+  background: radial-gradient(
+    circle at 50% 15%,
+    color-mix(in srgb, var(--element-color) 30%, var(--paper)),
+    var(--element-color)
+  );
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ringTraits dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding-block: 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: start;
+}
+
+.ringTraits dd,
+.skillTable td.skillNumber,
+.quantity {
+  color: var(--clan-ink);
+  font-weight: 650;
+}
+
+.traitsBlock {
+  min-width: 0;
+  padding-block-start: 1.25rem;
+  border-block-start: 3px double var(--clan-ink);
+}
+
+.traitColumns,
+.trainingColumns {
+  display: grid;
+  gap: 2rem clamp(1.25rem, 4vw, 3rem);
+}
+
+.traitColumns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.trainingColumns {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.ledgerSection,
+.skills {
+  min-width: 0;
+}
+
+.sectionActions {
+  margin-block-start: 0.75rem;
+}
+
+.sectionActions .purchase {
+  margin-block-start: 0;
+}
+
+.skillScroll {
+  overflow-x: auto;
+}
+
+.skillTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.skillTable thead {
+  background: var(--clan-wash);
+  color: var(--clan-ink);
+}
+
+.skillTable th,
+.skillTable td {
+  padding: 0.55rem 0.75rem;
+}
+
+.skillTable th {
+  text-align: start;
+}
+
+.skillTable tbody th {
+  padding-block: 0;
+  vertical-align: top;
+  font-weight: 550;
+}
+
+.skillTable td {
+  vertical-align: top;
+  padding-block-start: 0.7rem;
+}
+
+.skillTable .skillNumber {
+  width: 1%;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.skillTable .skillAttribute {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.skillTable th.specialization {
+  white-space: nowrap;
+}
+
+.skillTable td.specialization {
+  width: 25%;
+  min-width: 7rem;
+}
+
+.skillTable tbody tr,
+.ledger > li {
+  border-block-end: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.entry small,
+.sources small {
+  display: block;
+  color: var(--muted-ink);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.ledger {
+  border-block-start: 1px solid var(--line);
+}
+
+.ledger > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+}
+
+.referenceLedger > li {
+  display: block;
+  padding-block: 0;
+}
+
+.entry summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding-block: 0.4rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.entry summary::-webkit-details-marker {
+  display: none;
+}
+
+.entry summary:hover {
+  color: var(--clan-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.entry summary svg {
+  flex-shrink: 0;
+  color: var(--clan-ink);
+}
+
+.entryXp {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  color: var(--clan-ink);
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.ledgerNote {
+  margin-block-start: 0.5rem;
+  color: var(--muted-ink);
+  font-size: 0.8rem;
+}
+
+.entry[open] summary > svg {
+  rotate: 180deg;
+}
+
+.entryText {
+  margin-block-end: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-inline-start: 2px solid var(--clan-accent);
+  background: color-mix(in srgb, var(--clan-wash) 45%, var(--paper));
+  color: var(--ink);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.entryText p {
+  white-space: pre-line;
+}
+
+.entryText small {
+  margin-block-start: 0.5rem;
+}
+
+.quantity {
+  flex-shrink: 0;
+}
+
+.notes {
+  border-inline-start: 2px solid var(--clan-accent);
+  padding-inline-start: 1rem;
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+
+.muted {
+  color: var(--muted-ink);
+}
+
+.sources {
+  border-block: 1px solid var(--line);
+}
+
+.sources summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+  color: var(--clan-ink);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.sources summary::-webkit-details-marker {
+  display: none;
+}
+
+.sources[open] summary svg {
+  rotate: 180deg;
+}
+
+.sources ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  padding-block: 0.5rem 1rem;
+  font-size: 0.85rem;
+}
+
+@media screen and (max-width: 49rem) {
+  .identity {
+    min-block-size: 13.5rem;
+    padding-block: 0.85rem 1.2rem;
+  }
+
+  .identityContent {
+    max-width: 100%;
+  }
+
+  .identity::before {
+    background-position: 76% 57%;
+  }
+
+  .identity::after {
+    background: linear-gradient(
+      0deg,
+      var(--clan-wash) 12%,
+      color-mix(in srgb, var(--clan-wash) 94%, transparent) 35%,
+      transparent 80%
+    );
+  }
+
+  .ringGrid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 1.1rem;
+  }
+
+  .ring {
+    grid-column: span 2;
+  }
+
+  .ring:nth-child(4) {
+    grid-column: 2 / span 2;
+    border-inline-start: 0;
+  }
+}
+
+@media screen and (max-width: 36rem) {
+  .page {
+    --inset: 1rem;
+  }
+
+  .toolbarActions,
+  .editToolbar {
+    justify-content: flex-start;
+  }
+
+  .toolbarActions {
+    margin-inline-start: 0;
+  }
+
+  .traitColumns {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.25rem;
+  }
+
+  .stats {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.65rem;
+    padding-inline: 0.25rem;
+  }
+
+  .stats > div {
+    flex: 0 0 33.333%;
+  }
+
+  .stats > div:nth-child(4) {
+    border-inline-start: 0;
+  }
+
+  .ring {
+    padding-inline: 0.45rem;
+  }
+
+  .ringTraits dl > div {
+    font-size: 0.875rem;
+  }
+
+  .ringRank {
+    width: 3.6rem;
+    font-size: 1.45rem;
+  }
+
+  .skillTable:has(.specialization) {
+    min-width: 22rem;
+  }
+
+  .skillTable :is(th, td) {
+    padding-inline: 0.25rem;
+  }
+
+  .skillTable thead {
+    font-size: 0.63rem;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .skillTable tbody tr {
+    font-size: 0.825rem;
+  }
+
+  .skillTable td.specialization {
+    min-width: 6rem;
+  }
+
+  .skillTable .entry summary {
+    gap: 0.2rem;
+  }
+
+  .skillTable .entry summary svg {
+    width: 0.75rem;
+  }
+}
+
+@media screen and (max-width: 23.5rem) {
+  .ring {
+    grid-column: span 3;
+  }
+
+  .ring:nth-child(odd) {
+    border-inline-start: 0;
+  }
+
+  .ring:nth-child(4) {
+    grid-column: span 3;
+    border-inline-start: 1px solid var(--line);
+  }
+
+  .ring:last-child {
+    grid-column: 2 / span 4;
+  }
+}
+
+@media print {
+  :global(body):has(.page) {
+    background: white;
+  }
+
+  :global(body):has(.page) > :global(header),
+  .toolbar,
+  .sectionActions,
+  .nameInput {
+    display: none;
+  }
+
+  .page {
+    --inset: 0.55cm;
+    --paper: white;
+    padding: 0;
+  }
+
+  .identity {
+    min-block-size: auto;
+    border-block-start-width: 2pt;
+    padding-block: 0.4cm;
+    background: white;
+  }
+
+  .identity::before,
+  .identity::after {
+    display: none;
+  }
+
+  .identityContent {
+    max-width: none;
+  }
+
+  .clanSeal {
+    flex-basis: 1.75rem;
+    font-size: 0.95rem;
+  }
+
+  .identity h1 {
+    margin-block-start: 0.35rem;
+    font-size: 28pt;
+  }
+
+  .lineage {
+    margin-block-start: 0.4rem;
+  }
+
+  .stats {
+    border-block: 1px solid var(--line);
+    padding-block: 0.35rem;
+    background: white;
+    color: var(--ink);
+  }
+
+  .stats dt,
+  .insightRank {
+    color: var(--clan-ink);
+  }
+
+  .insightRank {
+    background: white;
+  }
+
+  .folio {
+    display: block;
+    padding-block: 0.45cm;
+  }
+
+  .folio > * + * {
+    margin-block-start: 0.35cm;
+  }
+
+  .folio h2 {
+    margin-block-end: 0.35rem;
+    font-size: 13pt;
+  }
+
+  .folio h2,
+  .sources summary {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+
+  .ringGrid {
+    padding-block-end: 0.55rem;
+  }
+
+  .ringRank {
+    width: 3.2rem;
+    font-size: 15pt;
+  }
+
+  .skillTable :is(th, td),
+  .ledger > li {
+    padding-block: 0.3rem;
+  }
+
+  .skillScroll {
+    overflow: visible;
+  }
+
+  .skillTable tbody th,
+  .referenceLedger > li {
+    padding-block: 0;
+  }
+
+  .entry summary {
+    min-height: auto;
+    padding-block: 0.3rem;
+  }
+
+  .entry summary svg,
+  .entryText {
+    display: none;
+  }
+
+  .identity,
+  .stats,
+  .ringGrid,
+  .skillTable tr,
+  .ledger > li,
+  .sources li {
+    break-inside: avoid;
+  }
+
+  .traitsBlock {
+    padding-block-start: 0.3cm;
+  }
+
+  .traitColumns,
+  .trainingColumns {
+    gap: 0.35cm 0.75cm;
+  }
+
+  .sources summary svg {
+    display: none;
+  }
+
+  .sources summary {
+    min-height: 1.75rem;
+  }
+
+  .sources ul {
+    padding-block: 0.2rem 0.45rem;
+  }
+
+  .sources::details-content {
+    content-visibility: visible;
+  }
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper > span {
+  min-width: 1ch;
+  text-align: center;
+}
+
+.stepper > button,
+.purchaseToggle,
+.purchaseForm > button {
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.stepper > button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.stepper > button:hover,
+.purchaseToggle:hover,
+.purchaseForm > button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.stepper > button:disabled,
+.purchaseToggle:disabled,
+.purchaseForm > button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.stats dd.negativeXp {
+  color: #ff9a94;
+}
+
+.schoolSkill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.purchase {
+  margin-block-start: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--clan-ink);
+}
+
+.purchaseToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.45rem;
+  text-align: start;
+  line-height: 1.2;
+}
+
+.purchaseToggle > svg {
+  flex: none;
+}
+
+.purchaseForm {
+  display: grid;
+  gap: 0.35rem;
+  margin-block-start: 0.5rem;
+  max-width: 20rem;
+}
+
+.purchaseForm :is(select, input) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  padding: 0.25rem;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.purchaseForm > button {
+  justify-self: start;
+  padding: 0.25rem 0.45rem;
+}
+
+@media (max-width: 44rem) {
+  .stepper {
+    gap: 0.15rem;
+  }
+
+  .ringRank:has(.stepper) {
+    width: 4.35rem;
+  }
+}
+
+@media print {
+  .stepper > button,
+  .purchase {
+    display: none;
+  }
+
+  .stats dd.negativeXp {
+    color: #a32626;
+  }
+}
+
+.draftLabel {
+  border: 1px solid #ba8c3f;
+  border-radius: 0.25rem;
+  padding: 0.4rem 0.65rem;
+  background: #fff1cd;
+  color: #623e12;
+  font-size: 0.875rem;
+  font-weight: 650;
+}

@@ -1,0 +1,380 @@
+[
+  {
+    "id": "l5r-4e-core-hida",
+    "slug": "hida",
+    "name": "Hida",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-hiruma",
+    "slug": "hiruma",
+    "name": "Hiruma",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-kaiu",
+    "slug": "kaiu",
+    "name": "Kaiu",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-kuni",
+    "slug": "kuni",
+    "name": "Kuni",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-toritaka",
+    "slug": "toritaka",
+    "name": "Toritaka",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-yasuki",
+    "slug": "yasuki",
+    "name": "Yasuki",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-asahina",
+    "slug": "asahina",
+    "name": "Asahina",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-daidoji",
+    "slug": "daidoji",
+    "name": "Daidoji",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-doji",
+    "slug": "doji",
+    "name": "Doji",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-kakita",
+    "slug": "kakita",
+    "name": "Kakita",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-kitsuki",
+    "slug": "kitsuki",
+    "name": "Kitsuki",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-mirumoto",
+    "slug": "mirumoto",
+    "name": "Mirumoto",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-tamori",
+    "slug": "tamori",
+    "name": "Tamori",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-togashi-order",
+    "slug": "togashi-order",
+    "name": "Togashi Order",
+    "kind": "MONASTIC_ORDER"
+  },
+  {
+    "id": "l5r-4e-core-akodo",
+    "slug": "akodo",
+    "name": "Akodo",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-ikoma",
+    "slug": "ikoma",
+    "name": "Ikoma",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-kitsu",
+    "slug": "kitsu",
+    "name": "Kitsu",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-matsu",
+    "slug": "matsu",
+    "name": "Matsu",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-kitsune",
+    "slug": "kitsune",
+    "name": "Kitsune",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-moshi",
+    "slug": "moshi",
+    "name": "Moshi",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-tsuruchi",
+    "slug": "tsuruchi",
+    "name": "Tsuruchi",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-yoritomo",
+    "slug": "yoritomo",
+    "name": "Yoritomo",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-agasha",
+    "slug": "agasha",
+    "name": "Agasha",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-asako",
+    "slug": "asako",
+    "name": "Asako",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-isawa",
+    "slug": "isawa",
+    "name": "Isawa",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-shiba",
+    "slug": "shiba",
+    "name": "Shiba",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-bayushi",
+    "slug": "bayushi",
+    "name": "Bayushi",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-shosuro",
+    "slug": "shosuro",
+    "name": "Shosuro",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-soshi",
+    "slug": "soshi",
+    "name": "Soshi",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-yogo",
+    "slug": "yogo",
+    "name": "Yogo",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-horiuchi",
+    "slug": "horiuchi",
+    "name": "Horiuchi",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-ide",
+    "slug": "ide",
+    "name": "Ide",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-iuchi",
+    "slug": "iuchi",
+    "name": "Iuchi",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-moto",
+    "slug": "moto",
+    "name": "Moto",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-shinjo",
+    "slug": "shinjo",
+    "name": "Shinjo",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-utaku",
+    "slug": "utaku",
+    "name": "Utaku",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-chuda",
+    "slug": "chuda",
+    "name": "Chuda",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-daigotsu",
+    "slug": "daigotsu",
+    "name": "Daigotsu",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-goju",
+    "slug": "goju",
+    "name": "Goju",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-spider-monks",
+    "slug": "spider-monks",
+    "name": "Spider Monks",
+    "kind": "MONASTIC_ORDER"
+  },
+  {
+    "id": "l5r-4e-core-ichiro",
+    "slug": "ichiro",
+    "name": "Ichiro",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-komori",
+    "slug": "komori",
+    "name": "Komori",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-heichi",
+    "slug": "heichi",
+    "name": "Heichi",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-tonbo",
+    "slug": "tonbo",
+    "name": "Tonbo",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-usagi",
+    "slug": "usagi",
+    "name": "Usagi",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-ujina",
+    "slug": "ujina",
+    "name": "Ujina",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-toku",
+    "slug": "toku",
+    "name": "Toku",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-fuzake",
+    "slug": "fuzake",
+    "name": "Fuzake",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-tsi",
+    "slug": "tsi",
+    "name": "Tsi",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-morito",
+    "slug": "morito",
+    "name": "Morito",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-suzume",
+    "slug": "suzume",
+    "name": "Suzume",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-kasuga",
+    "slug": "kasuga",
+    "name": "Kasuga",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-miya",
+    "slug": "miya",
+    "name": "Miya",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-otomo",
+    "slug": "otomo",
+    "name": "Otomo",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-seppun",
+    "slug": "seppun",
+    "name": "Seppun",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-hantei",
+    "slug": "hantei",
+    "name": "Hantei",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-toturi",
+    "slug": "toturi",
+    "name": "Toturi",
+    "kind": "LINEAGE"
+  },
+  {
+    "id": "l5r-4e-core-four-temples",
+    "slug": "four-temples",
+    "name": "Four Temples",
+    "kind": "MONASTIC_ORDER"
+  },
+  {
+    "id": "l5r-4e-core-order-of-heroes",
+    "slug": "order-of-heroes",
+    "name": "Order of Heroes",
+    "kind": "MONASTIC_ORDER"
+  },
+  {
+    "id": "l5r-4e-core-shrine-of-the-seven-thunders",
+    "slug": "shrine-of-the-seven-thunders",
+    "name": "Shrine of the Seven Thunders",
+    "kind": "MONASTIC_ORDER"
+  },
+  {
+    "id": "l5r-4e-core-temple-of-kaimetsu-uo",
+    "slug": "temple-of-kaimetsu-uo",
+    "name": "Temple of Kaimetsu-uo",
+    "kind": "MONASTIC_ORDER"
+  },
+  {
+    "id": "l5r-4e-core-temple-of-osano-wo",
+    "slug": "temple-of-osano-wo",
+    "name": "Temple of Osano-Wo",
+    "kind": "MONASTIC_ORDER"
+  },
+  {
+    "id": "l5r-4e-core-temples-of-the-thousand-fortunes",
+    "slug": "temples-of-the-thousand-fortunes",
+    "name": "Temples of the Thousand Fortunes",
+    "kind": "MONASTIC_ORDER"
+  }
+]

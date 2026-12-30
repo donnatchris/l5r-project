@@ -48,7 +48,7 @@ Ne pas mettre en place une Clean Architecture, une architecture hexagonale stric
 | Persistance | PostgreSQL, Prisma 7 |
 | Authentification et sessions | Better Auth |
 | Validation des entrées et structures JSON | Zod |
-| État de création partagé | Zustand |
+| État de création | React Hook Form sur une page, Zustand si plusieurs écrans indépendants partagent le brouillon |
 | Cache des données distantes côté client | TanStack Query, lorsque nécessaire |
 | Formulaires classiques | React Hook Form, lorsque pertinent |
 | Tests unitaires et d'intégration | Vitest, proposé |
@@ -335,9 +335,7 @@ Respecter la configuration Prisma 7 existante, notamment la connexion définie c
 
 ### 9.1. Principe
 
-Au démarrage du builder, récupérer un catalogue mécanique des options communes nécessaires à la création. Utiliser des projections explicites afin d'éviter de transmettre les métadonnées et descriptions détaillées inutiles.
-
-Le catalogue peut notamment contenir les affiliations, profils familiaux, écoles de base prises en charge, compétences, avantages et désavantages, et les éléments nécessaires à l'évaluation de leurs règles.
+Au démarrage du builder, récupérer les affiliations, profils familiaux, formations initiales et conditions d’accès nécessaires au choix d’origine. Charger ensuite, pour une origine valide, les compétences, techniques, avantages, désavantages et autres options de création pertinentes. Utiliser des projections explicites pour limiter les données transmises.
 
 Le catalogue mécanique doit contenir l'ensemble des dépendances nécessaires pour les calculs qu'il permet. Une donnée absente ne doit pas être interprétée comme une option interdite.
 
@@ -348,7 +346,7 @@ Les catalogues spécialisés (sorts, katas, kihos, équipement détaillé) peuve
 Les changements de traits, famille, école, XP ou autres choix ne doivent pas déclencher systématiquement des requêtes serveur. Le moteur filtre et recalcule localement à partir des données déjà disponibles.
 
 - Préférer le chargement initial dans un Server Component lorsque possible.
-- Utiliser TanStack Query pour les ressources complémentaires réellement chargées dans le navigateur.
+- Pour le chargement après le choix d’origine, ignorer toute réponse qui ne correspond plus à la sélection courante. Envisager TanStack Query si les besoins de cache et de déduplication le justifient.
 - Conserver le catalogue en cache selon sa fréquence de modification, avec une clé adaptée à sa version et, si nécessaire, au contexte de campagne, à la langue et aux sources autorisées.
 - Invalider les ressources pertinentes lors d'une publication ou d'une modification.
 - Séparer la consultation des textes longs et illustrations du calcul des options si leur poids le justifie.
@@ -426,17 +424,17 @@ Ne jamais inventer une formule, une limite, un budget, une exception ou mélange
 |---|---|
 | État local d'un composant | React |
 | Formulaire autonome | React ou React Hook Form |
-| Choix du personnage en cours de création | Store Zustand dédié au builder |
+| Choix du personnage en cours de création | React Hook Form, partagé par les sections du builder |
 | Catalogue et ressources distantes | Données serveur, TanStack Query si nécessaire |
 | Paramètres de navigation et filtres partageables | URL lorsque pertinent |
 | Personnage enregistré | PostgreSQL |
 | Statistiques et coûts dérivés | Rules Engine |
 
-Le store conserve les décisions de l'utilisateur : identifiants sélectionnés, achats, choix libres, informations narratives et état d'interaction utile. Les choix multiples doivent conserver leur identité et leur contexte lorsqu'ils sont nécessaires à la validation.
+Le formulaire conserve les décisions de l'utilisateur : identifiants sélectionnés, achats, choix libres, informations narratives et état d'interaction utile. Les choix multiples doivent conserver leur identité et leur contexte lorsqu'ils sont nécessaires à la validation.
 
 Ne pas stocker séparément les anneaux, les bonus effectifs, le total d'XP et les autres valeurs dérivées si celles-ci peuvent être recalculées. Utiliser des sélecteurs et une mémorisation uniquement lorsque cela apporte un bénéfice réel.
 
-Initialiser le store à partir du brouillon ou de la création en cours, sans état mutable partagé entre requêtes serveur ou entre personnages. Réinitialiser correctement l'état lors d'un changement de personnage ou de session.
+Initialiser le formulaire à partir du brouillon ou d’une nouvelle création. Recréer son état lors d’un changement de personnage. Envisager un store Zustand si plusieurs écrans indépendants doivent accéder au même brouillon en mémoire.
 
 Autoriser la sauvegarde d'un brouillon incomplet, sous réserve de données structurellement valides et des droits d'accès. Une incohérence métier peut rester dans un brouillon ; elle ne doit pas permettre une finalisation conforme.
 

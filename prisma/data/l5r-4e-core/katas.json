@@ -1,0 +1,189 @@
+[
+  {
+    "id": "l5r-4e-core-kata-striking-as-air",
+    "slug": "striking-as-air",
+    "name": "Striking as Air",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "In the Defense Stance, increase your Armor TN by your Air Ring.",
+    "ring": "AIR",
+    "masteryLevel": 3,
+    "schoolAccess": "ANY_BUSHI"
+  },
+  {
+    "id": "l5r-4e-core-kata-striking-as-earth",
+    "slug": "striking-as-earth",
+    "name": "Striking as Earth",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "In the Full Defense Stance, gain Reduction equal to your Earth Ring, cumulative with other forms of Reduction.",
+    "ring": "EARTH",
+    "masteryLevel": 3,
+    "schoolAccess": "ANY_BUSHI"
+  },
+  {
+    "id": "l5r-4e-core-kata-striking-as-fire",
+    "slug": "striking-as-fire",
+    "name": "Striking as Fire",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "In the Full Attack Stance, you may add your Fire Ring to the total of one attack roll per round.",
+    "ring": "FIRE",
+    "masteryLevel": 3,
+    "schoolAccess": "ANY_BUSHI"
+  },
+  {
+    "id": "l5r-4e-core-kata-striking-as-void",
+    "slug": "striking-as-void",
+    "name": "Striking as Void",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "In the Center Stance, increase your Armor TN by your Void Ring.",
+    "ring": "VOID",
+    "masteryLevel": 3,
+    "schoolAccess": "ANY_BUSHI"
+  },
+  {
+    "id": "l5r-4e-core-kata-striking-as-water",
+    "slug": "striking-as-water",
+    "name": "Striking as Water",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "In the Attack Stance, you may move 5 additional feet as a Free Action.",
+    "ring": "WATER",
+    "masteryLevel": 4,
+    "schoolAccess": "ANY_BUSHI"
+  },
+  {
+    "id": "l5r-4e-core-kata-balance-the-elements-style",
+    "slug": "balance-the-elements-style",
+    "name": "Balance the Elements Style",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "You may use your Void Ring instead of your Reflexes Trait for Initiative.",
+    "ring": "VOID",
+    "masteryLevel": 3,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-breath-of-wind-style",
+    "slug": "breath-of-wind-style",
+    "name": "Breath of Wind Style",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "Gain +2 Initiative in the Reactions Stage of each Combat Round. The bonus stacks and ends immediately when the kata ceases.",
+    "ring": "AIR",
+    "masteryLevel": 3,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-disappearing-world-style",
+    "slug": "disappearing-world-style",
+    "name": "Disappearing World Style",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "Choose one opponent. Once per turn against that opponent, you may substitute Agility for Strength on a damage roll.",
+    "ring": "FIRE",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-hidden-blade-style",
+    "slug": "hidden-blade-style",
+    "name": "Hidden Blade Style",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 259,
+    "description": "Your Disarm attacks deal normal damage instead of 2k1. Raises, including the Feint Maneuver, cannot increase their damage.",
+    "ring": "AIR",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-indomitable-warrior-style",
+    "slug": "indomitable-warrior-style",
+    "name": "Indomitable Warrior Style",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "Reduce your TN penalties from Wound Ranks by your Earth Ring.",
+    "ring": "EARTH",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-iron-forest-style",
+    "slug": "iron-forest-style",
+    "name": "Iron Forest Style",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "When attacking with a spear or polearm, you may use Air instead of Agility.",
+    "ring": "AIR",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-iron-in-the-mountains-style",
+    "slug": "iron-in-the-mountains-style",
+    "name": "Iron in the Mountains Style",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "You may use your Earth Ring instead of your Air Ring for the Defense Stance.",
+    "ring": "EARTH",
+    "masteryLevel": 3,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-reckless-abandon-style",
+    "slug": "reckless-abandon-style",
+    "name": "Reckless Abandon Style",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "You may add your Fire Ring to your Armor TN in the Full Attack Stance.",
+    "ring": "FIRE",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-strength-in-arms-style",
+    "slug": "strength-in-arms-style",
+    "name": "Strength in Arms Style",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "Once per Turn with a Heavy Weapon, you may substitute Strength for Agility on an attack roll.",
+    "ring": "WATER",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-strength-of-purity-style",
+    "slug": "strength-of-purity-style",
+    "name": "Strength of Purity Style",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "Once per turn, you may roll your Honor Rank for damage instead of Strength plus the weapon’s DR. Keep dice equal to the weapon’s DR as usual.",
+    "ring": "VOID",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-spinning-blades-style",
+    "slug": "spinning-blades-style",
+    "name": "Spinning Blades Style",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "Once per turn while wielding two weapons, you may Extra Attack for 3 Raises instead of 5. The second attack uses the off-hand weapon. Raises cannot increase either attack’s damage.",
+    "ring": "FIRE",
+    "masteryLevel": 5,
+    "schoolAccess": "LISTED_SCHOOLS"
+  },
+  {
+    "id": "l5r-4e-core-kata-veiled-menace-style",
+    "slug": "veiled-menace-style",
+    "name": "Veiled Menace Style",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 260,
+    "description": "Once per turn, you may add your Stealth Skill Rank to your Armor TN for a single attack.",
+    "ring": "AIR",
+    "masteryLevel": 4,
+    "schoolAccess": "LISTED_SCHOOLS"
+  }
+]

@@ -1,0 +1,3762 @@
+[
+  {
+    "id": "l5r-4e-core-trait-absolute-direction",
+    "slug": "absolute-direction",
+    "name": "Sens absolu de l’orientation",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 146,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous savez instinctivement où se trouve le nord, quelles que soient les circonstances. Cet avantage cesse de fonctionner à plus d’une journée de marche à l’intérieur de l’Outremonde.",
+    "basePoints": 1
+  },
+  {
+    "id": "l5r-4e-core-trait-allies",
+    "slug": "allies",
+    "name": "Alliés",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 146,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Choisissez l’influence et le dévouement de votre allié. Les deux valeurs s’additionnent. Les personnages de la Grue réduisent le coût total de 1 point.",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "influence",
+            "options": [
+              {
+                "key": "minor",
+                "points": 1
+              },
+              {
+                "key": "moderate",
+                "points": 2
+              },
+              {
+                "key": "major",
+                "points": 4
+              }
+            ]
+          },
+          {
+            "key": "devotion",
+            "options": [
+              {
+                "key": "low",
+                "points": 1
+              },
+              {
+                "key": "medium",
+                "points": 2
+              },
+              {
+                "key": "high",
+                "points": 4
+              }
+            ]
+          }
+        ]
+      },
+      "modifiers": [
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["crane-clan"]
+          },
+          "delta": -1
+        }
+      ]
+    },
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "influence",
+        "options": [
+          {
+            "key": "minor",
+            "label": "Mineure"
+          },
+          {
+            "key": "moderate",
+            "label": "Modérée"
+          },
+          {
+            "key": "major",
+            "label": "Majeure"
+          }
+        ]
+      },
+      {
+        "kind": "OPTIONS",
+        "key": "devotion",
+        "options": [
+          {
+            "key": "low",
+            "label": "Faible"
+          },
+          {
+            "key": "medium",
+            "label": "Moyen"
+          },
+          {
+            "key": "high",
+            "label": "Fort"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-balance",
+    "slug": "balance",
+    "name": "Équilibre",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 146,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Lorsque vous ajoutez votre rang d’Honneur au total d’un jet pour résister à l’Intimidation ou à la Tentation, vous gagnez aussi +1k0 à ce jet.",
+    "basePoints": 2
+  },
+  {
+    "id": "l5r-4e-core-trait-blackmail",
+    "slug": "blackmail",
+    "name": "Chantage",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 146,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Vous possédez des connaissances et des preuves d’un Sombre secret détenu par un autre, et vous pouvez utiliser ce secret pour obtenir leur coopération de plusieurs façons. Le coût de l’avantage est égal au rang de Statut de la personne que vous chantagez. Utiliser trop souvent cet avantage ou exiger de la personne en question des exigences grandioses peut les amener à décider que votre mort vaut le risque de révéler leur secret, quelles que soient les conséquences. Les caractères Scorpion peuvent acheter cet avantage pour 1 un point inférieur à son coût normal.",
+    "pricing": {
+      "basis": {
+        "kind": "RANGE",
+        "key": "target-status-rank",
+        "min": 0,
+        "max": 10,
+        "label": "Rang de Statut de la cible"
+      },
+      "modifiers": [
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["scorpion-clan"]
+          },
+          "delta": -1,
+          "minPoints": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-bland",
+    "slug": "bland",
+    "name": "Banal",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 146,
+    "kind": "ADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Vous êtes extrêmement peu remarquable à tous égards, et les autres ont du mal à vous reconnaître à moins d’attirer délibérément l’attention sur votre identité ou vos affiliations. Chaque fois que quelqu’un fabrique un rouleau Connaissance : bushido / Intuition pour déterminer votre rang d’Honneur, ou un rouleau Connaissance : héraldique / Intelligence pour déterminer votre identité (sur la base de votre rang de Gloire), vous pouvez choisir volontairement d’augmenter le ND de ce rouleau par 10.",
+    "basePoints": 2
+  },
+  {
+    "id": "l5r-4e-core-trait-blissful-betrothal",
+    "slug": "blissful-betrothal",
+    "name": "Heureuses fiançailles",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 146,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Votre mariage a été arrangé et, à votre grande joie, vous avez vraiment appris à aimer votre conjoint. Les liens sociaux que vous avez établis dans le cadre de vos préparatifs de mariage enthousiastes vous permettent d’acheter les avantages suivants pour deux points moins chacun (jusqu’à un minimum de 1 points) : gentillesse, liens karmiques (avec votre fiancé seulement), position sociale et richesse.",
+    "basePoints": 3,
+    "choices": [
+      {
+        "kind": "TEXT",
+        "key": "betrothed",
+        "label": "Nom de la personne fiancée"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "BETROTHAL",
+        "key": "betrothed"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-blood-of-osano-wo",
+    "slug": "blood-of-osano-wo",
+    "name": "Sang d’Osano-Wo",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 147,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Vous descendez d’une lignée de Hida Osano-Wo, la fortune de Feu et tonnerre, et sa résilience vit en vous. Vous êtes à l’abri de toute sanction ou dommage causé par des conditions météorologiques naturelles, telles que le froid hivernal, la chaleur estivale, etc. Si vous subissez des dégâts causés par un sort qui utilise des forces naturelles (comme la puissante tempête créée par l’ouragan, ou le foudre appelé par Fury de Osano-Wo), réduisez la quantité de dégâts que vous subissez par 1k1. Les caractères Crabe et Mante peuvent acheter cet avantage pour les points 3.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["crab-clan", "mantis-clan"]
+          },
+          "points": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-chosen-by-the-oracles",
+    "slug": "chosen-by-the-oracles",
+    "name": "Élu des Oracles",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 147,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Pour des raisons que vous ne pouvez pas comprendre, vous avez remarqué l’un des oracles, des humains imprégnés du pouvoir divin des Dragons Élémentaux. Vous devez sélectionner un anneau pour prendre cet avantage. Vous gagnez un bonus de +1k1 pour le total de tous les rouleaux de bague utilisant cet anneau.",
+    "basePoints": 6,
+    "choices": [
+      {
+        "kind": "RING",
+        "key": "ring"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-clear-thinker",
+    "slug": "clear-thinker",
+    "name": "Esprit lucide",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 147,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous possédez un esprit acéré et des facultés de perception acérées, ce qui rend très difficile pour les autres de vous tromper. Chaque fois que vous faites un jet d’opposition contre quelqu’un qui tente de vous confondre ou de vous manipuler de quelque manière que ce soit, vous gagnez un bonus de +1k0 au total de votre rouleau. Les caractères Dragon peuvent acheter cet avantage pour des points 2.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["dragon-clan"]
+          },
+          "points": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-crab-hands",
+    "slug": "crab-hands",
+    "name": "Mains du Crabe",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 147,
+    "kind": "ADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Vous avez une affinité naturelle pour toutes sortes d’armes, et vous pouvez prendre même une lame inconnue sans difficulté en temps de stress. Chaque fois que vous serez obligé de faire un jet non qualifié lors de l’utilisation d’un compétence d’arme, vous êtes considéré comme ayant le rang de 1 dans ce compétence d’arme. Les caractères Crabe et bushi peuvent acheter cet avantage pour les points 2.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["crab-clan"],
+            "schoolTypes": ["BUSHI"]
+          },
+          "points": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-crafty",
+    "slug": "crafty",
+    "name": "Roublard",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 147,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous avez le talent de savoir instinctivement faire des choses que la plupart des gens préfèrent éviter à tout prix. Chaque fois que vous êtes dans une situation où vous seriez obligé de faire un jet non qualifié à l’aide d’un compétence dégradante, vous êtes considéré comme ayant le rang de 1 dans la compétence à la place. Les caractères Scorpion, Araignée et ninja peuvent acheter cet avantage pour des points 2.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["scorpion-clan", "spider-clan"],
+            "schoolTypes": ["NINJA"]
+          },
+          "points": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-dangerous-beauty",
+    "slug": "dangerous-beauty",
+    "name": "Beauté dangereuse",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 147,
+    "kind": "ADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Vous possédez une certaine qualité qui vous rend presque irrésistible aux membres du sexe opposé, et ils succombent facilement à vos manipulations. Vous gagnez un bonus de +1k0 sur le total de tous les Tentation jets de compétence faits avec des membres du sexe opposé. Les caractères Scorpion peuvent acheter cet avantage pour des points 2.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["scorpion-clan"]
+          },
+          "points": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-daredevil",
+    "slug": "daredevil",
+    "name": "Téméraire",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 147,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous avez un talent naturel pour l’athlétisme et un manque total d’instinct de conservation quand il s’agit de danger physique. Chaque fois que vous dépensez un point de Vide pour améliorer un Athlétisme jet de compétence, vous gagnez un bonus de +3k1 au total du rouleau au lieu du +1k1 normal. Les caractères Mante peuvent acheter cet avantage pour des points 2.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["mantis-clan"]
+          },
+          "points": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-dark-paragon",
+    "slug": "dark-paragon",
+    "name": "Sombre parangon",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 147,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous avez maîtrisé l’un des préceptes de Shourido, le code sombre qui constitue une antithèse de bushido. Une fois par séance, vous pouvez sacrifier volontairement 5 points d’Honneur en tant que action gratuite afin d’affecter un type particulier de rouleau comme indiqué ci-dessous, et obtenir un bonus de +5 au total de ce rouleau. Si vous ne disposez pas de 5 points d’Honneur à dépenser de cette façon, vous pouvez dépenser un point de Vide à la place. Les caractères Araignée peuvent acheter cet avantage pour des points 4. Le type de rouleau que chaque précepte de Shourido affecte est : Contrôle : Rouleau de nouveau tout jet de compétence sociale Détermination : Neigez tout ND/malus de Blessures sur un seul Skill ou jet d’incantation (aucun bonus +5 n’est appliqué au rouleau) Réputation : Rouleau de nouveau tout rouleau qui a utilisé le Intuition Trait Connaissance : Rouleau de nouveau tout rouleau qui a utilisé le Intelligence Trait Perfection : Passer le Honneur provoque la mort de n’importe qui de votre choix sur un jet de compétence à exploser (aucun bonus +5 ajouté) Force : Rouleau de nouveau tout jet de dégâts Volont : Passer le Honneur neige le 10 Blessures id au moment où ils souffrent jo ZXt 147 (",
+    "basePoints": 5,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["spider-clan"]
+          },
+          "points": 4
+        }
+      ]
+    },
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "tenet",
+        "options": [
+          {
+            "key": "control",
+            "label": "Contrôle"
+          },
+          {
+            "key": "determination",
+            "label": "Détermination"
+          },
+          {
+            "key": "insight",
+            "label": "Discernement"
+          },
+          {
+            "key": "knowledge",
+            "label": "Savoir"
+          },
+          {
+            "key": "perfection",
+            "label": "Perfection"
+          },
+          {
+            "key": "strength",
+            "label": "Force"
+          },
+          {
+            "key": "will",
+            "label": "Volonté"
+          }
+        ]
+      }
+    ],
+    "prerequisites": {
+      "excludesTraitSlugs": ["paragon", "consumed"]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-darling-of-the-court",
+    "slug": "darling-of-the-court",
+    "name": "Favori de la cour",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 148,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Choisissez une cour précise. Votre rang de Statut effectif y augmente d’un rang tant qu’elle siège. Vous pouvez prendre cet avantage une fois pour chaque cour distincte. Un courtisan paie 1 point par cour.",
+    "basePoints": 2,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "schoolTypes": ["COURTIER"]
+          },
+          "points": 1
+        }
+      ]
+    },
+    "choices": [
+      {
+        "kind": "TEXT",
+        "key": "court",
+        "repeatableByValue": true
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-different-school",
+    "slug": "different-school",
+    "name": "École différente",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 148,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Les sacrifices consentis par votre famille vous permettent de rejoindre l’école d’un autre clan à la création. Votre affiliation familiale reste celle de votre clan d’origine, ce qui peut mettre vos loyautés à l’épreuve.",
+    "basePoints": 5,
+    "prerequisites": {
+      "manual": true
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-elemental-blessing",
+    "slug": "elemental-blessing",
+    "name": "Bénédiction élémentaire",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 148,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Vous êtes très aimé par le kami d’un élément particulier, même si vous ne savez pas pourquoi. En conséquence, le coût d’augmentation des Traits associés à un anneau particulier, choisi lors de l’achat de cet Avantage, est réduit de 1. Par exemple, si vous choisissez Terre lors de l’achat de cet Avantage, le coût de l’augmentation de Constitution et Volonté est réduit de 1 Experience Point à chaque augmentation. Vide peut ne pas être choisi pour ce Avantage. Les caractères Phénix peuvent acheter cet avantage pour des points 3.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["phoenix-clan"]
+          },
+          "points": 3
+        }
+      ]
+    },
+    "choices": [
+      {
+        "kind": "RING",
+        "key": "ring",
+        "rings": ["AIR", "EARTH", "FIRE", "WATER"]
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-enlightened",
+    "slug": "enlightened",
+    "name": "Illuminé",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 148,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Votre cheminement spirituel vers l’harmonie complète avec l’univers dans son ensemble a commencé à atteindre sa destination. En plus des effets de l’histoire que votre MJ peut choisir de vous accorder, vous trouverez également plus facile d’améliorer votre connexion au Vide. Lorsque vous utilisez des points d’expérience pour augmenter votre anneau de Vide, le coût total est diminué de 2 points à chaque fois. Les personnages Dragon et monk peuvent acheter cet avantage pour des points 5.",
+    "basePoints": 6,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["dragon-clan"],
+            "schoolTypes": ["MONK"]
+          },
+          "points": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-fame",
+    "slug": "fame",
+    "name": "Renommée",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 148,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "À la suite de vos actions, il y a beaucoup dans l’Empire qui connaissent votre nom. Vous gagnez +1 rang de Gloire.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-forbidden-knowledge",
+    "slug": "forbidden-knowledge",
+    "name": "Savoir interdit",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 148,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Il y a un sujet sur lequel vous possédez une connaissance et une perspicacité considérables. Le problème est que ce sujet est interdit, et considéré comme très inapproprié socialement, sinon totalement illégal. Si quelqu’un découvre votre expertise dans ce domaine, il se demandera à juste titre comment vous en êtes venu à la connaissance. Les avantages de l’avantage varient en fonction de la nature de l’information, et les joueurs doivent discuter avec leur MJ de la façon dont cet avantage fonctionnera. Les exemples les plus courants de la connaissance interdite comprennent : Gaijin Pepper : Vous possédez des connaissances de première main sur la poudre à canon, à la fois sur la façon de la créer et de l’utiliser. Vous obtenez un rang dans Craft : Explosifs, et possédez un petit sac de poivre gaijin que vous pouvez transporter avec vous si vous le souhaitez. Gozoku : Vous possédez une connaissance complexe de la conspiration Gozoku contre le trône, soit dans sa première ou sa deuxième incarnation, et vous pouvez en fait être un membre de cette organisation. Vous gagnez un rang dans Lore : Gozoku et gagnez un bonus de +1k1 sur jets de compétence sociale avec des membres connus du Gozoku. Kolat : Vous connaissez intimement la nature et les opérations de l’ordre blasphématoire Kolat, et vous pouvez être membre de cette organisation. Vous gagnez un rang dans Connaissance : Kolat et gagnez un bonus de +1k1 sur jets de compétence sociale avec des membres connus de la Kolat.",
+    "basePoints": 5,
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "subject",
+        "label": "Sujet",
+        "options": [
+          {
+            "key": "gaijin-pepper",
+            "label": "Poudre gaijin"
+          },
+          {
+            "key": "gozoku",
+            "label": "Gozoku"
+          },
+          {
+            "key": "kolat",
+            "label": "Kolat"
+          },
+          {
+            "key": "lying-darkness",
+            "label": "Ténèbres menteuses"
+          },
+          {
+            "key": "maho",
+            "label": "Maho"
+          },
+          {
+            "key": "other",
+            "label": "Autre sujet convenu"
+          }
+        ]
+      },
+      {
+        "kind": "TEXT",
+        "key": "subject-detail",
+        "label": "Sujet convenu",
+        "when": {
+          "key": "subject",
+          "value": "other"
+        }
+      }
+    ],
+    "prerequisites": {
+      "gmAgreement": true
+    },
+    "effects": [
+      {
+        "kind": "FREE_SKILL_RANK",
+        "skillSlug": "craft-explosives",
+        "when": {
+          "key": "subject",
+          "value": "gaijin-pepper"
+        }
+      },
+      {
+        "kind": "FREE_SKILL_RANK",
+        "skillSlug": "lore-gozoku",
+        "when": {
+          "key": "subject",
+          "value": "gozoku"
+        }
+      },
+      {
+        "kind": "FREE_SKILL_RANK",
+        "skillSlug": "lore-kolat",
+        "when": {
+          "key": "subject",
+          "value": "kolat"
+        }
+      },
+      {
+        "kind": "FREE_SKILL_RANK",
+        "skillSlug": "lore-maho",
+        "when": {
+          "key": "subject",
+          "value": "maho"
+        }
+      },
+      {
+        "kind": "EQUIPMENT",
+        "name": "Petit sachet de poudre gaijin",
+        "when": {
+          "key": "subject",
+          "value": "gaijin-pepper"
+        }
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-friendly-kami",
+    "slug": "friendly-kami",
+    "name": "Kami bienveillant",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 149,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Un kami en particulier s’est lié d’amitié avec vous, et reste à vos côtés tout le temps. Choisissez un élément lors de l’achat de cet Avantage. Vous gagnez un bonus de +1Kk1 pour le total de tous les jets d’incantation faits pour lancer Sensation, Communion, ou Invocation en ce qui concerne cet élément seulement. Seul shugenja peut acheter cet avantage. Vous ne pouvez pas sélectionner cet avantage pour un élément dont vous avez un déficit.",
+    "basePoints": 5,
+    "choices": [
+      {
+        "kind": "RING",
+        "key": "ring",
+        "rings": ["AIR", "EARTH", "FIRE", "WATER"],
+        "nonDeficient": true
+      }
+    ],
+    "prerequisites": {
+      "requiresSchoolTypes": ["SHUGENJA"]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-friend-of-the-brotherhood",
+    "slug": "friend-of-the-brotherhood",
+    "name": "Ami de la Confrérie",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 149,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Vous avez étudié parmi vos alliés à la Fraternité de Shinsci, et par conséquent vous comprenez votre place dans l’univers un peu mieux que la plupart. Vous pouvez acheter kiho (les règles pour kiho sont trouvées dans le Livre d’Eau) comme si vous étiez un moine de la Confrérie de Shinsei, au lieu de payer un coût plus élevé. Vous devez toujours respecter toutes les autres restrictions normales sur l’apprentissage de kiho. Seuls les personnages des écoles Monk ou shugenja (et non les personnages Monk de la Confrérie de Shinsei) peuvent acheter cet avantage. Les caractères Dragon peuvent acheter cet avantage pour des points 4.",
+    "basePoints": 5,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["dragon-clan"]
+          },
+          "points": 4
+        }
+      ]
+    },
+    "prerequisites": {
+      "requiresSchoolTypes": ["MONK", "SHUGENJA"],
+      "excludesMonasticBrotherhood": true
+    },
+    "effects": [
+      {
+        "kind": "KIHO_RATE"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-friend-of-the-elements",
+    "slug": "friend-of-the-elements",
+    "name": "Ami des éléments",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 149,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Les esprits d’un certain élément tourbillonnent autour de vous en tout temps, prêtant leur aide quand c’est possible même si vous êtes probablement inconscient de leur présence. Choisissez un anneau lorsque cet avantage est acheté. Chaque fois que vous faites un jet de trait avec l’un des Traits associés à ce Ring, vous obtenez une Augmentation gratuite. Les caractères shugenja peuvent acheter cet avantage pour des points 3.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "schoolTypes": ["SHUGENJA"]
+          },
+          "points": 3
+        }
+      ]
+    },
+    "choices": [
+      {
+        "kind": "RING",
+        "key": "ring"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-gaijin-gear",
+    "slug": "gaijin-gear",
+    "name": "Équipement gaijin",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 149,
+    "kind": "ADVANTAGE",
+    "subtype": "MATERIAL",
+    "description": "Vous possédez un seul équipement qui est gaijin d’origine, construit quelque part au-delà des limites de la Empire d’Émeraude. Il peut s’agir d’une arme provenant de l’une des nombreuses cultures guerrières autour de Rokugan, comme l’Empire Senpet, les royaumes d’outre-mer de Merenae et Thrane, les tribus barbares Yobanjin au nord, ou même l’Empire Yodotai lointain au nord-ouest. Dans ce cas, il suffit d’établir une arme comparable de Rokugan et d’utiliser sa mécanique, mais l’article aura besoin de son propre compétence d’arme unique pour l’utiliser. Les options non-armes comprennent des objets étranges tels que des boussole, des lunettes d’écran, des lunettes d’agrandissement, des ciseaux, etc. Les personnages Mante et Licorne peuvent acheter cet Avantage pour 4 points. o Avantages/DISADVANTAGE Des réductions Certains avantages et inconvénients coûtent plus (ou moins) pour les membres de certains clans ou professions. Il s’agit de représenter à la fois la fréquence avec laquelle ces choses sont trouvées dans ce groupe, et à quel point elles sont appropriées pour les membres de ce groupe. À moins d’indiquer autrement, les réductions sont cumulatives, mais ne peuvent jamais réduire le coût d’un Avantage inférieur à 1. Avantages Limits Il existe une grande variété d’avantages disponibles dans cette section, dont beaucoup offrent des avantages qui pourraient concevablement s’accumuler pour créer des combinaisons puissantes. Pour cette raison, les MJ individuels sont encouragés à travailler avec leurs joueurs pour créer des limites sur les avantages qui conviennent à leur campagne. Notre recommandation de base est de limiter le nombre de points que les personnages peuvent dépenser sur les avantages pendant à 15 points. Pour certains groupes, limiter le nombre de bonus pouvant s’appliquer à une seule compétence ou jet de trait pourrait être une autre option. Quel que soit le choix de MJ pour ses campagnes, c’est un domaine important à considérer avant de commencer. Le livre de Vide contient une discussion supplémentaire de ce problème et d’autres solutions possibles.",
+    "basePoints": 5,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["mantis-clan", "unicorn-clan"]
+          },
+          "points": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-gentry",
+    "slug": "gentry",
+    "name": "Domaine",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 149,
+    "sourcePageEnd": 150,
+    "kind": "ADVANTAGE",
+    "subtype": "MATERIAL",
+    "description": "Votre maison administre un domaine au nom de l’Empereur. Le barème du livre dépend de la taille du domaine. Plusieurs personnages peuvent cumuler leurs contributions.",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "holding",
+            "options": [
+              {
+                "key": "village",
+                "points": 8
+              },
+              {
+                "key": "large-village",
+                "points": 15
+              },
+              {
+                "key": "unique-holding",
+                "points": 18
+              },
+              {
+                "key": "town",
+                "points": 20
+              },
+              {
+                "key": "city",
+                "points": 25
+              },
+              {
+                "key": "province",
+                "points": 30
+              }
+            ]
+          }
+        ]
+      },
+      "share": {
+        "key": "contribution",
+        "label": "Part personnelle"
+      }
+    },
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "holding",
+        "label": "Domaine",
+        "options": [
+          {
+            "key": "village",
+            "label": "Village"
+          },
+          {
+            "key": "large-village",
+            "label": "Grand village"
+          },
+          {
+            "key": "unique-holding",
+            "label": "Domaine particulier"
+          },
+          {
+            "key": "town",
+            "label": "Bourg"
+          },
+          {
+            "key": "city",
+            "label": "Ville"
+          },
+          {
+            "key": "province",
+            "label": "Province"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-great-destiny",
+    "slug": "great-destiny",
+    "name": "Grande destinée",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 150,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Le cycle kharmic a un grand but en réserve pour vous, et l’Ordre céleste va conspirer pour vous garder en vie, peu importe ce qui se passe, jusqu’à ce que votre destin puisse être accompli. Une fois par séance, quand vous souffrez de Blessures qui vous tuerait, vous êtes réduit à une seule plaie restant à la place. Cela ne se produira qu’une seule fois par séance, car il y a des limites à la mesure dans laquelle les Cieux interviendront dans les affaires des mortels.",
+    "basePoints": 5
+  },
+  {
+    "id": "l5r-4e-core-trait-great-potential",
+    "slug": "great-potential",
+    "name": "Grand potentiel",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 150,
+    "kind": "ADVANTAGE",
+    "subtype": "VARIES",
+    "description": "Choisissez une compétence. Pour les jets de cette compétence, vous pouvez prendre son rang au lieu de votre anneau du Vide pour fixer votre maximum d’Augmentations.",
+    "basePoints": 5,
+    "choices": [
+      {
+        "kind": "SKILL",
+        "key": "skill"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-hands-of-stone",
+    "slug": "hands-of-stone",
+    "name": "Mains de pierre",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 150,
+    "kind": "ADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Certains ont un talent naturel pour le combat non armé, et vous êtes l’un d’entre eux. Le jets de dégâts pour vos attaques non armées est augmenté de +0k1. Les personnages de Monk peuvent acheter cet Avantage pour des points 5.",
+    "basePoints": 6,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "schoolTypes": ["MONK"]
+          },
+          "points": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-heart-of-vengeance",
+    "slug": "heart-of-vengeance",
+    "name": "Cœur vengeur",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 150,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Un clan a gagné votre haine éternelle et immortelle, et rien ne peut jamais apaiser votre colère. Choisissez un clan ou une autre faction (comme le Confrérie de Shinsei ou un des Familles Impériales) lors de l’achat de cet avantage. Vous obtenez une prime de 1k1 au total de tout jet d’opposition contre un membre de ce clan/faction. Les caractères Araignée peuvent acheter cet avantage pour des points 4. Héros du peuple",
+    "basePoints": 5,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["spider-clan"]
+          },
+          "points": 4
+        }
+      ]
+    },
+    "choices": [
+      {
+        "kind": "AFFILIATION",
+        "key": "affiliation"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-hero-of-the-people",
+    "slug": "hero-of-the-people",
+    "name": "Héros du peuple",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 150,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Bien que votre réputation parmi vos collègues samurai ne soit pas meilleure que celle de l’individu suivant, vos actions ont gagné l’adoration du peuple ordinaire. Lorsque vous rencontrez des citoyens de Rokugan qui ne sont pas membres de la caste samurai, le ND pour qu’ils vous reconnaissent, tel que déterminé par votre rang de Gloire, est abaissé par 10.",
+    "basePoints": 2
+  },
+  {
+    "id": "l5r-4e-core-trait-higher-purpose",
+    "slug": "higher-purpose",
+    "name": "But supérieur",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 150,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous avez consacré votre vie à un but plus grand. Ce n’est pas une affaire simple, mais une grande tâche qui prendra des années, voire peut-être même toute votre vie, à accomplir. Quel que soit l’objectif, lors de toute séance où vous et le MJ êtes d’accord pour avoir fait des progrès évidents, vous gagnez un point d’expérience supplémentaire.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-imperial-spouse",
+    "slug": "imperial-spouse",
+    "name": "Conjoint impérial",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 150,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Grâce à un échange minutieux de faveurs et de ressources, votre famille a arrangé votre mariage avec un membre mineur d’une famille impériale. Votre conjoint n’était pas assez élevé pour vous autoriser à prendre un nom impérial, mais il y a des avantages. Vous gagnez des rangs +0.5 Statut, et gagnez un bonus de +1k1 au total de tous les jets de compétence sociale faits avec les membres de la Familles Impériales.",
+    "basePoints": 5,
+    "choices": [
+      {
+        "kind": "TEXT",
+        "key": "spouse",
+        "label": "Conjoint impérial"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "STATUS",
+        "delta": 0.5
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-inaris-blessing",
+    "slug": "inaris-blessing",
+    "name": "Bénédiction d’Inari",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 150,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "La fortune de Rice est une fortune moins importante, mais elle est néanmoins parmi les entités les plus vénérées dans l’ensemble de Rokugan, en particulier par les gens ordinaires de l’Empire. Lorsque vous jeûnez ou que vous êtes privé de nourriture, vous ne souffrez pas de l’incapacité normale de récupérer points de Vide, bien que d’autres sanctions s’appliquent normalement.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-inheritance",
+    "slug": "inheritance",
+    "name": "Héritage",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 150,
+    "sourcePageEnd": 151,
+    "kind": "ADVANTAGE",
+    "subtype": "MATERIAL",
+    "description": "Quand vous avez reçu votre gempukku, votre famille vous a honoré avec un héritage de vos ancêtres. C’est l’un de vos biens les plus précieux, et vous mourriez avant de le laisser être blessé ou déshonoré. Vous possédez un élément en plus de l’équipement de départ normal fourni par votre école. Chaque fois que vous fabriquez un jet de compétence à l’aide de cet article, comme un rouleau Perform : Biwa avec un biwa, un rouleau Games : Go avec un set Go, ou un rouleau Kenjutsu avec un katana, vous gagnez un bonus de +1k1 au rouleau. Ce bonus ne s’applique à aucune attaque ou jets de dégâts, seulement jets de compétence fabriqué à des fins non de combat (jet fabriqués en dehors d’une escarmouche). Les joueurs et MJ peuvent accepter d’autoriser l’héritage d’un élément plus puissant ou unique pour un coût de point d’expérience plus élevé. Ces cas particuliers devraient être examinés avec soin à l’avance pour assurer l’équité et l’équilibre.",
+    "basePoints": 5,
+    "choices": [
+      {
+        "kind": "TEXT",
+        "key": "heirloom",
+        "label": "Objet ancestral"
+      }
+    ],
+    "pricing": {
+      "adjudicatedExtra": {
+        "key": "heirloom-extra",
+        "label": "Surcoût convenu avec le MJ"
+      }
+    },
+    "effects": [
+      {
+        "kind": "HEIRLOOM",
+        "key": "heirloom"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-inner-gift",
+    "slug": "inner-gift",
+    "name": "Don intérieur",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 151,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Vous possédez un don mystérieux que même shugenja ne peut pas comprendre. Les moines décrivent des individus comme vous comme existant dans un état unique d’harmonie avec l’univers, mais ils disent ce genre de choses souvent. Votre cadeau peut être une manifestation du kami, peut-être un indicateur de l’ascendance spirituelle, ou une des différentes théories. La nature exacte d’un cadeau interne doit être discutée avec le MJ avant de prendre cet avantage. Parmi les exemples de cadeaux intérieurs figurent les suivants : effet cadeau animalKen Vous pouvez instinctivement sentir l’humeur des animaux ; les animaux vous considèrent comme amicaux. L’empathie Vous gagnez un bonus de +1 ki à Courtisan rouleaux faits pour déterminer les Jeelings / désirs d’un autre. Vous êtes difficile à surprendre, et obtenir un bonus de +1k0 ro le total de jets d’Initiative. Vous avez parfois des rêves vagues, des prophéties sur l’avenir, comme un couteau avant un meurtre. Vous pouvez faire un Intuition jet Touch (ND 15) pour voir la dernière personne à toucher un objet que vous touchez.",
+    "basePoints": 7,
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "gift",
+        "label": "Don intérieur",
+        "options": [
+          {
+            "key": "animal-ken",
+            "label": "Affinité avec les animaux"
+          },
+          {
+            "key": "empathy",
+            "label": "Empathie"
+          },
+          {
+            "key": "foresight",
+            "label": "Prévoyance"
+          },
+          {
+            "key": "lesser-prophecy",
+            "label": "Prophétie mineure"
+          },
+          {
+            "key": "spirit-touch",
+            "label": "Toucher spirituel"
+          },
+          {
+            "key": "other",
+            "label": "Autre don convenu"
+          }
+        ]
+      },
+      {
+        "kind": "TEXT",
+        "key": "gift-detail",
+        "label": "Don convenu",
+        "when": {
+          "key": "gift",
+          "value": "other"
+        }
+      }
+    ],
+    "prerequisites": {
+      "gmAgreement": true
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-irreproachable",
+    "slug": "irreproachable",
+    "name": "Irréprochable",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 151,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous avez une âme vertueuse qui est irréprochable, et d’autres trouvent difficile, voire impossible, de vous mener à un comportement honteux. Lorsque vous faites un jet d’opposition où l’autre partie utilise la compétence Tentation, vous gagnez un bonus de +1k0 à votre rouleau. Les personnages impériaux peuvent acheter cet avantage pour 1 point.",
+    "basePoints": 2,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["imperial-families"]
+          },
+          "points": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-ishiken-do",
+    "slug": "ishiken-do",
+    "name": "Ishiken-Do",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 151,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Vous êtes capable de percevoir et de manier le Vide. Vous pouvez lancer des sorts du Vide. Cet avantage est réservé aux shugenja et il est nécessaire pour lancer les sorts du Vide. Les personnages du Phénix paient 6 points.",
+    "basePoints": 8,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["phoenix-clan"]
+          },
+          "points": 6
+        }
+      ]
+    },
+    "prerequisites": {
+      "requiresSchoolTypes": ["SHUGENJA"]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-kharmic-tie",
+    "slug": "kharmic-tie",
+    "name": "Lien kharmique",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 151,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Votre destin n’est pas le vôtre, mais il est lié à celui de quelqu’un d’autre d’une manière fondamentale. Vous avez peut-être été proche de cette autre personne au cours d’une vie précédente, ou peut-être votre destinée dans cette vie sera encore entrelacée avec la leur d’une manière essentielle. Choisissez une personne lors de l’achat de cet Avantage. Pour chaque point dépensé sur cet avantage, une fois par séance, vous gagnez un bonus de +1k1 au total de tous les jets d’attaque réalisés lorsque vous vous battez ou protégez la personne à qui vous êtes lié.",
+    "pricing": {
+      "basis": {
+        "kind": "RANGE",
+        "key": "points",
+        "min": 1,
+        "max": 5
+      }
+    },
+    "choices": [
+      {
+        "kind": "TEXT",
+        "key": "person"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-languages",
+    "slug": "languages",
+    "name": "Langues",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 151,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "L’Empire n’a qu’une seule langue avec deux dialectes. Le monde autour de Rokugan, cependant, a une grande variété de nations et de cultures, chacune avec sa propre langue. Pour le point 1, vous pouvez apprendre une langue humaine de toute culture environnante, y compris, mais sans s’y limiter : le dialecte Yobanjin, Senpet, Yodotai, Mekham, Merenae, Rhuumal, Thrane, etc. Un langage non humain, tel que les Nezumi ou les langues Naga, nécessite trois points et ne confère qu’une capacité à comprendre la langue et une capacité limitée à exprimer verbalement des concepts très fondamentaux.",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "language-kind",
+            "options": [
+              {
+                "key": "human-language",
+                "points": 1
+              },
+              {
+                "key": "non-human-language",
+                "points": 3
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-large",
+    "slug": "large",
+    "name": "Grande taille",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 151,
+    "kind": "ADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Vous êtes nettement plus grand que le rokugani moyen, allant de 6’0 pieds à 6’3 pieds en hauteur. Vous gagnez un bonus de 1 KO au total de jets de dégâts pour toute arme de combat. Les caractères Crabe peuvent acheter cet avantage pour des points 3.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["crab-clan"]
+          },
+          "points": 3
+        }
+      ]
+    },
+    "prerequisites": {
+      "excludesTraitSlugs": ["small"]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-leadership",
+    "slug": "leadership",
+    "name": "Commandement",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 151,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Vous avez un talent inné pour diriger et inspirer les autres dans la bataille. Une fois par round pendant la phase de réactions, vous pouvez ajouter votre rang de maîtrise plus 1k1 au score Initiative d’un allié dans une escarmouche. Ce bonus dure jusqu’au phase de réactions du tour suivant. Une personne ne peut bénéficier d’une seule utilisation de cet Avantage par round. Les caractères Lion peuvent acheter cet avantage pour des points 5.",
+    "basePoints": 6,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["lion-clan"]
+          },
+          "points": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-luck",
+    "slug": "luck",
+    "name": "Chance",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 151,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "La fortune favorise les mortels. Plusieurs fois par séance égale à votre rang dans cet Avantage, vous pouvez choisir de relancer immédiatement n’importe quel rouleau que vous faites, en gardant le plus élevé des deux résultats.",
+    "pricing": {
+      "basis": {
+        "kind": "PER_RANK",
+        "key": "rank",
+        "points": 3,
+        "maxRank": 3
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-magic-resistance",
+    "slug": "magic-resistance",
+    "name": "Résistance à la magie",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 151,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Pour des raisons que vous ne comprenez pas, les kami hésitent à s’impliquer avec vous. Pour chaque rang que vous possédez dans cet avantage, tous les sorts élémentaires ciblant vous avez le ND du jet d’incantation fait pour le promulguer augmenté par +3. Maho, gaijin, et les formes non humaines de magie ne sont pas affectées par cet avantage.",
+    "pricing": {
+      "basis": {
+        "kind": "PER_RANK",
+        "key": "rank",
+        "points": 2,
+        "maxRank": 3
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-multiple-schools",
+    "slug": "multiple-schools",
+    "name": "Écoles multiples",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 151,
+    "sourcePageEnd": 152,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Vous avez eu l’incroyable opportunité d’étudier dans plusieurs dojo, chacun associé à une école majeure différente. C’est une occasion rare, car être libéré de ses serments à un sensei pour étudier avec un autre nécessite des circonstances extraordinaires. Cet avantage ne peut être acheté que pendant le jeu, et une fois qu’il est pris, le personnage arrête de progresser dans son école actuelle. À l’arrivée au prochain rang de Réputation, il commence à apprendre les techniques de la nouvelle école à partir du rang 1. Avant d’apprendre des techniques d’une école donnée, vous devez posséder au moins un rang dans tous les compétences d’école enseignés. En aucune circonstance un personnage ne peut jamais prendre des rangs à la fois dans une école bushi et une école shugenja ; les deux sont tout simplement incompatibles à tous égards. Xm NOLVARND HTLOVHVS CREATION CHARAC",
+    "basePoints": 10,
+    "prerequisites": {
+      "campaignOnly": true,
+      "gmAgreement": true
+    },
+    "effects": [
+      {
+        "kind": "SCHOOL_TRANSITION"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-paragon",
+    "slug": "paragon",
+    "name": "Parangon",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 152,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous exemplifiez le code de bushido, et vous avez pris un principe particulier à cœur et en avez fait votre mode de vie. En plus des avantages énumérés ci-dessous, chaque fois que vous obtenez un Honneur pour avoir démontré la vertu pour laquelle vous avez le Paragon Advantage, vous obtenez un +1 Honneur supplémentaire. Les personnages Lion peuvent acheter cet avantage pour 6 points d’id Points pour aider ceux qui sont inférieurs à vous dans l’Ordre Céleste, vous gagnez +2k2 au lieu de 1k1. Compassion : Chaque fois que vous passez une preuve d’un rouleau fait pour dir Courage : vous ajoutez un bonus de +1k1 au total de tout rouleau fait pour résister à Intimidation ou pour surmonter effets de Peur. Courte : éviter une embarras ou une violation de l’honneur, vous ajoutez 2Kk0 au rouleau. Chaque fois que vous effectuez un rouleau Étiquette à Duty : Vous pouvez dépenser un point de Vide sur n’importe quel jet de compétence ou jet d’incantation pour annuler toutes les pénalités ND pour ce rouleau, y compris malus de Blessures. Honnêteté : sur n’importe quel rouleau Sincérité, vous ajoutez un bonus de +1k1. Vous pouvez ajouter ce bonus même si vous ne possédez pas le spécialisation, mais il s’appliquerait dans la situation en question. Honneur : Vous pouvez ajouter le double de votre rang d’Honneur à tous les rouleaux pour résister aux rouleaux Tentation ou Intimidation, au lieu du bonus normal. Sincérité : Vous pouvez ajouter un bonus de +2k0 à tous les jets d’opposition en utilisant Sincérité.",
+    "basePoints": 7,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["lion-clan"]
+          },
+          "points": 6
+        }
+      ]
+    },
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "tenet",
+        "options": [
+          {
+            "key": "compassion",
+            "label": "Compassion"
+          },
+          {
+            "key": "courage",
+            "label": "Courage"
+          },
+          {
+            "key": "courtesy",
+            "label": "Courtoisie"
+          },
+          {
+            "key": "duty",
+            "label": "Devoir"
+          },
+          {
+            "key": "honesty",
+            "label": "Honnêteté"
+          },
+          {
+            "key": "honor",
+            "label": "Honneur"
+          },
+          {
+            "key": "sincerity",
+            "label": "Sincérité"
+          }
+        ]
+      }
+    ],
+    "prerequisites": {
+      "excludesTraitSlugs": ["failure-of-bushido", "dark-paragon"]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-perceived-honor",
+    "slug": "perceived-honor",
+    "name": "Honneur apparent",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 152,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "D’autres ont du mal à percevoir votre véritable nature, ce qui vous aide à cacher vos actions parfois douteuses. Pour chaque rang que vous possédez dans cet Avantage, votre Honneur est considéré comme un rang complet supérieur aux fins de toutes les tentatives de le discerner. Toute personne essayant de rouler Lore : bushi faire / Intuition pour déterminer votre rang d’Honneur déterminera le faux rang au lieu de votre vrai Honneur wv ys",
+    "pricing": {
+      "basis": {
+        "kind": "PER_RANK",
+        "key": "rank",
+        "points": 2
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-precise-memory",
+    "slug": "precise-memory",
+    "name": "Mémoire précise",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 152,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous avez une incroyable capacité à vous rappeler exactement les choses que vous avez vues ou entendues. Dans toute situation où vous devez vous souvenir de quelque chose exactement comme il était, que ce soit le libellé de quelque chose que vous appelez l’apparence physique, vous ajoutez un bonus de +1k1 à votre Intelligence jet de trait. i ou les détails d’un persc",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-prodigy",
+    "slug": "prodigy",
+    "name": "Prodige",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 152,
+    "kind": "ADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Vous êtes une merveille du dojo, et votre sensei croit que vous allez accomplir des choses incroyables dans votre vie. Chaque fois que vous faites un compétence d’école jet, vous gagnez un bonus de +1k0 au rouleau.",
+    "basePoints": 12
+  },
+  {
+    "id": "l5r-4e-core-trait-quick",
+    "slug": "quick",
+    "name": "Rapide",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 152,
+    "kind": "ADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Vous pouvez réagir rapidement à d’autres, en profitant de l’avantage où il n’y en avait pas auparavant. Si vous n’avez pas agi en premier lors d’un round de combat, pendant le phase de réactions de combat, vous pouvez ajouter votre Trait Réflexes au total de votre Pointage Initiative pour tous les tours ultérieurs de cette escarmouche. Cela pourrait faire cacher round que vous n’avez pas agi en premier. Les caractères ninja peuvent acheter cet avantage pour des points 5.",
+    "basePoints": 6,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "schoolTypes": ["NINJA"]
+          },
+          "points": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-quick-healer",
+    "slug": "quick-healer",
+    "name": "Guérison rapide",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 152,
+    "kind": "ADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Votre corps s’améliore de façon incroyable, vous permettant de vous remettre d’un Blessures dévastateur avec une vitesse incroyable. Pour récupérer Blessures, votre Constitution est considéré comme deux rangs plus élevé.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-read-lips",
+    "slug": "read-lips",
+    "name": "Lecture labiale",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 152,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Soit par la capacité naturelle, soit par une incroyable patience et pratique, vous avez la capacité de comprendre ce que les autres disent même si vous ne les entendez pas, simplement en observant comment leurs lèvres se déplacent. Lorsque vous êtes dans une situation où les autres parlent et que vous ne pouvez pas les entendre, vous dites en faisant un Perception jet de trait contre ND 15 + 5 pour tous les vingt pieds de vous les haut-parleurs sont. Les caractères Courtisan peuvent acheter cet avantage pour 3 points.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "schoolTypes": ["COURTIER"]
+          },
+          "points": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-sacred-weapon",
+    "slug": "sacred-weapon",
+    "name": "Arme sacrée",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 152,
+    "sourcePageEnd": 153,
+    "kind": "ADVANTAGE",
+    "subtype": "MATERIAL",
+    "description": "Vous possédez une arme sacrée associée à votre clan. Le type d’arme et le coût en XP dépendent de l’arme et du clan indiqués dans le livre.",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "weapon",
+            "options": [
+              {
+                "key": "kaiu-blade",
+                "points": 6,
+                "affiliationSlugs": ["crab-clan"]
+              },
+              {
+                "key": "kakita-blade",
+                "points": 5,
+                "affiliationSlugs": ["crane-clan"]
+              },
+              {
+                "key": "twin-sister-blades",
+                "points": 3,
+                "affiliationSlugs": ["dragon-clan"]
+              },
+              {
+                "key": "akodo-blade",
+                "points": 6,
+                "affiliationSlugs": ["lion-clan"]
+              },
+              {
+                "key": "storm-kama",
+                "points": 6,
+                "affiliationSlugs": ["mantis-clan"]
+              },
+              {
+                "key": "inquisitors-strike",
+                "points": 6,
+                "affiliationSlugs": ["phoenix-clan"]
+              },
+              {
+                "key": "shosuro-blade",
+                "points": 5,
+                "affiliationSlugs": ["scorpion-clan"]
+              },
+              {
+                "key": "black-steel-blade",
+                "points": 6,
+                "affiliationSlugs": ["spider-clan"]
+              },
+              {
+                "key": "moto-scimitar",
+                "points": 6,
+                "affiliationSlugs": ["unicorn-clan"]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "weapon",
+        "label": "Arme sacrée",
+        "options": [
+          {
+            "key": "kaiu-blade",
+            "label": "Lame Kaiu"
+          },
+          {
+            "key": "kakita-blade",
+            "label": "Lame Kakita"
+          },
+          {
+            "key": "twin-sister-blades",
+            "label": "Lames sœurs jumelles"
+          },
+          {
+            "key": "akodo-blade",
+            "label": "Lame Akodo"
+          },
+          {
+            "key": "storm-kama",
+            "label": "Kama de la tempête (paire)"
+          },
+          {
+            "key": "inquisitors-strike",
+            "label": "Frappe de l’inquisiteur"
+          },
+          {
+            "key": "shosuro-blade",
+            "label": "Lame Shosuro"
+          },
+          {
+            "key": "black-steel-blade",
+            "label": "Lame d’acier noir"
+          },
+          {
+            "key": "moto-scimitar",
+            "label": "Cimeterre Moto"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-sacrosanct",
+    "slug": "sacrosanct",
+    "name": "Sacro-saint",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 153,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "En raison d’un grand service que vous ou vos parents avez fait pour l’empereur, le Fils du Ciel vous a placé sous sa protection. Vous ne pouvez pas acheter cet Avantage à moins de posséder un rang d’Honneur de 6 ou supérieur. 1 Tant que votre Honneur ne tombe pas en dessous de 6.0, personne de rang d’Honneur 5 ou supérieur ne peut vous attaquer à moins que vous ne l’attaquiez d’abord ; leur code d’honneur rigide ne leur permettra tout simplement pas d’aller flagrantement contre les souhaits de l’empereur. Les duels entamés volontairement ignorent les effets de cet avantage. Les personnages impériaux peuvent acheter cet avantage pour des points 3.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["imperial-families"]
+          },
+          "points": 3
+        }
+      ]
+    },
+    "prerequisites": {
+      "minHonorRank": 6
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-sage",
+    "slug": "sage",
+    "name": "Sage",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 153,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous aimez apprendre, et vous avez accumulé une quantité stupéfiante d’informations au cours de votre vie. Chaque fois que vous serez obligé de faire un rôle non qualifié lors de l’utilisation d’une compétence Lore, vous êtes considéré comme ayant le rang 1 dans cette compétence. Les caractères Phénix et shugenja peuvent acheter cet avantage pour des points 3.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["phoenix-clan"],
+            "schoolTypes": ["SHUGENJA"]
+          },
+          "points": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-sensation",
+    "slug": "sensation",
+    "name": "Vedette",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 153,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Vous êtes capable de captiver la foule, quelles que soient les circonstances. Chaque fois que l’on vous demanderait de faire un jet de compétence à l’aide d’une compétence de performance que vous ne possédez pas, vous êtes considéré comme ayant le rang de 1 dans cette compétence.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-servant",
+    "slug": "servant",
+    "name": "Serviteur",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 153,
+    "kind": "ADVANTAGE",
+    "subtype": "MATERIAL",
+    "description": "Un serviteur a été affecté à vous aider par votre famille, ou peut-être quelqu’un dont vous avez acheté l’aide avec vos propres ressources afin de rendre la vie un peu plus facile. Vous pouvez avoir un nombre maximal d’employés égal au double de votre rang de Statut. Différents types de serviteurs ont des capacités utiles différentes et peuvent être plus facilement fournis par des clans différents. Généralement, un serviteur possède tous les Traits au rang 2 et une seule compétence au rang 3. Vous pouvez ajouter des rangs de compétences supplémentaires ou spécialisations à un serviteur au moment de l’achat de l’avantage en payant 3 points supplémentaires par rang de compétences ou spécialisation. Exemples de serviteurs. Artisan, une compétence d’artisanat à 3, remise de 2 points pour la Grue. Domestique, Étiquette (Conversation) à 3, remise de 2 points pour le Scorpion. Budoka, une compétence d’arme à 3, remise de 2 points pour le Lion. Fabricant, une compétence de fabrication à 3, remise de 2 points pour le Dragon. Aide-soignant, Connaissance (Anatomie) à 3, remise de 2 points pour le Crabe. Palefrenier, Dressage (Chevaux) à 3, remise de 2 points pour la Licorne. Marchand, Commerce (Estimation) à 3, remise de 2 points pour la Mante. Scribe, une compétence de Connaissance à 3, remise de 2 points pour le Phénix. Sohei, Jiujutsu à 3, remise de 2 points pour l’Araignée.",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "servant-type",
+            "options": [
+              {
+                "key": "artisan",
+                "points": 5
+              },
+              {
+                "key": "attendant",
+                "points": 5
+              },
+              {
+                "key": "budoka",
+                "points": 5
+              },
+              {
+                "key": "craftsman",
+                "points": 5
+              },
+              {
+                "key": "eta-attendant",
+                "points": 5
+              },
+              {
+                "key": "groom",
+                "points": 5
+              },
+              {
+                "key": "merchant",
+                "points": 5
+              },
+              {
+                "key": "scribe",
+                "points": 5
+              },
+              {
+                "key": "sohei",
+                "points": 5
+              }
+            ]
+          }
+        ]
+      },
+      "modifiers": [
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["crane-clan"],
+            "option": {
+              "key": "servant-type",
+              "value": "artisan"
+            }
+          },
+          "delta": -2
+        },
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["scorpion-clan"],
+            "option": {
+              "key": "servant-type",
+              "value": "attendant"
+            }
+          },
+          "delta": -2
+        },
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["lion-clan"],
+            "option": {
+              "key": "servant-type",
+              "value": "budoka"
+            }
+          },
+          "delta": -2
+        },
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["dragon-clan"],
+            "option": {
+              "key": "servant-type",
+              "value": "craftsman"
+            }
+          },
+          "delta": -2
+        },
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["crab-clan"],
+            "option": {
+              "key": "servant-type",
+              "value": "eta-attendant"
+            }
+          },
+          "delta": -2
+        },
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["unicorn-clan"],
+            "option": {
+              "key": "servant-type",
+              "value": "groom"
+            }
+          },
+          "delta": -2
+        },
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["mantis-clan"],
+            "option": {
+              "key": "servant-type",
+              "value": "merchant"
+            }
+          },
+          "delta": -2
+        },
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["phoenix-clan"],
+            "option": {
+              "key": "servant-type",
+              "value": "scribe"
+            }
+          },
+          "delta": -2
+        },
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["spider-clan"],
+            "option": {
+              "key": "servant-type",
+              "value": "sohei"
+            }
+          },
+          "delta": -2
+        }
+      ],
+      "extra": {
+        "key": "additional-training",
+        "label": "Rangs de compétence et spécialisations supplémentaires",
+        "points": 3
+      }
+    },
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "servant-type",
+        "label": "Type de serviteur",
+        "options": [
+          {
+            "key": "artisan",
+            "label": "Artisan"
+          },
+          {
+            "key": "attendant",
+            "label": "Suivant"
+          },
+          {
+            "key": "budoka",
+            "label": "Budoka"
+          },
+          {
+            "key": "craftsman",
+            "label": "Ouvrier qualifié"
+          },
+          {
+            "key": "eta-attendant",
+            "label": "Suivant eta"
+          },
+          {
+            "key": "groom",
+            "label": "Palefrenier"
+          },
+          {
+            "key": "merchant",
+            "label": "Marchand"
+          },
+          {
+            "key": "scribe",
+            "label": "Scribe"
+          },
+          {
+            "key": "sohei",
+            "label": "Sohei"
+          }
+        ]
+      },
+      {
+        "kind": "TEXT",
+        "key": "servant-name",
+        "repeatableByValue": true,
+        "label": "Nom du serviteur"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-seven-fortunes-blessing",
+    "slug": "seven-fortunes-blessing",
+    "name": "Bénédiction des Sept Fortunes",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 153,
+    "sourcePageEnd": 154,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "L’un des Sept Fortunes, le plus puissant de tous les Fortunes, vous a remarqué et vous a donné sa bénédiction. Ce peuvent être de puissants bonus, mais parfois ils viennent avec des attentes. Les Fortunes sont à la fois instables et en colère, après tout. Les clans répertoriés après la bénédiction cach peuvent acheter cet avantage pour 1 moins que son coût normal. Benten’s Blessing (Grue) : La fortune de l’amour romantique vous a fait bénéficier de ses bénédictions. Chaque fois que vous essayez de persuader quelqu’un, quelles que soient les circonstances, vous obtenez un bonus de +0k1 au total du jet de compétence sociale en question. Ce bonus ne s’applique qu’à la persuasion, pas à la coercition. La bénédiction de bishamon (5 points) (Crabe, Lion) : La fortune de Force a remarqué votre puissance, et vous a favorisé avec ses bénédictions. Chaque fois que vous déclarez et faites trois Augmentations réussis sur un jet d’attaque aux fins de la Manœuvre de dégâts accru, vous gagnez une Augmentation supplémentaire. Augmentations gratuites ne compte pas pour activer cet effet. Vous obtenez également un bonus de +1k0 au total de tout Force jets de trait.",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "fortune",
+            "options": [
+              {
+                "key": "benten",
+                "points": 4
+              },
+              {
+                "key": "bishamon",
+                "points": 5
+              },
+              {
+                "key": "daikoku",
+                "points": 4
+              },
+              {
+                "key": "ebisu",
+                "points": 4
+              },
+              {
+                "key": "fukurokujin",
+                "points": 4
+              },
+              {
+                "key": "hotei",
+                "points": 4
+              },
+              {
+                "key": "jurojin",
+                "points": 4
+              }
+            ]
+          }
+        ]
+      },
+      "modifiers": [
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["crane-clan"],
+            "option": {
+              "key": "fortune",
+              "value": "benten"
+            }
+          },
+          "delta": -1
+        },
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["crab-clan", "lion-clan"],
+            "option": {
+              "key": "fortune",
+              "value": "bishamon"
+            }
+          },
+          "delta": -1
+        },
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["mantis-clan"],
+            "option": {
+              "key": "fortune",
+              "value": "daikoku"
+            }
+          },
+          "delta": -1
+        },
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["unicorn-clan"],
+            "option": {
+              "key": "fortune",
+              "value": "ebisu"
+            }
+          },
+          "delta": -1
+        },
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["dragon-clan", "phoenix-clan"],
+            "option": {
+              "key": "fortune",
+              "value": "fukurokujin"
+            }
+          },
+          "delta": -1
+        },
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["scorpion-clan"],
+            "option": {
+              "key": "fortune",
+              "value": "jurojin"
+            }
+          },
+          "delta": -1
+        }
+      ]
+    },
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "fortune",
+        "label": "Fortune",
+        "options": [
+          {
+            "key": "benten",
+            "label": "Benten"
+          },
+          {
+            "key": "bishamon",
+            "label": "Bishamon"
+          },
+          {
+            "key": "daikoku",
+            "label": "Daikoku"
+          },
+          {
+            "key": "ebisu",
+            "label": "Ebisu"
+          },
+          {
+            "key": "fukurokujin",
+            "label": "Fukurokujin"
+          },
+          {
+            "key": "hotei",
+            "label": "Hotei"
+          },
+          {
+            "key": "jurojin",
+            "label": "Jurojin"
+          }
+        ]
+      },
+      {
+        "kind": "SKILL",
+        "key": "lore-skill",
+        "when": {
+          "key": "fortune",
+          "value": "fukurokujin"
+        },
+        "skillGroup": "LORE",
+        "label": "Compétence de Connaissance"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-silent",
+    "slug": "silent",
+    "name": "Silencieux",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 154,
+    "kind": "ADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Vous avez un talent naturel pour bouger en silence à tout moment. Vous ajoutez +1kO au total de tous les rouleaux Discrétion. Les caractères ninja peuvent acheter cet avantage pour des points 2.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "schoolTypes": ["NINJA"]
+          },
+          "points": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-social-position",
+    "slug": "social-position",
+    "name": "Position sociale",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 154,
+    "kind": "ADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Vous avez reçu une nomination sociale illustre, que ce soit à cause de vos propres réalisations ou purement pour des raisons politiques. Vous gagnez +1 rang de Statut.",
+    "basePoints": 6,
+    "effects": [
+      {
+        "kind": "STATUS",
+        "delta": 1
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-soul-of-artistry",
+    "slug": "soul-of-artistry",
+    "name": "Âme d’artiste",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 154,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Votre âme s’élance avec l’esprit de créativité. Choisissez les compétences artisanales ou les compétences artisanales lors de l’achat de cet Avantage. Chaque fois que vous devrez effectuer un rôle non qualifié en utilisant une compétence du type choisi, vous êtes considéré comme ayant le rang 1 dans cette compétence. Grue et les personnages courtiers peuvent acheter cet avantage pour 3 points.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["crane-clan"],
+            "schoolTypes": ["COURTIER"]
+          },
+          "points": 3
+        }
+      ]
+    },
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "skill-type",
+        "options": [
+          {
+            "key": "artisan",
+            "label": "Artisanat"
+          },
+          {
+            "key": "craft",
+            "label": "Fabrication"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-strength-of-the-earth",
+    "slug": "strength-of-the-earth",
+    "name": "Force de la Terre",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 154,
+    "kind": "ADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Dans votre âme se trouve l’esprit des montagnes et la force de la pierre. Vous pouvez surmonter des blessures qui paralyseraient d’autres hommes. Les pénalités ND que vous subissez à cause de rangs de blessure sont réduites de 3. Les caractères bushi peuvent acheter cet avantage pour des points 2.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "schoolTypes": ["BUSHI"]
+          },
+          "points": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-tactician",
+    "slug": "tactician",
+    "name": "Tacticien",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 154,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous avez un esprit bien adapté au flot et à l’écoulement de la bataille. Lorsque vous faites un rouleau sur la Table de masse Art de la guerre, vous pouvez augmenter ou diminuer votre résultat de 5. Les caractères Lion et bushi peuvent acheter cet avantage pour des points 3.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["lion-clan"],
+            "schoolTypes": ["BUSHI"]
+          },
+          "points": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-touch-of-the-spirit-realms",
+    "slug": "touch-of-the-spirit-realms",
+    "name": "Touché par les royaumes spirituels",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 154,
+    "sourcePageEnd": 155,
+    "kind": "ADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "En quelque sorte, un fragment de l’essence du royaume des esprits est présent dans votre âme, et pénètre tout ce que vous faites. Les caractères shugenja peuvent acheter cet avantage pour des points 4. Chikushudo : Vous obtenez un bonus de +1k1 sur tous les rouleaux Dressage. Lorsque vous résolvez une attaque qui tue un adversaire, vous récupérez immédiatement 5 Blessures. Jigoku : Vous pouvez ajouter votre rang Souillure à n’importe quel jet d’attaque et n’importe quel jet de compétence ou jet de trait qui utilise un Trait physique. Si vous êtes perdu, vous ajoutez le double de votre Souillure Rank plutôt que votre bonus normal. Vous ne pouvez pas prendre cet avantage à moins de posséder le Souillure de l’Outremonde. Maigo no Musha : Lorsque vous obtenez un Gloire supérieur à 3, vous obtenez un point supplémentaire. Vous gagnez un bonus de +2k0 à jets d’opposition par rapport aux tentatives de manipulation dans les interactions sociales, comme l’utilisation de la compétence Courtisan. Vous gagnez un bonus de +1k1 sur les rouleaux Sincérité. Tengoku : Vous gagnez un bonus de +2k0 sur les rouleaux anneau de Terre faits pour résister au Souillure de l’Outremonde. Toshigoku : Lorsque vous faites un action de déplacement pour atteindre la portée pour attaquer un adversaire, la distance de votre mouvement est augmentée de 5 pieds. (Cela coûte 8 points au lieu de 5.) Yomi : Sélectionnez un compétence d’école. Vous gagnez un bonus de 1k0 sur tous les jets de compétence réalisés en utilisant cette compétence. (Cette co 7 points au lieu de 5) Yume-do : Vous pouvez récupérer tout points de Vide dépensé avec seulement quatre heures de repos, plutôt que la nuit normale de repos de huit heures",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "realm",
+            "options": [
+              {
+                "key": "chikushudo",
+                "points": 5
+              },
+              {
+                "key": "gaki-do",
+                "points": 5
+              },
+              {
+                "key": "jigoku",
+                "points": 5
+              },
+              {
+                "key": "maigo-no-musha",
+                "points": 5
+              },
+              {
+                "key": "meido",
+                "points": 5
+              },
+              {
+                "key": "sakkaku",
+                "points": 5
+              },
+              {
+                "key": "tengoku",
+                "points": 5
+              },
+              {
+                "key": "toshigoku",
+                "points": 8
+              },
+              {
+                "key": "yomi",
+                "points": 7
+              },
+              {
+                "key": "yume-do",
+                "points": 5
+              }
+            ]
+          }
+        ]
+      },
+      "modifiers": [
+        {
+          "kind": "ADJUST",
+          "when": {
+            "schoolTypes": ["SHUGENJA"]
+          },
+          "delta": -1
+        }
+      ]
+    },
+    "prerequisites": {
+      "excludesTraitSlugs": ["cursed-by-the-realm"]
+    },
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "realm",
+        "label": "Royaume spirituel",
+        "options": [
+          {
+            "key": "chikushudo",
+            "label": "Chikushudo"
+          },
+          {
+            "key": "gaki-do",
+            "label": "Gaki-do"
+          },
+          {
+            "key": "jigoku",
+            "label": "Jigoku"
+          },
+          {
+            "key": "maigo-no-musha",
+            "label": "Maigo no Musha"
+          },
+          {
+            "key": "meido",
+            "label": "Meido"
+          },
+          {
+            "key": "sakkaku",
+            "label": "Sakkaku"
+          },
+          {
+            "key": "tengoku",
+            "label": "Tengoku"
+          },
+          {
+            "key": "toshigoku",
+            "label": "Toshigoku"
+          },
+          {
+            "key": "yomi",
+            "label": "Yomi"
+          },
+          {
+            "key": "yume-do",
+            "label": "Yume-do"
+          }
+        ]
+      },
+      {
+        "kind": "SKILL",
+        "key": "yomi-skill",
+        "label": "Compétence d’école",
+        "schoolSkill": true,
+        "when": {
+          "key": "realm",
+          "value": "yomi"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "REQUIRES_TRAIT",
+        "traitSlug": "shadowlands-taint",
+        "when": {
+          "key": "realm",
+          "value": "jigoku"
+        }
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-virtuous",
+    "slug": "virtuous",
+    "name": "Vertueux",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 155,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous embrassez la vertu dans tous vos pensées. Vous possédez un f Ho supplémentaire au-dessus de votre valeur de départ normale (selon votre école).",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-voice",
+    "slug": "voice",
+    "name": "Voix",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 155,
+    "kind": "ADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Vous êtes agréable à tous égards. Vous obtenez un bonus de +1k1 de la forme jet de compétence tl voix, comme la forme Pe : Singing or Perform : Or tory.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-wary",
+    "slug": "wary",
+    "name": "Sur ses gardes",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 155,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous êtes constamment en alerte, toujours à l’affût de l’inattendu g Enquête (Avertissement) / Perception nst Discrétion (Ambush) pour détecter une embuscade, vous ajoutez +1k1 à votre rouleau.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-way-of-the-land",
+    "slug": "way-of-the-land",
+    "name": "Connaissance du pays",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 155,
+    "kind": "ADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Choisissez une région de taille raisonnable, par exemple les terres d’une famille ou une grande ville. Vous ne pouvez pas vous y perdre et savez où trouver les ressources locales. Les personnages de la Licorne paient 1 point.",
+    "basePoints": 2,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["unicorn-clan"]
+          },
+          "points": 1
+        }
+      ]
+    },
+    "choices": [
+      {
+        "kind": "TEXT",
+        "key": "region"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-wealthy",
+    "slug": "wealthy",
+    "name": "Riche",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 155,
+    "kind": "ADVANTAGE",
+    "subtype": "MATERIAL",
+    "description": "Ou des ressources supplémentaires afin de faciliter l’exécution de vos devoirs. Pour chaque point dépensé sur ce deux koku supplémentaires, à ajouter au montant de votre tenue scolaire. Grue, les caractères Unicon peuvent acheter cet avantage pour 1 point moins son coût total.",
+    "pricing": {
+      "basis": {
+        "kind": "PER_RANK",
+        "key": "rank",
+        "points": 1
+      },
+      "modifiers": [
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["crane-clan", "unicorn-clan"]
+          },
+          "delta": -1
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-antisocial",
+    "slug": "antisocial",
+    "name": "Antisocial",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 156,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Choisissez la version à 2 ou 4 points. À 2 points, vous subissez un malus de −1k0 à tous vos jets de compétences sociales. À 4 points, ce malus est de −1k1. Ce désavantage rapporte 1 point supplémentaire aux personnages du Crabe.",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "tier",
+            "options": [
+              {
+                "key": "2",
+                "points": 2
+              },
+              {
+                "key": "4",
+                "points": 4
+              }
+            ]
+          }
+        ]
+      },
+      "modifiers": [
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["crab-clan"]
+          },
+          "delta": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-ascetic",
+    "slug": "ascetic",
+    "name": "Ascète",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 156,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous n’aimez pas les choses matérielles et vous n’êtes pas intéressé par elles, et cette attitude minimaliste a affecté la façon dont les autres vous considèrent. Votre tenue scolaire ne comprend que des armes, des armures, des vêtements, des outils nécessaires au métier (comme un sac à rouleaux pour shugenja), et rien d’autre. Chaque fois que vous recevrez un Gloire à la suite de vos actions, vous ne recevrez que la moitié du montant normal. Parallèlement à la restriction normale pour les moines d’obtenir Gloire, les personnages de moines ascétiques n’obtiendraient qu’un quart de la quantité normale de Gloire. Cet inconvénient vaut 3 points à Dragon et les caractères monk.",
+    "basePoints": 2,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["dragon-clan"],
+            "schoolTypes": ["MONK"]
+          },
+          "points": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-bad-eyesight",
+    "slug": "bad-eyesight",
+    "name": "Mauvaise vue",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 156,
+    "kind": "DISADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Votre vue est exceptionnellement mauvaise, que ce soit à cause d’une maladie ou même d’un œil manquant. Vous subissez une pénalité de -1k1 pour tous les jets d’attaque et pour tous les rouleaux basés sur la perception.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-bad-fortune",
+    "slug": "bad-fortune",
+    "name": "Mauvaise fortune",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 156,
+    "kind": "DISADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Choisissez un malheur avec le MJ. La valeur habituelle est de 3 points. Les malédictions des Moto et des Yogo ont leurs propres conditions d’accès et valeurs en points.",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "misfortune",
+            "options": [
+              {
+                "key": "secret-love",
+                "points": 3
+              },
+              {
+                "key": "disfigurement",
+                "points": 3
+              },
+              {
+                "key": "evil-eye",
+                "points": 3
+              },
+              {
+                "key": "allergy",
+                "points": 3
+              },
+              {
+                "key": "lingering-misfortune",
+                "points": 3
+              },
+              {
+                "key": "unknown-enemy",
+                "points": 3
+              },
+              {
+                "key": "moto-curse",
+                "points": 4,
+                "affiliationSlugs": ["unicorn-clan"]
+              },
+              {
+                "key": "yogo-curse",
+                "points": 4,
+                "familyProfileSlugs": ["yogo-scorpion"]
+              },
+              {
+                "key": "other",
+                "points": 3
+              },
+              {
+                "key": "yogo-lineage",
+                "points": 4
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "misfortune",
+        "label": "Malheur",
+        "options": [
+          {
+            "key": "secret-love",
+            "label": "Amour secret"
+          },
+          {
+            "key": "disfigurement",
+            "label": "Défiguration"
+          },
+          {
+            "key": "evil-eye",
+            "label": "Mauvais œil"
+          },
+          {
+            "key": "allergy",
+            "label": "Allergie"
+          },
+          {
+            "key": "lingering-misfortune",
+            "label": "Malheur latent"
+          },
+          {
+            "key": "unknown-enemy",
+            "label": "Ennemi inconnu"
+          },
+          {
+            "key": "moto-curse",
+            "label": "Malédiction des Moto"
+          },
+          {
+            "key": "yogo-curse",
+            "label": "Malédiction des Yogo"
+          },
+          {
+            "key": "other",
+            "label": "Autre malheur convenu avec le MJ"
+          },
+          {
+            "key": "yogo-lineage",
+            "label": "Malédiction des Yogo (lignée confirmée par le MJ)"
+          }
+        ]
+      },
+      {
+        "kind": "TEXT",
+        "key": "misfortune-detail",
+        "when": {
+          "key": "misfortune",
+          "value": "other"
+        },
+        "label": "Malheur convenu avec le MJ"
+      },
+      {
+        "kind": "TEXT",
+        "key": "yogo-lineage-detail",
+        "label": "Lignée Yogo confirmée par le MJ",
+        "when": {
+          "key": "misfortune",
+          "value": "yogo-lineage"
+        }
+      }
+    ],
+    "prerequisites": {
+      "gmAgreementFor": {
+        "key": "misfortune",
+        "value": "yogo-lineage"
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-bad-health",
+    "slug": "bad-health",
+    "name": "Mauvaise santé",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 156,
+    "kind": "DISADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Vous souffrez d’une maladie chronique qui vous rend constamment faible et vulnérable à la maladie et aux blessures. Votre anneau de Terre est considéré comme un rang inférieur aux fins de détermination de rangs de blessure et de résistance aux maladies.",
+    "basePoints": 4
+  },
+  {
+    "id": "l5r-4e-core-trait-bitter-betrothal",
+    "slug": "bitter-betrothal",
+    "name": "Amères fiançailles",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 156,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Vous avez été fiancés à un autre, ou peut-être déjà mariés, et aucun de vous n’est satisfait de la situation. Votre conjoint vous méprise, mais il ou elle a au moins le décor de gérer votre patrimoine correctement... pour la plupart. Cependant, votre mécontentement mutuel peut entraîner de grandes difficultés même dans les tâches ménagères ou bureaucratiques simples. Ce défaut vaut 3 points pour les personnages impériaux.",
+    "basePoints": 2,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["imperial-families"]
+          },
+          "points": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-blackmailed",
+    "slug": "blackmailed",
+    "name": "Victime de chantage",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 156,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Quelqu’un connaît l’un de vos sombres secrets et vous fait chanter. Ce désavantage vaut votre rang de Statut. Le maître chanteur vous contacte périodiquement pour exiger des faveurs. Vous devez peser ses exigences et le risque que votre secret soit révélé.",
+    "pricing": {
+      "basis": {
+        "kind": "STATUS_RANK",
+        "target": "SELF"
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-black-sheep",
+    "slug": "black-sheep",
+    "name": "Brebis galeuse",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 156,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Pour quelque raison que ce soit, votre famille est complètement dégoûtée de vous et de vos actions. Vous n’avez pas été expulsé et fait Ronin, mais vous n’êtes plus le bienvenu dans votre propre foyer. Vous ne pouvez maintenir de bonnes relations avec n’importe quel membre de votre famille que par l’intermédiaire de l’avantage des Alliés, et si vous fréquentez l’une des écoles de votre propre famille, vous ne pouvez pas progresser dans la rang de maîtrise sans faire grand effort pour trouver un professeur désireux.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-blind",
+    "slug": "blind",
+    "name": "Aveugle",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 156,
+    "sourcePageEnd": 157,
+    "kind": "DISADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Vous n’avez pas la vue naturelle, sauf une légère capacité à déterminer la lumière et l’obscurité. Vous subissez une pénalité de -3k3 pour tous les rangs jets d’attaque et -1k1 pour melee jets d’attaque. Votre base ND d’armure est égale à votre Réflexes Trait plus 5 (l’armure ajoute des bonus comme d’habitude). Votre anneau d’Eau est considéré comme deux rangs inférieur aux fins de déterminer jusqu’où vous pouvez vous déplacer dans le cadre d’un action de déplacement. Toute tentative de simple action de déplacement nécessite un rouleau Athlétisme/Agilité (ND 20) ou vous êtes frappé Prone. Vous ne pouvez pas faire des rouleaux Perception à moins que le MJ ne juge que vous pouvez utiliser d’autres sens que la vue pour le rouleau.",
+    "basePoints": 6
+  },
+  {
+    "id": "l5r-4e-core-trait-brash",
+    "slug": "brash",
+    "name": "Impétueux",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 157,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous êtes notoirement de courte haleine et vous répondrez probablement à tout ce que vous percevez comme une menace avec de l’acier. Si vous êtes menacé ou insulté, vous devez faire un Volonté jet de trait (ajouter votre rang d’Honneur au total) à un ND de 25, ou vous attaquerez immédiatement Ce désavantage vaut 4 points aux caractères Lion.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["lion-clan"]
+          },
+          "points": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-cant-lie",
+    "slug": "cant-lie",
+    "name": "Incapable de mentir",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 157,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous êtes psychologiquement incapable de mentir, peut-être parce qu’il a été si profondément percé dans votre nature par votre honorable famille. Non seulement vous ne pouvez pas mentir, mais si quelqu’un en votre présence dit un mensonge et que vous savez qu’il est faux, vous devez réussir à un Volonté jet de trait (ND 20) ou les corriger immédiatement. Cela peut entraîner des difficultés inexprimables dans les procédures judiciaires et peut conduire à une honte complète si vous ne faites pas attention.",
+    "basePoints": 2
+  },
+  {
+    "id": "l5r-4e-core-trait-cast-out",
+    "slug": "cast-out",
+    "name": "Banni",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 157,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Vous, ou peut-être toute votre lignée, avez été proclamée par un ordre de moines, un acte qui peut faire honte à 10 même au moins pieux samurai. Un point dans ce désavantage indique la désapprobation d’un seul temple, tandis que trois points représentent une secte majeure au sein de la Confrérie de Shinsei. Les moines de cette secte vous traitent comme si votre rang de Gloire était en fait Infamie (voir l’inconvénient infâme).",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "tier",
+            "options": [
+              {
+                "key": "1",
+                "points": 1
+              },
+              {
+                "key": "3",
+                "points": 3
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-compulsion",
+    "slug": "compulsion",
+    "name": "Compulsion",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 157,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Il y a une activité à laquelle vous êtes désespérément contraint de participer. C’est un rituel si profondément enraciné dans votre comportement qu’il faut faire preuve de volonté pour l’abandonner, même dans des circonstances extrêmes. Il peut s’agir de quelque chose d’illicite et de dépendant, comme le sake ou le jeu, ou il peut être aussi inoffensif que de visiter tous les grands temples que vous passez. L’inconvénient de base est qu’une Volonté jet de trait de ND 15 doit être surmontée. Le ND du rouleau augmente de 5 pour chaque point supplémentaire gagné par le défaut, à un maximum de ND 25 (points 4).",
+    "pricing": {
+      "basis": {
+        "kind": "RANGE",
+        "key": "severity",
+        "min": 2,
+        "max": 4
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-consumed",
+    "slug": "consumed",
+    "name": "Dévoré",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 157,
+    "sourcePageEnd": 158,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous avez suivi le chemin de Shourido, et il vous a complètement consommé. L’un des principes est devenu votre existence, et vous vivez seulement pour le promulguer. Ces inconvénients valent un point supplémentaire aux caractères Araignée. Contrôle (Points 4) : Vous êtes déterminé à contrôler et à dominer les autres, peu importe le coût, et ne pouvez jamais admettre que vous avez tort ou que vous avez peut-être fait une erreur. Vous subissez une pénalité -1k1 sur tous les rouleaux Étiquette et Sincérité. Détermination (6 Points) : Vous croyez pouvoir faire n’importe quoi par vous-même, sans avoir besoin d’aide extérieure ou d’agence, ou même de force intérieure. Vous ne pouvez pas dépenser points de Vide pour améliorer les rouleaux. (Vous pouvez toujours dépenser points de Vide pour d’autres fins et améliorations.) Réputation (4 Points) : Vous cherchez un aperçu profond même dans les choses les plus triviales, à l’exclusion de l’activité normale. Choisissez un de vos compétences d’école. Chaque fois que vous utilisez cette compétence, vous devez faire un Volonté jet de trait à ND 20 ou vous vous perdez dans la révérie en cherchant une compréhension plus profonde de cette compétence. La douleur, un bruit fort ou une secousse peuvent vous tirer de votre rêverie. Savoir (4 points) : vous êtes obsédé par la connaissance, à n’importe quel prix. Face à un nouveau sujet d’étude, domaine de recherche ou idée, même trivial, scandaleux ou blasphématoire, vous devez réussir un jet de Volonté (ND 25). Sinon, vous décidez de l’étudier. Perfection (5 Points) : Vous devez tout faire parfaitement, même quand cela n’est pas nécessaire pour réussir. Chaque fois que vous faites un jet de compétence ou d’incantation, vous devez appeler une Augmentation supplémentaire sans effet, sinon le rouleau échouera automatiquement. Cet inconvénient vaut 6 points à Grue caractères. 2114 0 yoogt ¥ ALIVAVHD z g 7] g FE z H s x Force (5 Points) : La puissance physique brute est le seul moyen de vaincre vos ennemis. La finesse et la négociation sont pour les idiots. Vous devez appeler une Augmentation supplémentaire (sans effet) afin d’utiliser les Manœuvres de tir, de feint ou de désarmement dans le combat, et vous subissez une pénalité -1k0 pour tout roulement Étiquette. Volonté (4 points) : vous devez obtenir gain de cause et les autres doivent céder à vos exigences. Vous n’avez aucun respect pour les opinions ou les désirs des autres. Vous subissez une pénalité -1k1 pour tous les Courtisan et Tentation jets de compétence, car votre refus de compromettre ou de respecter les autres vous rend socialement intolérable.",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "tenet",
+            "options": [
+              {
+                "key": "control",
+                "points": 4
+              },
+              {
+                "key": "determination",
+                "points": 6
+              },
+              {
+                "key": "insight",
+                "points": 4
+              },
+              {
+                "key": "knowledge",
+                "points": 4
+              },
+              {
+                "key": "perfection",
+                "points": 5
+              },
+              {
+                "key": "strength",
+                "points": 5
+              },
+              {
+                "key": "will",
+                "points": 4
+              }
+            ]
+          }
+        ]
+      },
+      "modifiers": [
+        {
+          "kind": "ADJUST",
+          "when": {
+            "affiliationSlugs": ["spider-clan"]
+          },
+          "delta": 1
+        },
+        {
+          "kind": "SET",
+          "points": 6,
+          "when": {
+            "affiliationSlugs": ["crane-clan"],
+            "option": {
+              "key": "tenet",
+              "value": "perfection"
+            }
+          }
+        }
+      ]
+    },
+    "prerequisites": {
+      "excludesTraitSlugs": ["failure-of-bushido", "dark-paragon"]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-contrary",
+    "slug": "contrary",
+    "name": "Contrariant",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 158,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Votre volonté forte et votre vision du monde rigide insistent non seulement sur le fait que vous développiez une opinion sur tout, mais que vous devez la partager à chaque occasion. Lors d’un débat ou d’une dispute, voire d’une discussion occasionnelle, vous vous sentez obligé de prendre part et d’essayer de convaincre les autres de voir la question de votre point de vue. Dans toute situation tendue, vous devez réussir à Volonté jet de trait pour éviter de prendre des mesures, que ce soit pour résoudre un conflit physiquement ou simplement pour intervenir dans une dispute. Le ND pour ce rouleau peut varier considérablement et doit être déterminé par le MJ (généralement entre 5 et 25). Cet inconvénient vaut 4 points pour les personnages impériaux et plus courts.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["imperial-families"],
+            "schoolTypes": ["COURTIER"]
+          },
+          "points": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-cursed-by-the-realm",
+    "slug": "cursed-by-the-realm",
+    "name": "Maudit par un royaume spirituel",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 158,
+    "kind": "DISADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "L’influence des royaumes spirituels peut être ressentie dans tout le royaume mortel de Ningen-do, et pour quelque raison que ce soit, l’essence d’un royaume en particulier vous a marqué comme un ennemi de tout ce qui émane de ce royaume. Cet inconvénient vaut 5 points à shugenja caractères. Chikushudo : Vous subissez une pénalité de -1k1 pour tous les rouleaux Dressage. Les morts affamés aspirent à votre essence de vie avant tout. Tous les gaki et les autres morts affamés vous attaqueront avant toute autre cible disponible, quel que soit le coût. Jigoku : le royaume du Mal convoite votre âme. Tout roulement que vous faites pour résister à la Souillure de l’Outremonde subit une pénalité de -1k1. Maigo no Musha : Votre existence déjoue le destin d’une certaine manière. Tout tour que vous faites contre un esprit de quelque nature que ce soit subit une pénalité de -1k1. L’ennui du royaume de l’attente remplit votre âme. Quand vous n’êtes pas occupé par l’activité physique ou l’interaction sociale, vous avez tendance à tomber dans un état de transe qui vous fait subir une pénalité de -1k0 à tous les rouleaux basés sur la perception. Sakkaku : Les esprits de tricheurs vous affligent, et au moins une fois par mois, vous êtes victime d’une blague complexe et cruelle d’un esprit malveillant. Tengoku : les Cieux vous rejettent parce qu’ils vous jugent impur. Alors qu’à l’intérieur d’un temple dédié aux Cieux (toute fortune, le kami, les Dragons Élémentaux, ou le Soleil ou la Lune), le ND de tous vos rouleaux est augmenté par +10. Toshigoku : A la vue d’un adversaire blessé, vous êtes vaincu par la soif de sang et vous devez réussir à un Volonté jet de trait (ND 15) ou attaquer immédiatement la partie blessée. Yomi : Vous ne pouvez pas posséder d’avantages ou de capacités qui font spécifiquement référence aux liens ancestraux (héritage, par exemple). Vous avez des cauchemars horribles qui vous empêchent de dormir. Vous avez besoin de 10 heures de sommeil pour retrouver points de Vide, plutôt que la 8 normale.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "schoolTypes": ["SHUGENJA"]
+          },
+          "points": 5
+        }
+      ]
+    },
+    "prerequisites": {
+      "excludesTraitSlugs": ["touch-of-the-spirit-realms"]
+    },
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "realm",
+        "label": "Royaume spirituel",
+        "options": [
+          {
+            "key": "chikushudo",
+            "label": "Chikushudo"
+          },
+          {
+            "key": "gaki-do",
+            "label": "Gaki-do"
+          },
+          {
+            "key": "jigoku",
+            "label": "Jigoku"
+          },
+          {
+            "key": "maigo-no-musha",
+            "label": "Maigo no Musha"
+          },
+          {
+            "key": "meido",
+            "label": "Meido"
+          },
+          {
+            "key": "sakkaku",
+            "label": "Sakkaku"
+          },
+          {
+            "key": "tengoku",
+            "label": "Tengoku"
+          },
+          {
+            "key": "toshigoku",
+            "label": "Toshigoku"
+          },
+          {
+            "key": "yomi",
+            "label": "Yomi"
+          },
+          {
+            "key": "yume-do",
+            "label": "Yume-do"
+          }
+        ]
+      }
+    ],
+    "effects": [
+      {
+        "kind": "EXCLUDES_TRAIT",
+        "traitSlug": "inheritance",
+        "when": {
+          "key": "realm",
+          "value": "yomi"
+        }
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-dark-fate",
+    "slug": "dark-fate",
+    "name": "Funeste destinée",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 158,
+    "kind": "DISADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Il vous attend un destin d’une grande importance, et malheureusement, ce n’est pas un destin illustre. Avant votre mort, vous introduirez une sombre obscurité dans le monde d’une certaine manière. Peut-être que vous laisserez tomber les secrets de la famille entre les mains des ennemis, ou peut-être que vous laisserez tomber le Grand Muraille Kaiu au Outremonde. Le destin protège ceux pour qui il a de grands projets, même s’ils ne le souhaitent pas. Une fois par séance, quand vous souffrez de Blessures qui vous tuerait, vous êtes réduit à une plaie.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-dark-secret",
+    "slug": "dark-secret",
+    "name": "Sombre secret",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 158,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Vous possédez un terrible secret qui pourrait mener non seulement à votre ruine, mais peut-être d’autres dans votre famille aussi. C’est peut-être quelque chose de terrible que vous ayez appris sur votre famille que vous seul connaissez (si un ancêtre vénéré était secrètement un fou honteux), ou quelque chose que vous avez personnellement fait (vous pouvez être membre du Kolat ou Gozoku). Si votre secret est révélé, vous pourriez être obligé de commettre seppuku ou peut-être même d’être exécuté. Cet inconvénient vaut 5 points à ninja caractères.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "schoolTypes": ["NINJA"]
+          },
+          "points": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-dependant",
+    "slug": "dependant",
+    "name": "Personne à charge",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 158,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Quelqu’un qui est en grande partie incapable de se défendre exige que vous preniez soin de lui. Il peut s’agir d’un parent âgé, d’un conjoint naïf ou d’un enfant. La valeur de point de ce désavantage varie en fonction de l’impuissance de l’individu et de la fréquence avec laquelle il apparaît dans la campagne. Un petit enfant qui dépend entièrement de vous pour tout peut coûter 5 ou 6 points, tandis qu’un conjoint qui est indépendant mais que vous devez considérer avant toutes les décisions importantes peut valoir 2 ou 3 points.",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "dependency",
+            "options": [
+              {
+                "key": "2-points",
+                "points": 2
+              },
+              {
+                "key": "3-points",
+                "points": 3
+              },
+              {
+                "key": "5-points",
+                "points": 5
+              },
+              {
+                "key": "6-points",
+                "points": 6
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "dependency",
+        "label": "Valeur convenue avec le MJ",
+        "options": [
+          {
+            "key": "2-points",
+            "label": "2 points"
+          },
+          {
+            "key": "3-points",
+            "label": "3 points"
+          },
+          {
+            "key": "5-points",
+            "label": "5 points"
+          },
+          {
+            "key": "6-points",
+            "label": "6 points"
+          }
+        ]
+      },
+      {
+        "kind": "TEXT",
+        "key": "dependant-detail",
+        "label": "Personne à charge, besoins et fréquence des apparitions"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-dishonored",
+    "slug": "dishonored",
+    "name": "Déshonoré",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 158,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Vous avez été si spectaculairement déshonoré que votre nom a été supprimé des registres de votre famille, et la plupart des membres de la famille agissent comme si vous étiez mort. Cependant, le Clan vous a donné l’occasion de vous débarrasser de votre honte si vous périssez dans la bataille. Cette coutume, qui a commencé avec le Clan du Lion, est connue sous le nom de tradition Chercheur de mort. Vous possédez rang de Statut 1 et vous ne pouvez pas acquérir Statut tant que vous possédez cet inconvénient.",
+    "basePoints": 5
+  },
+  {
+    "id": "l5r-4e-core-trait-disbeliever",
+    "slug": "disbeliever",
+    "name": "Incrédule",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 158,
+    "sourcePageEnd": 159,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous avez vécu une révélation dramatique qui a brisé votre foi en la théologie de rokugani. Peut-être croyez-vous que les Fortunes n’ont aucun intérêt pour l’humanité, ou peut-être êtes-vous arrivé à croire que le Tao de Shinsei ne contient que des promesses vides. Si votre mécréance était rendue publique, vous seriez évité par tous les personnes pieuses partout, et toute adhésion que vous possédiez à des temples ou à des ordres monastiques serait immédiatement révoquée. Votre manque de piété vous rend mal à l’aise autour de shugenja et des moines, et tout jets de compétence sociale fait avec eux ont leur ND augmenté par +5.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-disturbing-countenance",
+    "slug": "disturbing-countenance",
+    "name": "Visage inquiétant",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 159,
+    "kind": "DISADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Il y a quelque chose à propos de votre apparence qui pousse les autres à vous réagir avec préoccupation et prudence. Vous n’êtes pas forcément peu attrayant, vous êtes simplement dérangeant. Le ND de tout votre jets de compétence sociale est augmenté de +5. Cet inconvénient vaut 4 points à Araignée caractères.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["spider-clan"]
+          },
+          "points": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-doubt",
+    "slug": "doubt",
+    "name": "Doute",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 159,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Il s’est passé quelque chose qui t’a fait remettre en question ton entraînement, à tel point qu’il interfère avec ta capacité à bien fonctionner. Choisissez un de vos compétences d’école. Chaque fois que vous utilisez cette compétence, vous devez déclarer une Augmentation qui ne confère aucun avantage.",
+    "basePoints": 4
+  },
+  {
+    "id": "l5r-4e-core-trait-driven",
+    "slug": "driven",
+    "name": "Obsession",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 159,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous êtes possédé par un objectif, et vous sacrifierez presque tout pour l’atteindre, même votre honneur. La famille, les amis, les biens matériels, et même bushido ne signifient rien par rapport à l’achèvement potentiel de cet objectif, quel qu’il soit.",
+    "basePoints": 2,
+    "choices": [
+      {
+        "kind": "TEXT",
+        "key": "goal"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-elemental-imbalance",
+    "slug": "elemental-imbalance",
+    "name": "Déséquilibre élémentaire",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 159,
+    "kind": "DISADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Les kami d’un élément vous favorisent, mais tant que leurs voix dominent parfois votre volonté et font que vos invocations obtiennent des résultats différents de ceux que vous avez envisagés. Seul shugenja peut prendre ce défaut. Choisissez un élément dans lequel vous n’avez pas de déficience. Chaque fois que vous lancez un sort de cet élément, vous devez faire un Volonté jet de trait à ND 15 + 5 par rang de ce défaut. Si vous échouez, il se passe quelque chose de désastreux. L’incantation peut échouer, elle peut viser quelqu’un complètement différent de celui que vous vouliez, ou d’autres effets déterminés par le MJ.",
+    "prerequisites": {
+      "requiresSchoolTypes": ["SHUGENJA"]
+    },
+    "choices": [
+      {
+        "kind": "RING",
+        "key": "ring",
+        "nonDeficient": true
+      }
+    ],
+    "pricing": {
+      "basis": {
+        "kind": "PER_RANK",
+        "key": "rank",
+        "points": 2
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-epilepsy",
+    "slug": "epilepsy",
+    "name": "Épilepsie",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 159,
+    "kind": "DISADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Vous êtes atteint d’une maladie rare et mal comprise qui vous fait subir des crises de temps à autre, qui consistent en un état de transe, des spasmes musculaires rigides et une mousse à la bouche. Elles sont provoquées par un stress élevé ou par des lumières clignotantes, comme des feux d’artifice. Dans de telles circonstances, vous devez réussir un Volonté jet de trait à ND 15 pour éviter la convulsion. Si vous échouez, vous avez une convulsion et vous pouvez faire une seconde Volonté jet de trait (ND 10) à chaque minute pour la mettre fin. Cet inconvénient vaut 5 points à Grue caractères.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["crane-clan"]
+          },
+          "points": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-fascination",
+    "slug": "fascination",
+    "name": "Fascination",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 159,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous êtes complètement fasciné par un sujet, et vous ferez tout votre possible pour en apprendre davantage ou pour en faire de nouvelles expériences. Les sujets typiques de la fascination d’un samurai comprennent la musique, les chevaux, la poésie et l’histoire. Cette fascination empêche fortement votre jugement, et vous prendrez même des actions déshonorantes pour en savoir plus, ce qui pourrait se terminer par une honte absolue si vos actions sont découvertes.",
+    "basePoints": 1,
+    "choices": [
+      {
+        "kind": "TEXT",
+        "key": "subject"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-failure-of-bushido",
+    "slug": "failure-of-bushido",
+    "name": "Manquement au bushido",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 159,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Bien que vous puissiez essayer de respecter le code de bushido, un principe en particulier est tout simplement étranger à vous, et vous n’avez aucune idée de la façon de l’expliquer par vos actions. Cet inconvénient vaut 1 point supplémentaire aux caractères ninja. Compassion (3 Points) : Vous devez dépenser un point de Vide avant de pouvoir agir au nom de quelqu’un de Statut inférieur ou de caste sociale. Courage (4 Points) : face à un adversaire de Gloire ou Statut supérieur ou face à un adversaire de Outremonde, le ND de tous les rouleaux que vous faites est augmenté de +5. Courtoisie (4 Points) : Chaque fois que vous faites un jet de compétence sociale pour vous excuser ou éviter d’offenser, vous devez appeler une Augmentation sans effet, ou le rouleau échouera automatiquement. Dépôt (6 points) : vous ne pouvez pas dépenser points de Vide pour annuler Blessures. Honnêteté (3 Points) : Vous ne pouvez pas dépenser points de Vide pour un Sincérité jet de compétence auquel l’accent sur l’honnêteté pourrait s’appliquer (que vous ayez ou non l’accent). Honneur (Points 3) : Vous ne pouvez ajouter votre rang d’Honneur à aucun rouleau pour résister à Intimidation ou Tentation. Sincérité (4 Points) : Chaque fois que vous roulez la compétence Sincérité pour convaincre quelqu’un de ce que vous dites, vous devez appeler une Augmentation supplémentaire sans effet, ou le rouleau échoue automatiquement.",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "tenet",
+            "options": [
+              {
+                "key": "compassion",
+                "points": 3
+              },
+              {
+                "key": "courage",
+                "points": 4
+              },
+              {
+                "key": "courtesy",
+                "points": 4
+              },
+              {
+                "key": "duty",
+                "points": 6
+              },
+              {
+                "key": "honesty",
+                "points": 3
+              },
+              {
+                "key": "honor",
+                "points": 3
+              },
+              {
+                "key": "sincerity",
+                "points": 4
+              }
+            ]
+          }
+        ]
+      },
+      "modifiers": [
+        {
+          "kind": "ADJUST",
+          "when": {
+            "schoolTypes": ["NINJA"]
+          },
+          "delta": 1
+        }
+      ]
+    },
+    "prerequisites": {
+      "excludesTraitSlugs": ["paragon", "consumed"]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-forced-retirement",
+    "slug": "forced-retirement",
+    "name": "Retraite forcée",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 159,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Vous avez été obligé de prendre votre retraite anticipée en entrant dans un monastère, peut-être pour des raisons politiques ou à cause d’une certaine honte publique. Vous ne pouvez pas avancer dans votre école. Lorsque vous obtenez un nouveau rang de Réputation, vous devez à la place commencer à prendre les rangs d’une école de moines non alignée (voir le Livre d’Eau). Vous n’avez pas besoin d’acheter l’avantage des écoles multiples pour cela. Vous n’êtes plus considéré comme un membre de votre clan. Cet inconvénient vaut 5 points pour les personnages de moines.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "schoolTypes": ["MONK"]
+          },
+          "points": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-frail-mind",
+    "slug": "frail-mind",
+    "name": "Esprit fragile",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 159,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous avez du mal à vous concentrer, même lorsque vous concentrez votre attention sur un adversaire. Chaque fois que vous faites un jet d’opposition en utilisant Volonté, votre adversaire gagne un bonus de +2k0.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-gaijin-name",
+    "slug": "gaijin-name",
+    "name": "Nom gaijin",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 159,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Soit à cause de votre lignée, soit à cause de la fascination de vos parents par une autre culture, vous possédez un nom qui n’est pas clairement d’origine rokugani. Bien qu’il n’y ait pas de perte d’honneur pour une telle chose, d’autres vous considèrent douteusement comme le résultat. Vos dés individuels ne peuvent exploser qu’une seule fois sur un jet de compétence sociale (c’est-à-dire que le cach die a un résultat maximum possible de 20). Cet inconvénient vaut 2 points à Licorne caractères. HALOVHVHD & ang jo",
+    "basePoints": 1,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["unicorn-clan"]
+          },
+          "points": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-greedy",
+    "slug": "greedy",
+    "name": "Cupide",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 160,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "La richesse matérielle est plus importante que tout, même si les samurai ne sont pas destinés à être souillés par des intérêts commerciaux. Les adversaires qui tentent d’utiliser des rouleaux Tentation (Bribery) contre vous gagnent un bonus de +1k1 au total du rouleau. Cet inconvénient vaut 4 points à Mante caractères.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["mantis-clan"]
+          },
+          "points": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-gullible",
+    "slug": "gullible",
+    "name": "Crédule",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 160,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Votre confiance est donnée avec précaution et vous placez une énorme confiance en ceux en qui vous faites confiance, ce qui rend malheureusement très facile pour les autres de profiter de votre nature naïve. Les adversaires qui tentent d’utiliser Sincérité contre vous gagnent un bonus de +1k1 10 le total de leurs rouleaux.",
+    "basePoints": 4
+  },
+  {
+    "id": "l5r-4e-core-trait-haunted",
+    "slug": "haunted",
+    "name": "Hanté",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 160,
+    "kind": "DISADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "L’un de vos ancêtres a choisi de vous accorder une attention personnelle, vous offrant constamment des conseils et des demandes. Peut-être que l’ancêtre veut que vous viviez selon les idéaux de votre clan et de votre famille, ou peut-être qu’il a une tâche ou un devoir inachevés qu’il veut que vous accomplissiez. Vous devez montrer tout le respect et le respect dû à votre ancêtre, et faire de votre mieux pour répondre à ses attentes. Si vous ne le faites pas, la désapprobation de votre ancêtre vous apportera de la malchance : tant que votre ancêtre restera en colère, une fois par séance, un de vos rouleaux (choisis par le MJ) subira une pénalité 1k1.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-hostage",
+    "slug": "hostage",
+    "name": "Otage",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 160,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Lors de la résolution d’un différend entre les clans, il n’est pas rare que des otages soient échangés en tant qu’\" invités \" des clans de l’autre pendant un certain temps. Cela garantit que le traité en question n’est pas violé. Bien que vous soyez traité avec respect et comme un invité dans les terres d’un autre clan, vous ne pouvez pas partir sans escorte et, si la guerre éclate entre votre clan et vos hôtes, votre vie sera perdue.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-idealistic",
+    "slug": "idealistic",
+    "name": "Idéaliste",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 160,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous vous en tenez au code de bushido, peut-être trop, et vous avez une vision désespérément naïve du monde et du fonctionnement des choses. Vous avez des normes impossibles qu’aucun individu héroïque ne pourrait espérer atteindre, et encore moins vous. Chaque fois que vous perdez Honneur, la perte est augmentée de 1 point. Cet inconvénient vaut 3 points à Lion caractères.",
+    "basePoints": 2,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["lion-clan"]
+          },
+          "points": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-infamous",
+    "slug": "infamous",
+    "name": "Infâme",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 160,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Vous êtes bien connu dans certains milieux, mais pas comme vous le souhaitez. Au lieu d’être connu pour son courage et son courage, il est connu pour être cruel, cruel et dangereux. Cette réputation n’est peut-être pas méritée, mais elle est si répandue qu’elle n’a plus d’importance si elle est vraie. Votre rang de Gloire de départ est remplacé par un Infamie Rank, qui sert dans la même capacité, sauf pour la réaction de ceux qui vous reconnaissent.",
+    "basePoints": 2
+  },
+  {
+    "id": "l5r-4e-core-trait-insensitive",
+    "slug": "insensitive",
+    "name": "Insensible",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 160,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous vous intéressez principalement à vous et aux choses qui vous intéressent. Vous ne vous intéressez tout simplement pas à la situation des autres et vous avez du mal à faire semblant de ne pas le faire. À l’exception de ceux qui contribuent directement à votre bien-être, comme votre seigneur, vous devez dépenser un point de Vide pour vous mettre en danger pour le bien-être de toute autre personne à moins qu’il n’y ait un avantage immédiat pour vous personnellement. Cet inconvénient vaut 3 points à Scorpion caractères.",
+    "basePoints": 2,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["scorpion-clan"]
+          },
+          "points": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-jealousy",
+    "slug": "jealousy",
+    "name": "Jalousie",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 160,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous êtes obsédé par le fait de surpasser quelqu’un d’autre pour prouver que vous méritez tout ce qu’il a, des choses que vous considérez comme supérieures à la vôtre. Choisissez un autre PJ ou un PNJ majeur dans votre campagne. Vous êtes obsédé par le fait de les surmonter à tout prix, et vous ferez tout pour le faire. Une fois que vous avez vaincu la cible de votre jalousie, votre nature vous fera envier à quelqu’un d’autre.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-lame",
+    "slug": "lame",
+    "name": "Boiteux",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 160,
+    "kind": "DISADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Une de vos jambes est desséchée ou peut-être même presque inutile, soit à cause d’un défaut congénital, d’une blessure paralysante, soit d’une maladie ravageante. Votre anneau d’Eau est considéré comme 1 aux fins de la détermination de actions de déplacement, et tout Agilité jets de trait ou jets de compétence basé sur l’agilité qui nécessite tout type d’activité dans vos membres inférieurs subit une pénalité de +10 à la ND.",
+    "basePoints": 4
+  },
+  {
+    "id": "l5r-4e-core-trait-lechery",
+    "slug": "lechery",
+    "name": "Luxure",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 160,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Le plaisir physique est une faiblesse que vous avez, et vous passez beaucoup de temps à le rechercher. Lorsqu’un adversaire fait un Tentation contre vous, il gagne un bonus de +1k1 sur le total de son tour.",
+    "basePoints": 2
+  },
+  {
+    "id": "l5r-4e-core-trait-lord-moons-curse",
+    "slug": "lord-moons-curse",
+    "name": "Malédiction du Seigneur Lune",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 160,
+    "kind": "DISADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "La folie du Seigneur Lune, Onnotangu, persiste dans votre âme, vous conduisant à des crises de folie malgré votre position accrue de l’univers. Vous gagnez un point de Vide supplémentaire au coucher du soleil à n’importe quelle nuit de pleine lune. Si vous n’utilisez pas ce point de Vide, il est perdu au lever du soleil. Cependant, lorsque la pleine lune se lève, vous devez faire un Volonté jet de trait contre ND 15 +5 pour chaque niveau dans cet inconvénient après le premier. Si vous échouez, vous perdez le contrôle de votre personnage pour la soirée. Vous vous réveillez le lendemain matin sans aucune idée des actes atroces que vous avez commis...",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "tier",
+            "options": [
+              {
+                "key": "3",
+                "points": 3
+              },
+              {
+                "key": "5",
+                "points": 5
+              },
+              {
+                "key": "7",
+                "points": 7
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-lost-love",
+    "slug": "lost-love",
+    "name": "Amour perdu",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 160,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous avez partagé un lien d’amour véritable avec quelqu’un une fois, et vous l’avez perdu depuis. Il ne s’agit pas nécessairement d’un amour romantique, car la perte d’un amour familial ou fraternel est tout aussi tragique. Vous avez tendance à souffrir de crises de mélancolie quand vous vous rappelez votre amour perdu. Lorsque vous vous rappelez votre perte, tous vos ND sont augmentés de 5 jusqu’à ce que vous dépensiez un point de Vide pour retrouver votre concentration. Cette perturbation de votre concentration ne peut se produire plus de deux fois par jour et au moins une heure doit passer entre les cas.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-low-pain-threshold",
+    "slug": "low-pain-threshold",
+    "name": "Faible résistance à la douleur",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 160,
+    "sourcePageEnd": 161,
+    "kind": "DISADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Votre capacité à vous concentrer face à la douleur est inférieure à celle des autres. Les sanctions ND que vous subissez en raison de rangs de blessure sont augmentées de +5 par rang.",
+    "basePoints": 4
+  },
+  {
+    "id": "l5r-4e-core-trait-missing-limb",
+    "slug": "missing-limb",
+    "name": "Membre manquant",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 161,
+    "kind": "DISADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Un de vos membres manque, soit à cause d’une blessure catastrophique, soit à cause d’un malheureux défaut de naissance. Vous subissez une pénalité de +10 pour tous les ND impliquant l’utilisation de l’extrémité manquante. Par exemple, une arme à deux mains avec un seul bras aurait un +10 à tous les ND, mais un Athlétisme (Running) jet de compétence ne le ferait pas.",
+    "basePoints": 6
+  },
+  {
+    "id": "l5r-4e-core-trait-momoku",
+    "slug": "momoku",
+    "name": "Momoku",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 161,
+    "kind": "DISADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Il y a un déséquilibre spirituel fondamental présent dans votre âme que personne ne peut expliquer ou corriger, mais il a un impact dramatique sur votre place dans l’univers, et l’harmonie est un état pratiquement inconnu pour vous. Vous possédez points de Vide, mais vous ne pouvez pas les dépenser pour autre chose que les techniques scolaires qui exigent spécifiquement points de Vide. Les utilisations de base de points de Vide énumérées dans le livre de Terre ne sont pas à votre disposition.",
+    "basePoints": 8
+  },
+  {
+    "id": "l5r-4e-core-trait-obligation",
+    "slug": "obligation",
+    "name": "Obligation",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 161,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Il y a quelqu’un à qui vous êtes redevable ou pour qui vous devez accomplir une tâche importante. La nature de cette dette peut varier considérablement, mais lorsqu’elle est due, rien d’autre n’a d’importance. Vous devez l’honorer, même si cela conduit à votre ruine. Le premier niveau de cet inconvénient est une question relativement mineure qui exige néanmoins votre attention totale. Le deuxième niveau représente une obligation importante qui pourrait potentiellement nuire à la réputation de votre famille si vous ne consacrez pas beaucoup de temps et de ressources à l’accomplir.",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "tier",
+            "options": [
+              {
+                "key": "3",
+                "points": 3
+              },
+              {
+                "key": "6",
+                "points": 6
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-obtuse",
+    "slug": "obtuse",
+    "name": "Obtus",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 161,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Le but de beaucoup de bonnes choses vous échappe tout simplement. La poésie, l’art, la musique... tout cela vous semble sans sens. Le coût du point d’expérience pour augmenter un compétence noble autre que Enquête ou Médecine est doublé. Ce défaut vaut des points 4 aux caractères Crabe et bushi.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["crab-clan"],
+            "schoolTypes": ["BUSHI"]
+          },
+          "points": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-overconfident",
+    "slug": "overconfident",
+    "name": "Excès de confiance",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 161,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous avez une vision grossièrement gonflée de vos propres talents, et vous êtes souvent incapable de reconnaître quand une situation est au-delà de votre capacité de gérer. Lorsque vous êtes dépassé en nombre ou face à un ennemi nettement supérieur (à la cour ou en bataille), vous devez réussir à Perception jet de trait (ND 20) afin de reconnaître la situation pour ce qu’elle est et de partir au lieu d’engager. Ce défaut vaut des points 4 aux caractères Lion et Mante.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["lion-clan", "mantis-clan"]
+          },
+          "points": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-permanent-wound",
+    "slug": "permanent-wound",
+    "name": "Blessure permanente",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 161,
+    "kind": "DISADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Certains Blessures ne guériront pas, peu importe la fréquence de leur traitement ou par quel moyen. Votre premier rang de blessure est toujours considéré comme plein. Cet inconvénient vaut 5 points à bushi caractères.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "schoolTypes": ["BUSHI"]
+          },
+          "points": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-phobia",
+    "slug": "phobia",
+    "name": "Phobie",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 161,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Vous avez une peur irrationnelle que vous ne pouvez pas surmonter, peu importe à quel point vous avez du mal à vous convaincre qu’il n’y a pas de raison à cela. Quand vous êtes confronté à l’objet de votre phobie, tous vos ND sont augmentés par +5 pour chaque point que vous possédez dans cet inconvénient.",
+    "pricing": {
+      "basis": {
+        "kind": "RANGE",
+        "key": "severity",
+        "min": 1,
+        "max": 3
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-rumormonger",
+    "slug": "rumormonger",
+    "name": "Colporteur de rumeurs",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 161,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Vous ne pouvez pas résister au Tentation pour répandre des rumeurs et des rumeurs, peu importe à quel point ils peuvent sembler ridicules ou étranges. Quand on vous offre l’occasion de répandre des rumeurs, pour résister à cela, vous devez réussir un Volonté jet de trait avec un ND égal à 5 fois le rang de Gloire de l’individu de la plus haute gloire impliqué dans la rumeur. Cet inconvénient vaut 5 points pour les personnages plus courtois.",
+    "basePoints": 4,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "schoolTypes": ["COURTIER"]
+          },
+          "points": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-seven-fortunes-curse",
+    "slug": "seven-fortunes-curse",
+    "name": "Malédiction des Sept Fortunes",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 161,
+    "sourcePageEnd": 162,
+    "kind": "DISADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "L’un des Sept Fortunes a trouvé votre comportement inacceptable, et a visité sa colère sur vous. Cette malédiction se manifeste de manière très réelle, et peu sont capables de apaiser des êtres aussi puissants et aussi volatils que le Sept Fortunes. La fortune de l’amour romantique vous a complètement abandonné, et d’autres trouvent votre compagnie désagréable en conséquence. Le ND de tout rouleau Étiquette que vous faites est augmenté de +10. Malédiction de Bishamon : votre conduite offense la Fortune de la Force, qui vous a refusé son domaine. Votre Force est considéré comme un rang inférieur pour déterminer le jet de dégâts de toute arme que vous utilisez. La fortune de la richesse vous trouve désagréable, et par conséquent tous vos intérêts commerciaux se réduisent à peu. Vous subissez une pénalité de -1k1 pour tous les rouleaux de commerce, et le koku de votre costume de départ de l’école est réduit de 1. MILOVAVHD Livre de Feu et la malédiction d’Ebisu : La fortune du travail honnête vous trouve une âme méfiante, et les autres peuvent instinctivement sentir l’aura de la méfiance autour de vous. Vous êtes condamné à une peine de -1k1 pour tous les jets de compétence sociale faits avec des citoyens non samurai de Rokugan. Malédiction de Fukurokujin : la Fortune de la Sagesse vous a refusé sa bénédiction, et votre sagesse n’y gagne rien. Le ND de vos jets de compétences de Connaissance augmente de +5. Malédiction de Hotei (6 points) : la Fortune du Bonheur vous a refusé sa bénédiction, à votre détriment. Pour activer une technique ou un avantage qui demande de dépenser un point de Vide, vous devez en dépenser deux. Malédiction de Jurojin : la Fortune de la Longévité vous a tourné le dos. Vous subissez un malus de −2k0 à tous vos jets pour résister aux poisons et aux maladies.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-shadowlands-taint",
+    "slug": "shadowlands-taint",
+    "name": "Souillure de l’Outremonde",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 162,
+    "kind": "DISADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Les ténèbres vous ont touché et vous n’en êtes pas sorti indemne. Vous avez contracté la Souillure de l’Outremonde. Presque tout l’Empire la considère comme une perdition spirituelle sans espoir, et elle est pratiquement incurable. Vous avez 0,5 rang de Souillure de l’Outremonde. Vous décidez si vous êtes conscient de la Souillure, car elle n’est pas décelable à ce niveau.",
+    "basePoints": 4
+  },
+  {
+    "id": "l5r-4e-core-trait-small",
+    "slug": "small",
+    "name": "Petite taille",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 162,
+    "kind": "DISADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Vous êtes sensiblement plus petit que la moyenne des habitants de l’Empire d’Émeraude. Considérez votre anneau d’Eau comme inférieur d’un rang pour déterminer la distance de vos actions de déplacement. Vous subissez un malus de −1k0 aux jets de dégâts de toutes vos attaques de mêlée. Vous ne pouvez pas prendre l’avantage Grande taille.",
+    "basePoints": 3,
+    "prerequisites": {
+      "excludesTraitSlugs": ["large"]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-social-disadvantage",
+    "slug": "social-disadvantage",
+    "name": "Désavantage social",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 162,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Vous avez perdu la place qui vous revenait dans l’Ordre céleste et votre rang social s’en ressent. Vous commencez au rang de Statut 0.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-soft-hearted",
+    "slug": "soft-hearted",
+    "name": "Cœur tendre",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 162,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "La vie humaine vous est si précieuse qu’il vous est difficile d’accomplir un devoir essentiel de la caste des samurai : tuer. Lorsque vous avez l’occasion de tuer un autre être humain, vous devez réussir un jet de Volonté (ND 20). Sinon, vous en êtes incapable. Si vous tuez malgré tout, la culpabilité augmente de +10 le ND de tous vos jets pendant un jour. Le malus ne se cumule pas si vous tuez plusieurs personnes. Le désavantage peut aussi s’appliquer aux créatures non humaines, voire aux monstres de l’Outremonde. Il devrait alors rapporter davantage d’XP. Ce désavantage rapporte 3 points aux personnages du Phénix.",
+    "basePoints": 2,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["phoenix-clan"]
+          },
+          "points": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-sworn-enemy",
+    "slug": "sworn-enemy",
+    "name": "Ennemi juré",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 162,
+    "kind": "DISADVANTAGE",
+    "subtype": "SOCIAL",
+    "description": "Vous vous êtes fait un ennemi prêt à tout pour vous vaincre ou vous tuer. La version de base suppose un ennemi de même rang de Réputation. Le désavantage rapporte 1 point de plus par rang de Réputation que l’ennemi possède au-dessus du vôtre. Pour 2 points de plus, l’ennemi devient votre adversaire kharmique. Vous ne pouvez alors dépenser aucun point de Vide lorsque vous vous opposez à lui.",
+    "pricing": {
+      "basis": {
+        "kind": "SUM",
+        "parameters": [
+          {
+            "key": "enmity",
+            "options": [
+              {
+                "key": "sworn",
+                "points": 3
+              },
+              {
+                "key": "kharmic",
+                "points": 5
+              }
+            ]
+          }
+        ]
+      },
+      "extra": {
+        "key": "higher-insight-ranks",
+        "label": "Rangs de Réputation au-dessus de ceux du personnage",
+        "points": 1
+      }
+    },
+    "choices": [
+      {
+        "kind": "OPTIONS",
+        "key": "enmity",
+        "label": "Type d’ennemi",
+        "options": [
+          {
+            "key": "sworn",
+            "label": "Ennemi juré"
+          },
+          {
+            "key": "kharmic",
+            "label": "Adversaire kharmique"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-touch-of-the-void",
+    "slug": "touch-of-the-void",
+    "name": "Touché par le Vide",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 162,
+    "kind": "DISADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "L’essence du Vide vous a touché et a définitivement altéré votre esprit. Lorsque vous puisez dans le Vide, l’effet est puissant, mais risque de vous submerger. Lorsque vous dépensez un point de Vide pour améliorer un jet, vous gagnez +2k1 au lieu de +1k1. Chaque fois que vous dépensez un point de Vide, vous devez toutefois réussir un jet de Volonté (ND 30) ou être Hébété pendant un round. Cet inconvénient vaut 4 points à Phénix caractères.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "affiliationSlugs": ["phoenix-clan"]
+          },
+          "points": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-true-love",
+    "slug": "true-love",
+    "name": "Amour véritable",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 162,
+    "kind": "DISADVANTAGE",
+    "subtype": "MENTAL",
+    "description": "Le vrai amour dans Rokugan peut être une expérience merveilleuse, mais le plus souvent c’est un désastre, car il est rare que samurai soit autorisé à se marier pour l’amour. Chaque fois que vous êtes dans une position où vous devez choisir entre l’amour et le devoir, vous devez dépenser un point de Vide avant de pouvoir choisir votre devoir sur votre amant.",
+    "basePoints": 3
+  },
+  {
+    "id": "l5r-4e-core-trait-unlucky",
+    "slug": "unlucky",
+    "name": "Malchance",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 162,
+    "kind": "DISADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "La fortune favorise l’homme mortel... mais pas dans votre cas. Un certain nombre de fois par séance égale à votre rang dans ce désavantage, le MJ peut vous forcer à refaire immédiatement un rouleau, en gardant le deuxième rouleau dans tous les cas.",
+    "pricing": {
+      "basis": {
+        "kind": "PER_RANK",
+        "key": "rank",
+        "points": 2
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-trait-weakness",
+    "slug": "weakness",
+    "name": "Faiblesse",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 162,
+    "kind": "DISADVANTAGE",
+    "subtype": "PHYSICAL",
+    "description": "Choisissez un Trait physique ou mental. Il est considéré comme inférieur d’un rang pour tous les jets et effets mécaniques qui en dépendent.",
+    "basePoints": 6,
+    "choices": [
+      {
+        "kind": "ATTRIBUTE",
+        "key": "attribute"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "WEAKNESS",
+        "key": "attribute"
+      }
+    ]
+  },
+  {
+    "id": "l5r-4e-core-trait-wrath-of-the-kami",
+    "slug": "wrath-of-the-kami",
+    "name": "Courroux du kami",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 162,
+    "kind": "DISADVANTAGE",
+    "subtype": "SPIRITUAL",
+    "description": "Les esprits d’un élément particulier ont un vif dégoût pour vous, et quand ils sont appelés à vous frapper, ils se soumettent joyeusement et enthousiastiquement. Cela peut être le résultat d’une malédiction de shugenja, d’une offense que vous avez offert aux Fortunes, ou d’une variété d’autres causes spirituelles. Sélectionnez un élément lorsque vous achetez ce défaut. Les sorts de cet élément jeté contre vous confèrent une Augmentation gratuite sur le jet d’incantation. Cet inconvénient vaut 4 points à shugenja caractères.",
+    "basePoints": 3,
+    "pricing": {
+      "modifiers": [
+        {
+          "kind": "SET",
+          "when": {
+            "schoolTypes": ["SHUGENJA"]
+          },
+          "points": 4
+        }
+      ]
+    },
+    "choices": [
+      {
+        "kind": "RING",
+        "key": "ring",
+        "rings": ["AIR", "EARTH", "FIRE", "WATER"]
+      }
+    ]
+  }
+]

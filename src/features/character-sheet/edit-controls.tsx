@@ -1,0 +1,182 @@
+"use client";
+
+import { useId, useState, type ReactNode } from "react";
+import { Minus, Plus } from "lucide-react";
+
+import { showToast } from "@/components/ui/sonner";
+import { skillEmphasisRule } from "@/rules-engine/creation/skill-rules";
+import type { EmphasisChoice, Step } from "@/rules-engine/progression/sheet-draft";
+
+import { changeVoidPointsAction } from "./actions";
+import styles from "./character-sheet.module.css";
+
+export function Stepper({
+  label,
+  children,
+  step,
+  disabled,
+}: {
+  label: string;
+  children: ReactNode;
+  step?: (delta: Step) => void;
+  disabled?: boolean;
+}) {
+  if (!step) return children;
+  return (
+    <div className={styles.stepper}>
+      <button
+        type="button"
+        aria-label={`Réduire · ${label}`}
+        disabled={disabled}
+        onClick={() => step(-1)}
+      >
+        <Minus size={13} aria-hidden="true" />
+      </button>
+      <span>{children}</span>
+      <button
+        type="button"
+        aria-label={`Augmenter · ${label}`}
+        disabled={disabled}
+        onClick={() => step(1)}
+      >
+        <Plus size={13} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+export function VoidPoints({
+  id,
+  value,
+  disabled,
+}: {
+  id: string;
+  value: number | null;
+  disabled: boolean;
+}) {
+  const [pending, setPending] = useState(false);
+  async function adjust(delta: Step) {
+    setPending(true);
+    try {
+      const result = await changeVoidPointsAction(id, delta);
+      if (result.error) showToast(result.error, "error");
+    } catch {
+      showToast("Les points de Vide n’ont pas pu être modifiés. Réessayez.", "error");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <Stepper label="Points de Vide" disabled={disabled || pending} step={adjust}>
+      {value ?? "—"}
+    </Stepper>
+  );
+}
+
+type PurchaseOption = { id: string; name: string };
+type Purchase =
+  | { kind: "buySkill"; choose: (id: string) => boolean }
+  | {
+      kind: "emphasis";
+      skillName: string;
+      allowCustom: boolean;
+      choose: (choice: EmphasisChoice) => boolean;
+    };
+const customOption = "__custom__";
+
+export function PurchaseControl({
+  purchase,
+  options,
+  disabled,
+}: {
+  purchase: Purchase;
+  options: readonly PurchaseOption[];
+  disabled: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [choice, setChoice] = useState("");
+  const formId = useId();
+  const isSkill = purchase.kind === "buySkill";
+  const label = isSkill ? "Acheter une compétence" : "Acheter une spécialisation";
+  const accessibleLabel = isSkill ? label : `${label} · ${purchase.skillName}`;
+  const allowCustom = !isSkill && purchase.allowCustom;
+
+  return (
+    <div className={styles.purchase}>
+      <button
+        type="button"
+        className={isSkill ? styles.actionButton : styles.purchaseToggle}
+        aria-label={accessibleLabel}
+        aria-expanded={open}
+        aria-controls={open ? formId : undefined}
+        disabled={disabled}
+        onClick={() => {
+          if (options.length || allowCustom) {
+            setOpen(!open);
+          } else {
+            showToast(
+              isSkill
+                ? "Toutes les compétences du catalogue sont acquises."
+                : "Aucune autre spécialisation n’est disponible pour cette compétence.",
+            );
+          }
+        }}
+      >
+        <Plus size={isSkill ? 16 : 13} aria-hidden="true" />
+        {label}
+      </button>
+      {open && (
+        <form
+          id={formId}
+          className={styles.purchaseForm}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const name = new FormData(event.currentTarget).get("customName");
+            const accepted = isSkill
+              ? purchase.choose(choice)
+              : purchase.choose(
+                  choice === customOption ? { name: String(name ?? "") } : { id: choice },
+                );
+            if (accepted) {
+              setOpen(false);
+              setChoice("");
+            }
+          }}
+        >
+          <label htmlFor={`${formId}-choice`}>{isSkill ? "Compétence" : "Spécialisation"}</label>
+          <select
+            id={`${formId}-choice`}
+            value={choice}
+            onChange={(event) => setChoice(event.target.value)}
+            disabled={disabled}
+            required
+          >
+            <option value="">Choisir…</option>
+            {options.map(({ id, name }) => (
+              <option value={id} key={id}>
+                {name}
+              </option>
+            ))}
+            {allowCustom && <option value={customOption}>Saisir une spécialisation</option>}
+          </select>
+          {choice === customOption && (
+            <>
+              <label htmlFor={`${formId}-name`}>Nom de la spécialisation</label>
+              <input
+                id={`${formId}-name`}
+                name="customName"
+                maxLength={100}
+                disabled={disabled}
+                required
+              />
+            </>
+          )}
+          <button type="submit" disabled={disabled}>
+            {isSkill ? "Acheter au rang 1" : `Acheter · ${skillEmphasisRule.experienceCost} XP`}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}

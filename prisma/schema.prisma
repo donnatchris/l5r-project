@@ -4,73 +4,925 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+    provider = "prisma-client"
+    output   = "../src/generated/prisma"
 }
 
 datasource db {
-  provider = "postgresql"
+    provider = "postgresql"
 }
 
-model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
+/**
+ * ***********************************************************************************************
+ * Auth schema
+ * ***********************************************************************************************
+ */
 
-  @@unique([email])
-  @@map("user")
+model User {
+    id            String    @id
+    name          String
+    email         String
+    emailVerified Boolean   @default(false)
+    image         String?
+    createdAt     DateTime  @default(now())
+    updatedAt     DateTime  @updatedAt
+    sessions      Session[]
+    accounts      Account[]
+    characters Character[]
+    campaigns  Campaign[]
+
+    @@unique([email])
+    @@map("user")
 }
 
 model Session {
-  id        String   @id
-  expiresAt DateTime
-  token     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ipAddress String?
-  userAgent String?
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    id        String   @id
+    expiresAt DateTime
+    token     String
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    ipAddress String?
+    userAgent String?
+    userId    String
+    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([token])
-  @@index([userId])
-  @@map("session")
+    @@unique([token])
+    @@index([userId])
+    @@map("session")
 }
 
 model Account {
-  id                    String    @id
-  accountId             String
-  providerId            String
-  userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  accessToken           String?
-  refreshToken          String?
-  idToken               String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+    id                    String    @id
+    accountId             String
+    providerId            String
+    userId                String
+    user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+    accessToken           String?
+    refreshToken          String?
+    idToken               String?
+    accessTokenExpiresAt  DateTime?
+    refreshTokenExpiresAt DateTime?
+    scope                 String?
+    password              String?
+    createdAt             DateTime  @default(now())
+    updatedAt             DateTime  @updatedAt
 
-  @@index([userId])
-  @@map("account")
+    @@index([userId])
+    @@map("account")
 }
 
 model Verification {
-  id         String   @id
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+    id         String   @id
+    identifier String
+    value      String
+    expiresAt  DateTime
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
 
-  @@index([identifier])
-  @@map("verification")
+    @@index([identifier])
+    @@map("verification")
+}
+
+/**
+ * ***********************************************************************************************
+ * L5R schema
+ * ***********************************************************************************************
+ */
+
+// ==================================================
+// ENUMS
+// ==================================================
+
+enum AffiliationKind {
+    MAJOR_CLAN
+    MINOR_CLAN
+    UNCLASSIFIED_CLAN
+    IMPERIAL_FAMILIES
+    MONASTIC_BROTHERHOOD
+    INDEPENDENT
+    OTHER
+}
+
+enum FamilyKind {
+    LINEAGE
+    MONASTIC_ORDER
+}
+
+enum Attribute {
+    AGILITY
+    AWARENESS
+    INTELLIGENCE
+    PERCEPTION
+    REFLEXES
+    STAMINA
+    STRENGTH
+    WILLPOWER
+    VOID
+}
+
+enum SkillCategory {
+    HIGH
+    BUGEI
+    MERCHANT
+    LOW
+}
+
+enum SkillGroup {
+    ARTISAN
+    CRAFT
+    GAMES
+    LORE
+    PERFORM
+    WEAPONS
+}
+
+enum SkillEmphasisMode {
+    LISTED
+    OPEN
+    UNSPECIFIED
+}
+
+enum Ring {
+    AIR
+    EARTH
+    FIRE
+    WATER
+    VOID
+}
+
+enum SchoolCategory {
+    BASIC
+    ADVANCED
+    ALTERNATE_PATH
+}
+
+enum SchoolType {
+    ARTISAN
+    BUSHI
+    COURTIER
+    MONK
+    NINJA
+    SHUGENJA
+}
+
+enum SchoolAffiliationKind {
+    LISTED
+    HISTORICAL_REUSE
+}
+
+enum SpellTradition {
+    SHUGENJA
+    MAHO
+}
+
+enum KataSchoolAccess {
+    ANY_BUSHI
+    LISTED_SCHOOLS
+}
+
+enum CharacterTraitKind {
+    ADVANTAGE
+    DISADVANTAGE
+}
+
+enum CharacterTraitSubtype {
+    PHYSICAL
+    MENTAL
+    SOCIAL
+    MATERIAL
+    SPIRITUAL
+    VARIES
+}
+
+// ==================================================
+// SOURCEBOOK
+// ==================================================
+
+model Sourcebook {
+    id              String  @id @default(cuid())
+    slug            String  @unique
+    name            String
+    originalName    String?
+    description     String?
+    publicationYear Int?
+    coverUrl        String?
+    language        String  @default("fr")
+    isCore          Boolean @default(false)
+
+    skills         Skill[]
+    skillEmphases  SkillEmphasis[]
+    skillMasteries SkillMasteryAbility[]
+    familyProfiles FamilyProfile[]
+    schools        School[]
+    schoolLinks    SchoolAffiliation[]
+    techniques     Technique[]
+    spells         Spell[]
+    katas          Kata[]
+    characterTraits CharacterTrait[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+// ==================================================
+// AFFILIATION
+// ==================================================
+
+model Affiliation {
+    id   String          @id @default(cuid())
+    slug String          @unique
+    name String
+    kind AffiliationKind
+
+    summary     String?
+    description String?
+    motto       String?
+
+    primaryColor    String?
+    secondaryColor  String?
+    emblemUrl       String?
+    illustrationUrl String?
+
+    playable Boolean @default(true)
+
+    familyProfiles FamilyProfile[]
+    schoolLinks    SchoolAffiliation[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    characters Character[]
+
+    @@index([kind])
+}
+
+// ==================================================
+// FAMILY
+// ==================================================
+
+model Family {
+    id   String     @id @default(cuid())
+    slug String     @unique
+    name String
+    kind FamilyKind
+
+    emblemUrl String?
+
+    profiles FamilyProfile[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
+
+// ==================================================
+// FAMILY PROFILE
+// ==================================================
+
+model FamilyProfile {
+    id   String @id @default(cuid())
+    slug String @unique
+
+    familyId      String
+    affiliationId String
+
+    bonus       Attribute?
+    description String?
+    context     String?
+
+    validFromYear  Int?
+    validUntilYear Int?
+
+    playable Boolean @default(true)
+
+    requirements Json?
+    effects      Json?
+
+    sourcebookId String
+    sourcePage   Int
+
+    family      Family      @relation(fields: [familyId], references: [id])
+    affiliation Affiliation @relation(fields: [affiliationId], references: [id])
+    sourcebook  Sourcebook  @relation(fields: [sourcebookId], references: [id])
+
+    schoolLinks SchoolFamilyProfile[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    characters Character[]
+
+    @@unique([id, affiliationId])
+    @@index([familyId, affiliationId])
+    @@index([affiliationId])
+    @@index([sourcebookId])
+}
+
+// ==================================================
+// SCHOOL
+// ==================================================
+
+model School {
+    id   String @id @default(cuid())
+    slug String @unique
+    name String
+
+    category SchoolCategory
+    types    SchoolType[]
+
+    summary     String?
+    description String
+
+    playable Boolean @default(true)
+
+    // Conditions d'accès
+    prerequisites Json?
+
+    // Création du personnage
+    bonus             Attribute?
+    startingHonor     Decimal?   @db.Decimal(3, 1)
+    startingSkills    Json? // Texte et structure hérités, conservés pour la reprise.
+    startingSkillChoices Json?
+    skillRequirementCriteria Json?
+    startingEquipment Json?
+    startingSpells    Json?
+
+    // Shugenja et moines
+    affinityDeficiency Json?
+    devotion           Json?
+
+    // Voies alternatives
+    replacementRank Int?
+
+    // Règles particulières
+    special           String?
+    effects           Json?
+    additionalOptions Json?
+
+    // Référence bibliographique
+    sourcebookId    String
+    sourcePageStart Int
+    sourcePageEnd   Int?
+
+    sourcebook Sourcebook @relation(fields: [sourcebookId], references: [id])
+
+    affiliations SchoolAffiliation[]
+    techniques   Technique[]
+    kataLinks    KataSchool[]
+    skillGrants  SchoolStartingSkill[]
+    skillRequirements SchoolSkillRequirement[]
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    startingCharacters Character[]
+    characterSteps CharacterSchoolStep[]
+    characterTransitions CharacterSchoolTransition[]
+
+    @@index([category])
+    @@index([sourcebookId])
+}
+
+// ==================================================
+// SCHOOL AFFILIATION
+// ==================================================
+
+model SchoolAffiliation {
+    schoolId      String
+    affiliationId String
+
+    kind SchoolAffiliationKind @default(LISTED)
+
+    context        String?
+    validFromYear  Int?
+    validUntilYear Int?
+
+    sourcebookId String?
+    sourcePage   Int?
+
+    school      School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+    affiliation Affiliation @relation(fields: [affiliationId], references: [id])
+    sourcebook  Sourcebook? @relation(fields: [sourcebookId], references: [id])
+
+    familyLinks SchoolFamilyProfile[]
+
+    @@id([schoolId, affiliationId])
+    @@index([affiliationId])
+    @@index([sourcebookId])
+}
+
+// ==================================================
+// SCHOOL FAMILY PROFILE
+// ==================================================
+
+model SchoolFamilyProfile {
+    schoolId        String
+    affiliationId   String
+    familyProfileId String
+
+    schoolAffiliation SchoolAffiliation @relation(fields: [schoolId, affiliationId], references: [schoolId, affiliationId], onDelete: Cascade, onUpdate: Restrict)
+    familyProfile     FamilyProfile     @relation(fields: [familyProfileId, affiliationId], references: [id, affiliationId], onDelete: Restrict, onUpdate: Restrict)
+
+    @@id([schoolId, affiliationId, familyProfileId])
+    @@index([familyProfileId, affiliationId])
+}
+
+// ==================================================
+// TECHNIQUE
+// ==================================================
+
+model Technique {
+    id   String @id @default(cuid())
+    slug String @unique
+
+    schoolId    String
+    rank        Int?
+    name        String
+    description String
+
+    prerequisites Json?
+    effects       Json?
+
+    sourcebookId String?
+    sourcePage   Int?
+
+    school     School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+    sourcebook Sourcebook? @relation(fields: [sourcebookId], references: [id])
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([schoolId, rank])
+    @@index([sourcebookId])
+}
+
+model Skill {
+    id              String            @id @default(cuid())
+    slug            String            @unique
+    name            String
+    originalName    String
+    description     String
+    category        SkillCategory?
+    group           SkillGroup?
+    usualAttributes Attribute[]
+    social          Boolean           @default(false)
+    lowUse          Boolean           @default(false)
+    effectGroups    SkillGroup[]
+    emphasisMode    SkillEmphasisMode
+    reviewNote      String?
+    sourcebookId    String
+    sourcePageStart Int
+    sourcePageEnd   Int?
+    sourcebook      Sourcebook        @relation(fields: [sourcebookId], references: [id])
+
+    supersededById  String?
+    supersededBy    Skill? @relation("SkillReplacement", fields: [supersededById], references: [id], onDelete: Restrict)
+    supersedes      Skill[] @relation("SkillReplacement")
+
+    emphases     SkillEmphasis[]
+    masteries    SkillMasteryAbility[]
+    schoolGrants SchoolStartingSkill[]
+    schoolRequirements SchoolSkillRequirement[]
+    characterSkills CharacterSkill[]
+
+    @@index([category])
+    @@index([group])
+    @@index([sourcebookId])
+}
+
+model SkillEmphasis {
+    id           String @id @default(cuid())
+    skillId      String
+    slug         String
+    name         String
+    originalName String
+    attribute    Attribute?
+    usage        String?
+    sourcebookId String
+    sourcePage   Int
+    skill        Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
+    sourcebook   Sourcebook @relation(fields: [sourcebookId], references: [id])
+
+    schoolGrants SchoolStartingSkill[]
+    schoolRequirements SchoolSkillRequirement[]
+    characterEmphases CharacterSkillEmphasis[]
+
+    @@unique([skillId, slug])
+    @@unique([skillId, id])
+    @@index([sourcebookId])
+}
+
+model SkillMasteryAbility {
+    skillId      String
+    rank         Int
+    description  String
+    effects      Json?
+    sourcebookId String
+    sourcePage   Int
+    skill        Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
+    sourcebook   Sourcebook @relation(fields: [sourcebookId], references: [id])
+
+    @@id([skillId, rank])
+    @@index([sourcebookId])
+}
+
+model SchoolStartingSkill {
+    schoolId   String
+    position   Int
+    option     Int     @default(0)
+    skillId    String
+    rank       Int
+    emphasisId String?
+    school     School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+    skill      Skill          @relation(fields: [skillId], references: [id])
+    emphasis   SkillEmphasis? @relation(fields: [skillId, emphasisId], references: [skillId, id], onDelete: Restrict)
+
+    @@id([schoolId, position, option])
+    @@index([skillId, emphasisId])
+}
+
+model SchoolSkillRequirement {
+    schoolId   String
+    position   Int
+    skillId    String
+    minRank    Int
+    emphasisId String?
+    school     School         @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+    skill      Skill          @relation(fields: [skillId], references: [id])
+    emphasis   SkillEmphasis? @relation(fields: [skillId, emphasisId], references: [skillId, id], onDelete: Restrict)
+
+    @@id([schoolId, position])
+    @@index([skillId, emphasisId])
+}
+
+model Spell {
+    id              String         @id @default(cuid())
+    slug            String         @unique
+    name            String
+    description     String
+    tradition       SpellTradition @default(SHUGENJA)
+    rings           Ring[]
+    masteryLevel    Int
+    keywords        String[]       @default([])
+    range           String
+    areaOfEffect    String
+    duration        String
+    raises          String
+    castingTime     String?
+    prerequisites   Json?
+    effects         Json?
+    sourcebookId    String
+    sourcePageStart Int
+    sourcePageEnd   Int?
+    sourcebook      Sourcebook     @relation(fields: [sourcebookId], references: [id])
+    createdAt       DateTime       @default(now())
+    updatedAt       DateTime       @updatedAt
+    characterSpells CharacterSpell[]
+
+    @@index([sourcebookId])
+    @@index([tradition, masteryLevel])
+}
+
+model Kata {
+    id              String           @id @default(cuid())
+    slug            String           @unique
+    name            String
+    description     String
+    ring            Ring
+    masteryLevel    Int
+    schoolAccess    KataSchoolAccess
+    prerequisites   Json?
+    effects         Json?
+    sourcebookId    String
+    sourcePageStart Int
+    sourcePageEnd   Int?
+    sourcebook      Sourcebook       @relation(fields: [sourcebookId], references: [id])
+    schools         KataSchool[]
+    createdAt       DateTime         @default(now())
+    updatedAt       DateTime         @updatedAt
+    characterKatas CharacterKata[]
+
+    @@index([sourcebookId])
+    @@index([ring, masteryLevel])
+}
+
+model KataSchool {
+    kataId   String
+    schoolId String
+    kata     Kata   @relation(fields: [kataId], references: [id], onDelete: Cascade)
+    school   School @relation(fields: [schoolId], references: [id])
+
+    @@id([kataId, schoolId])
+    @@index([schoolId])
+}
+
+model CharacterTrait {
+    id              String                @id @default(cuid())
+    slug            String                @unique
+    name            String
+    description     String
+    kind            CharacterTraitKind
+    subtype         CharacterTraitSubtype
+    basePoints      Int?
+    pricing         Json?
+    choices         Json?
+    prerequisites   Json?
+    effects         Json?
+    sourcebookId    String
+    sourcePageStart Int
+    sourcePageEnd   Int?
+    sourcebook      Sourcebook            @relation(fields: [sourcebookId], references: [id])
+    createdAt       DateTime              @default(now())
+    updatedAt       DateTime              @updatedAt
+    selections CharacterTraitSelection[]
+
+    @@index([sourcebookId])
+    @@index([kind, subtype])
+}
+
+// ==================================================
+// PLAYER CHARACTERS
+// ==================================================
+
+enum CharacterExperiencePhase {
+    CREATION
+    CAMPAIGN
+}
+
+enum CharacterExperienceKind {
+    INITIAL_BUDGET
+    DISADVANTAGE_CREDIT
+    AWARD
+    PURCHASE
+    REFUND
+    ADJUSTMENT
+}
+
+enum CharacterCreationChoiceOrigin {
+    FAMILY
+    SCHOOL
+}
+
+model Campaign {
+    id                      String      @id @default(cuid())
+    ownerId                 String
+    name                    String
+    disadvantageCreditLimit Int        @default(10)
+    owner                   User        @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+    characters              Character[]
+
+    @@unique([ownerId, id])
+}
+
+model Character {
+    id      String @id @default(cuid())
+    ownerId String
+    owner   User   @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+
+    campaignId String?
+    campaign   Campaign? @relation(fields: [ownerId, campaignId], references: [ownerId, id], onDelete: Restrict, onUpdate: Restrict)
+
+    name                String?
+    portraitUrl         String?
+    age                 Int?
+    physicalDescription String?
+    personality         String?
+    backstory           String?
+    motivations         String?
+    notes               String?
+    settingYear         Int?
+
+    affiliationId   String?
+    familyProfileId String?
+    initialSchoolId String?
+    affiliation     Affiliation?   @relation(fields: [affiliationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+    familyProfile   FamilyProfile? @relation(fields: [familyProfileId, affiliationId], references: [id, affiliationId], onDelete: Restrict, onUpdate: Restrict)
+    initialSchool   School?        @relation(fields: [initialSchoolId], references: [id], onDelete: Restrict)
+
+    honor      Decimal? @db.Decimal(3, 1)
+    glory      Decimal? @db.Decimal(3, 1)
+    status     Decimal? @db.Decimal(3, 1)
+    wounds     Int?
+    voidPoints Int?
+
+    attributePurchases CharacterAttributePurchase[]
+    skills             CharacterSkill[]
+    traitSelections    CharacterTraitSelection[]
+    creationChoices    CharacterCreationChoice[]
+    schoolSteps        CharacterSchoolStep[]
+    spells             CharacterSpell[]
+    katas              CharacterKata[]
+    equipment          CharacterEquipment[]
+    resources          CharacterResource[]
+    experienceEntries  CharacterExperienceEntry[]
+    rulesSnapshot      CharacterRulesSnapshot?
+
+    // A null finalization date identifies a draft.
+    finalizedAt DateTime?
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+
+    @@index([ownerId, updatedAt])
+    @@index([ownerId, campaignId])
+    @@index([affiliationId])
+    @@index([familyProfileId, affiliationId])
+    @@index([initialSchoolId])
+}
+
+model CharacterExperienceEntry {
+    id          String                   @id @default(cuid())
+    characterId String
+    phase       CharacterExperiencePhase
+    kind        CharacterExperienceKind
+    // Positive credits and negative debits. The available XP is their sum.
+    amount      Int
+    reason      String?
+    recordedAt  DateTime                 @default(now())
+    character   Character                @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+    // A debit can have at most one refund, issued on the same character.
+    reversesId String?
+    reverses   CharacterExperienceEntry? @relation("CharacterExperienceRefund", fields: [characterId, reversesId], references: [characterId, id], onDelete: NoAction, onUpdate: NoAction)
+    refund     CharacterExperienceEntry? @relation("CharacterExperienceRefund")
+
+    attributePurchase CharacterAttributePurchase?
+    skillPurchase     CharacterSkillPurchase?
+    skillEmphasis     CharacterSkillEmphasis?
+    traitSelection    CharacterTraitSelection?
+    spell             CharacterSpell?
+    kata              CharacterKata?
+
+    @@unique([characterId, id])
+    @@unique([characterId, reversesId])
+    @@index([characterId, recordedAt])
+}
+
+model CharacterAttributePurchase {
+    id                String                    @id @default(cuid())
+    characterId       String
+    attribute         Attribute
+    fromRank          Int
+    toRank            Int
+    experienceEntryId String?
+    character         Character                 @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    // Draft purchases have no debit yet. A linked refund marks a recorded purchase as undone.
+    experienceEntry   CharacterExperienceEntry? @relation(fields: [characterId, experienceEntryId], references: [characterId, id], onDelete: NoAction, onUpdate: NoAction)
+
+    @@unique([characterId, experienceEntryId])
+    @@index([characterId, attribute])
+}
+
+model CharacterSkill {
+    characterId String
+    skillId     String
+    character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    skill       Skill     @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+    purchases CharacterSkillPurchase[]
+    emphases  CharacterSkillEmphasis[]
+
+    @@id([characterId, skillId])
+    @@index([skillId])
+}
+
+model CharacterSkillPurchase {
+    id                String                    @id @default(cuid())
+    characterId       String
+    skillId           String
+    fromRank          Int
+    toRank            Int
+    experienceEntryId String?
+    characterSkill    CharacterSkill            @relation(fields: [characterId, skillId], references: [characterId, skillId], onDelete: Cascade)
+    experienceEntry   CharacterExperienceEntry? @relation(fields: [characterId, experienceEntryId], references: [characterId, id], onDelete: NoAction, onUpdate: NoAction)
+
+    @@unique([characterId, experienceEntryId])
+    @@index([characterId, skillId])
+}
+
+model CharacterSkillEmphasis {
+    id                String                    @id @default(cuid())
+    characterId       String
+    skillId           String
+    emphasisId        String?
+    customName        String?
+    experienceEntryId String?
+    characterSkill    CharacterSkill            @relation(fields: [characterId, skillId], references: [characterId, skillId], onDelete: Cascade)
+    emphasis          SkillEmphasis?            @relation(fields: [skillId, emphasisId], references: [skillId, id], onDelete: Restrict)
+    experienceEntry   CharacterExperienceEntry? @relation(fields: [characterId, experienceEntryId], references: [characterId, id], onDelete: NoAction, onUpdate: NoAction)
+
+    @@unique([characterId, experienceEntryId])
+    @@unique([characterId, skillId, emphasisId])
+    @@unique([characterId, skillId, customName])
+    @@index([skillId, emphasisId])
+}
+
+model CharacterTraitSelection {
+    id                String                    @id @default(cuid())
+    characterId       String
+    traitId           String
+    phase             CharacterExperiencePhase @default(CREATION)
+    acquisitionNote   String?
+    choices           Json?
+    experienceEntryId String?
+    character         Character                 @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    trait             CharacterTrait            @relation(fields: [traitId], references: [id], onDelete: Restrict)
+    experienceEntry   CharacterExperienceEntry? @relation(fields: [characterId, experienceEntryId], references: [characterId, id], onDelete: NoAction, onUpdate: NoAction)
+
+    schoolTransition CharacterSchoolTransition?
+
+    @@unique([characterId, id])
+    @@unique([characterId, experienceEntryId])
+    @@index([traitId])
+    @@index([characterId, phase])
+}
+
+model CharacterCreationChoice {
+    characterId String
+    origin      CharacterCreationChoiceOrigin
+    // The catalog entry and group together keep choices tied to their original grant.
+    sourceKey   String
+    groupKey    String
+    selection   Json
+    character   Character                     @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+    @@id([characterId, origin, sourceKey, groupKey])
+}
+
+model CharacterSchoolStep {
+    characterId String
+    position    Int
+    schoolId    String
+    schoolRank  Int?
+    insightRank Int?
+    recordedAt  DateTime  @default(now())
+    character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    school      School    @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+
+    @@id([characterId, position])
+    @@index([schoolId])
+}
+
+model CharacterSchoolTransition {
+    characterId     String
+    traitSelectionId String
+    targetSchoolId  String
+    nextInsightRank Int
+    activatedAt     DateTime?
+    selection       CharacterTraitSelection @relation(fields: [characterId, traitSelectionId], references: [characterId, id], onDelete: Cascade, map: "CharacterSchoolTransition_selection_fkey")
+    targetSchool    School @relation(fields: [targetSchoolId], references: [id], onDelete: Restrict)
+
+    @@id([characterId, traitSelectionId])
+    @@index([targetSchoolId])
+}
+
+model CharacterSpell {
+    characterId       String
+    spellId           String
+    experienceEntryId String?
+    character         Character                 @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    spell             Spell                     @relation(fields: [spellId], references: [id], onDelete: Restrict)
+    experienceEntry   CharacterExperienceEntry? @relation(fields: [characterId, experienceEntryId], references: [characterId, id], onDelete: NoAction, onUpdate: NoAction)
+
+    @@id([characterId, spellId])
+    @@unique([characterId, experienceEntryId])
+    @@index([spellId])
+}
+
+model CharacterKata {
+    characterId       String
+    kataId            String
+    experienceEntryId String?
+    character         Character                 @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    kata              Kata                      @relation(fields: [kataId], references: [id], onDelete: Restrict)
+    experienceEntry   CharacterExperienceEntry? @relation(fields: [characterId, experienceEntryId], references: [characterId, id], onDelete: NoAction, onUpdate: NoAction)
+
+    @@id([characterId, kataId])
+    @@unique([characterId, experienceEntryId])
+    @@index([kataId])
+}
+
+model CharacterEquipment {
+    id          String    @id @default(cuid())
+    characterId String
+    name        String
+    quantity    Int       @default(1)
+    equipped    Boolean   @default(false)
+    notes       String?
+    character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+    @@index([characterId])
+}
+
+model CharacterResource {
+    characterId String
+    name        String
+    amount      Decimal   @db.Decimal(12, 3)
+    character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+    @@id([characterId, name])
+}
+
+model CharacterRulesSnapshot {
+    characterId   String    @id
+    schemaVersion Int
+    data          Json
+    capturedAt    DateTime  @default(now())
+    updatedAt     DateTime  @updatedAt
+    character     Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
 }
