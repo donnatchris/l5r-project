@@ -24,14 +24,6 @@ export function Stepper({
   if (!step) return children;
   return (
     <div className={styles.stepper}>
-      <button
-        type="button"
-        aria-label={`Réduire · ${label}`}
-        disabled={disabled}
-        onClick={() => step(-1)}
-      >
-        <Minus size={13} aria-hidden="true" />
-      </button>
       <span>{children}</span>
       <button
         type="button"
@@ -39,7 +31,15 @@ export function Stepper({
         disabled={disabled}
         onClick={() => step(1)}
       >
-        <Plus size={13} aria-hidden="true" />
+        <Plus size={11} strokeWidth={2.5} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        aria-label={`Réduire · ${label}`}
+        disabled={disabled}
+        onClick={() => step(-1)}
+      >
+        <Minus size={11} strokeWidth={2.5} aria-hidden="true" />
       </button>
     </div>
   );
