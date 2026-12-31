@@ -8,6 +8,7 @@ export const woundMultiplierSchema = z.literal(woundMultipliers);
 export const healthChangeSchema = z.union([
   z.strictObject({
     woundMultiplier: woundMultiplierSchema.nullable(),
+    allowOptionalKihos: z.boolean().optional(),
     allowFreeAdditions: z.boolean().optional(),
   }),
   z

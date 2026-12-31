@@ -12,7 +12,7 @@ import { WoundOptions } from "@/components/wound-options";
 import { defaultWoundMultiplier, woundMultiplierSchema } from "@/rules-engine/wounds";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { CreationCatalog, OriginCatalog } from "@/rules-engine/creation/character-catalog";
+import type { OriginCatalog } from "@/rules-engine/creation/character-catalog";
 import {
   defaultStartingXp,
   saveRequestSchema,
@@ -21,7 +21,13 @@ import {
   getOriginChoices,
   type CharacterDraft,
 } from "@/rules-engine/creation/character-schema";
-import { getTrainingKey } from "@/rules-engine/creation/character-rules";
+import { KihoPicker } from "@/features/character-sheet/kiho-picker";
+import { planKihos, startingKihoTraining } from "@/rules-engine/kihos";
+import {
+  getTrainingKey,
+  getRings,
+  startingAttributes,
+} from "@/rules-engine/creation/character-rules";
 import { evaluateOrigin, isTrueRonin } from "@/rules-engine/creation/origin-rules";
 import { fetchCreationOptions, saveCharacterAction } from "../actions";
 import styles from "./character-builder.module.css";
@@ -31,7 +37,7 @@ import { OriginFields } from "./origin-fields";
 import { TrainingFields } from "./training-fields";
 
 type BuilderState = { id: string; revision: string | null; draft: CharacterDraft };
-type TrainingOptions = Pick<CreationCatalog, "school" | "skills">;
+type TrainingOptions = Extract<OptionsResult, { ok: true }>["catalog"];
 type OptionsResult = Awaited<ReturnType<typeof fetchCreationOptions>>;
 
 function useCreationOptions(
@@ -108,6 +114,12 @@ export function CharacterForm({
     initial.draft,
   );
   const catalog = response?.ok ? response.catalog : null;
+  const kihoPlan = planKihos(
+    startingKihoTraining(catalog?.school ?? null, catalog?.kihos, draft.allowOptionalKihos),
+    getRings(startingAttributes(origin.family?.bonus, catalog?.school)),
+    1,
+    draft.kihos,
+  );
   const [step, setStep] = useState(1);
   const navigation = useRef<HTMLElement>(null);
   const ronin = isTrueRonin(draft.path);
@@ -289,6 +301,35 @@ export function CharacterForm({
                 </small>
               </label>
               <FreeAdditionsField {...form.register("allowFreeAdditions")} />
+              <label className="flex items-start gap-2 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  className="mt-1 accent-primary"
+                  {...form.register("allowOptionalKihos")}
+                />
+                Autoriser les kiho hors Confrérie (autres moines, shugenja et ninjas mystiques avec
+                accord du MJ)
+              </label>
+              {(kihoPlan.groups.length > 0 || !!draft.kihos?.length) && (
+                <section className="col-span-full grid gap-2 rounded-lg border p-4">
+                  <h3 className="font-serif text-lg">Kiho</h3>
+                  {catalog?.school?.kihoRules && (
+                    <p className="text-sm">
+                      Vous pouvez compléter vos choix gratuits plus tard depuis la feuille.
+                    </p>
+                  )}
+                  <KihoPicker
+                    plan={kihoPlan}
+                    choices={draft.kihos ?? []}
+                    remainingXp={Number(startingXp) - kihoPlan.cost}
+                    pending={submitting}
+                    onChange={(choices) => {
+                      form.setValue("kihos", choices);
+                      return true;
+                    }}
+                  />
+                </section>
+              )}
             </div>
           )}
         </fieldset>

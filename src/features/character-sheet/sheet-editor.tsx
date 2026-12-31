@@ -1,5 +1,6 @@
 "use client";
 
+import type { KihoChoice } from "@/rules-engine/kihos";
 import { ArrowRight, Pencil, Save, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -127,6 +128,11 @@ export function useSheetEditor(
       } else if (preview.techniques.options.length) {
         message += " Vous pouvez acquérir une nouvelle technique dans la section « Techniques ».";
       }
+      const grants = preview.kihos.groups.reduce(
+        (n, g) => n + (g.insightRank && g.insightRank > previousRank ? g.remaining : 0),
+        0,
+      );
+      if (grants) message += " " + grants + " kiho gratuits à choisir dans la section « Kiho ».";
       showToast(message, "success");
     }
     return true;
@@ -216,6 +222,14 @@ export function useSheetEditor(
 
   return {
     active: editing !== null,
+    kihos: (editing ?? initial)?.preview.kihos,
+    kihoChoices: editing?.draft.kihos ?? [],
+    chooseKihos: (kihos: KihoChoice[]) => {
+      const current = editing ?? initial;
+      if (!current) return false;
+      leaving.current = false;
+      return change({ ...current.draft, kihos }, "Vérifiez les kiho sélectionnés.", current);
+    },
     freeAdditions: editing?.draft.freeAdditions ?? [],
     addFree: ({ kind, id, slug, name, cost }: FreeAddition) => {
       const current = editing ?? initial;

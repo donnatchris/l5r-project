@@ -15,6 +15,22 @@ async function seedFrenchCatalog() {
   const { prisma } = await import("../src/lib/prisma");
 
   try {
+    if (process.argv.includes("--kihos")) {
+      const { count } = await prisma.kiho.createMany({ data: catalog.kihos, skipDuplicates: true });
+      const saved = await prisma.kiho.findMany({
+        where: { id: { in: catalog.kihos.map((k) => k.id) } },
+      });
+      for (const row of catalog.kihos) {
+        const stored = saved.find((k) => k.id === row.id);
+        if (
+          !stored ||
+          Object.entries(row).some(([key, value]) => stored[key as keyof typeof stored] !== value)
+        )
+          throw new Error("Kiho absent ou différent : " + row.slug);
+      }
+      console.log(count + " kiho insérés, " + saved.length + " vérifiés.");
+      return;
+    }
     const rows = await prisma.$transaction(
       async (tx) => {
         const [
@@ -27,6 +43,7 @@ async function seedFrenchCatalog() {
           profileLinks,
           techniqueRows,
           spellRows,
+          kihoRows,
           kataRows,
           kataSchoolRows,
           traitRows,
@@ -46,6 +63,7 @@ async function seedFrenchCatalog() {
           }),
           await tx.technique.createMany({ data: catalog.techniques, skipDuplicates: true }),
           await tx.spell.createMany({ data: catalog.spells, skipDuplicates: true }),
+          await tx.kiho.createMany({ data: catalog.kihos, skipDuplicates: true }),
           await tx.kata.createMany({ data: catalog.katas, skipDuplicates: true }),
           await tx.kataSchool.createMany({ data: catalog.kataSchools, skipDuplicates: true }),
           await tx.characterTrait.createMany({
@@ -81,6 +99,7 @@ async function seedFrenchCatalog() {
           },
           { table: "Technique", fichiers: catalog.techniques.length, insérés: techniqueRows.count },
           { table: "Spell", fichiers: catalog.spells.length, insérés: spellRows.count },
+          { table: "Kiho", fichiers: catalog.kihos.length, insérés: kihoRows.count },
           { table: "Kata", fichiers: catalog.katas.length, insérés: kataRows.count },
           {
             table: "KataSchool",

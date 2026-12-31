@@ -383,3 +383,54 @@ test("un ajout libre ne peut pas être sélectionné deux fois", () => {
     false,
   );
 });
+
+test("Les kiho gratuits, achats et ajouts libres partagent le même contrôle du budget et des doublons", () => {
+  const option = {
+    id: "air",
+    slug: "air",
+    name: "Poing de l’Air",
+    description: "Air",
+    ring: "AIR",
+    masteryLevel: 3,
+    type: "INTERNAL",
+    atemi: false,
+    source: { sourcebook: "Livre de base", page: 262 },
+  } as const;
+  const school = {
+    id: "temple",
+    slug: "temple",
+    types: ["MONK" as const],
+    kihoRules: { starting: 3, perAdditionalSchoolRank: 2, sourcePage: 231 },
+  };
+  const sheet: SheetDraftBase = {
+    ...base,
+    kihos: {
+      known: [],
+      optional: false,
+      friend: false,
+      catalog: [option],
+      steps: [{ school, insightRank: 1, schoolRank: 1 }],
+    },
+  };
+  const buy = { ...emptySheetDraft, kihos: [{ id: "air" }] };
+  assert.match(previewSheetDraft(sheet, buy).error ?? "", /XP insuffisants/);
+  const paid = previewSheetDraft(sheet, { ...buy, xp: 2 });
+  assert.equal(paid.error, undefined);
+  assert.equal(paid.remainingXp, 0);
+  assert.equal(paid.spentXp, 8);
+  assert.equal(paid.kihos.groups[0].remaining, 3);
+  const grant = { ...emptySheetDraft, kihos: [{ id: "air", insightRank: 1 }] };
+  const learned = previewSheetDraft(sheet, grant);
+  assert.equal(learned.error, undefined);
+  assert.equal(learned.remainingXp, 1);
+  assert.equal(learned.dirty, true);
+  assert.equal(learned.kihos.groups[0].remaining, 2);
+  const freeAdditions = [
+    { kind: "kiho" as const, id: "air", slug: "air", name: option.name, cost: 0 },
+  ];
+  assert(previewSheetDraft(sheet, { ...grant, freeAdditions }).error);
+  const free = previewSheetDraft(sheet, { ...emptySheetDraft, freeAdditions });
+  assert.equal(free.error, undefined);
+  assert.equal(free.kihos.groups[0].remaining, 3);
+  assert.equal(free.kihos.groups[0].options.length, 0);
+});

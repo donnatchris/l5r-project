@@ -6,7 +6,11 @@ import { z } from "zod";
 import type { KataOption, SpellOption } from "@/rules-engine/creation/character-catalog";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { loadKataCatalog, loadSpellCatalog } from "@/features/character-builder/catalog-service";
+import {
+  loadKihoCatalog,
+  loadKataCatalog,
+  loadSpellCatalog,
+} from "@/features/character-builder/catalog-service";
 import {
   addStartingSpellChoices,
   evaluateStartingSpellChoices,
@@ -81,6 +85,7 @@ export function sheetDraftBase(
     | "spentXp"
     | "draftTraining"
     | "rankPricingTraits"
+    | "kihoTraining"
     | "kataTraining"
     | "rankSpellTraining"
     | "techniqueTraining"
@@ -88,6 +93,7 @@ export function sheetDraftBase(
   catalog: DraftSkill[],
   kataCatalog: KataOption[] = [],
   spellCatalog: SpellOption[] = [],
+  kihoCatalog: Awaited<ReturnType<typeof loadKihoCatalog>> = [],
 ): SheetDraftBase {
   function tenths(score: Character["honor"]) {
     return score === null ? null : Math.round(score.toNumber() * 10);
@@ -111,6 +117,7 @@ export function sheetDraftBase(
       ...character.rankSpellTraining,
       catalog: spellCatalog,
     },
+    kihos: { ...character.kihoTraining, catalog: kihoCatalog },
     katas: character.kataTraining && {
       access: character.kataTraining,
       prerequisites: character.kataTraining,
@@ -152,7 +159,13 @@ export async function saveSheet(
         draft.katas?.length && character.kataTraining ? await loadKataCatalog(tx) : [];
       const spellCatalog =
         draft.rankSpells?.length || draft.startingSpells?.length ? await loadSpellCatalog(tx) : [];
-      const base = sheetDraftBase(character, catalog, kataCatalog, spellCatalog);
+      const base = sheetDraftBase(
+        character,
+        catalog,
+        kataCatalog,
+        spellCatalog,
+        draft.kihos?.length ? await loadKihoCatalog(tx) : [],
+      );
       const plan = previewSheetDraft(base, draft);
       if (plan.error !== undefined) throw new SheetEditError(plan.error);
       if (draft.techniques?.remove.some((rank) => rank > (character.summary?.insightRank ?? 1)))
@@ -248,6 +261,12 @@ export async function saveSheet(
         }),
       );
 
+      const kihos = plan.kihos.added.map(({ kiho, cost, ...grant }) => ({
+        ...grant,
+        characterId,
+        kihoId: kiho.id,
+        experienceEntryId: cost ? purchase(cost, kiho.name) : undefined,
+      }));
       const katas = plan.katas.map(({ id, name, masteryLevel }) => ({
         characterId,
         kataId: id,
@@ -260,6 +279,7 @@ export async function saveSheet(
           data: [...neededSkills].map((skillId) => ({ characterId, skillId })),
           skipDuplicates: true,
         });
+      if (kihos.length) await tx.characterKiho.createMany({ data: kihos });
       if (katas.length) await tx.characterKata.createMany({ data: katas });
       if (attributes.length) await tx.characterAttributePurchase.createMany({ data: attributes });
       if (skills.length) await tx.characterSkillPurchase.createMany({ data: skills });
@@ -351,6 +371,7 @@ export async function saveSheet(
             ...plan.rankSpells.added.map((s) => s.slug),
             ...(draft.startingSpells ?? []).map((s) => s.slug),
           ],
+          kiho: [...character.kihos.map((k) => k.id), ...kihos.map((k) => k.kihoId)],
           kata: [...character.kataIds, ...katas.map((k) => k.kataId)],
         };
         for (const kind of freeKindSchema.options) {
@@ -383,6 +404,15 @@ export async function saveSheet(
               data: purchases.map(({ id, experienceEntryId }) => ({
                 characterId,
                 spellId: id,
+                experienceEntryId,
+              })),
+            });
+          } else if (kind === "kiho") {
+            await tx.characterKiho.createMany({
+              data: purchases.map(({ id, experienceEntryId }) => ({
+                characterId,
+                kihoId: id,
+                origin: "FREE",
                 experienceEntryId,
               })),
             });
@@ -432,13 +462,14 @@ export async function saveSheet(
         const revised = await currentTraining(tx, characterId, snapshot);
         if (!revised) throw new SheetEditError("Les nouveaux rangs n’ont pas pu être vérifiés.");
         if (
-          (draft.rankSpells?.length ||
+          (draft.kihos?.length ||
+            draft.rankSpells?.length ||
             draft.techniques?.add.length ||
             draft.techniques?.remove.length) &&
           revised.insightRank !== plan.insight?.insightRank
         )
           throw new SheetEditError(
-            "Le rang recalculé ne correspond pas aux choix de sorts ou de techniques.",
+            "Le rang recalculé ne correspond pas aux choix de kiho, de sorts ou de techniques.",
           );
         if (
           [...plan.attributeEdits, ...plan.skillEdits].some(
@@ -607,6 +638,8 @@ export async function changeHealth(
     const data: Prisma.CharacterUpdateInput = { updatedAt: lock.updatedAt };
     if ("woundMultiplier" in request) {
       data.woundMultiplier = request.woundMultiplier;
+      if (request.allowOptionalKihos !== undefined)
+        data.allowOptionalKihos = request.allowOptionalKihos;
       if (request.allowFreeAdditions !== undefined)
         data.allowFreeAdditions = request.allowFreeAdditions;
     } else {

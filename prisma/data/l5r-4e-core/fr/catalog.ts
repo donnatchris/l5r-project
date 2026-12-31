@@ -4,6 +4,7 @@ import characterTraits from "./character-traits.json";
 import families from "./families.json";
 import familyProfiles from "./family-profiles.json";
 import kataSchools from "./kata-schools.json";
+import kihos from "./kihos.json";
 import katas from "./katas.json";
 import schoolAffiliations from "./school-affiliations.json";
 import schoolFamilyProfiles from "./school-family-profiles.json";
@@ -19,6 +20,7 @@ export const frenchCoreCatalog = parseCoreCatalog({
   familyProfiles,
   kataSchools,
   katas,
+  kihos,
   schoolAffiliations,
   schoolFamilyProfiles,
   schools,

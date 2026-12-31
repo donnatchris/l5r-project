@@ -1,3 +1,4 @@
+import { kihoRulesSchema } from "@/rules-engine/kihos";
 import { z } from "zod";
 
 import type { Prisma } from "@/generated/prisma/client";
@@ -224,6 +225,33 @@ export async function loadSpellCatalog(
   }));
 }
 
+export async function loadKihoCatalog(db: Prisma.TransactionClient = prisma) {
+  const rows = await db.kiho.findMany({
+    where: { sourcebook: { isCore: true } },
+    orderBy: [{ masteryLevel: "asc" }, orderByName],
+    select: {
+      ...identity,
+      ...printedSource,
+      description: true,
+      ring: true,
+      type: true,
+      masteryLevel: true,
+      atemi: true,
+    },
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    description: row.description,
+    ring: row.ring,
+    type: row.type,
+    masteryLevel: row.masteryLevel,
+    atemi: row.atemi,
+    source: source(row),
+  }));
+}
+
 export async function loadKataCatalog(
   db: Prisma.TransactionClient = prisma,
 ): Promise<CreationCatalog["katas"]> {
@@ -277,7 +305,7 @@ export async function loadKataCatalog(
 
 export async function loadTrainingOptions(origins: OriginCatalog, origin: OriginChoices) {
   const catalog = await loadCreationCatalog(origins, origin, { trainingOnly: true });
-  return catalog && { school: catalog.school, skills: catalog.skills };
+  return catalog && { school: catalog.school, skills: catalog.skills, kihos: catalog.kihos };
 }
 
 export async function loadCreationCatalog(
@@ -289,7 +317,7 @@ export async function loadCreationCatalog(
   if (selection.issues.length) return null;
   const schoolId = selection.school?.id;
   const schoolTypes = selection.school?.types ?? [];
-  const [school, schoolSkills, skills, traits, spells, katas] = await Promise.all([
+  const [school, schoolSkills, skills, traits, spells, katas, kihos] = await Promise.all([
     schoolId
       ? prisma.school.findUniqueOrThrow({
           where: { id: schoolId },
@@ -332,6 +360,7 @@ export async function loadCreationCatalog(
     trainingOnly ? [] : loadTraitCatalog(),
     !trainingOnly && schoolTypes.includes("SHUGENJA") ? loadSpellCatalog() : [],
     !trainingOnly && schoolTypes.includes("BUSHI") ? loadKataCatalog() : [],
+    schoolTypes.some((t) => ["MONK", "SHUGENJA", "NINJA"].includes(t)) ? loadKihoCatalog() : [],
   ]);
   const affinity = schoolAffinitySchema.safeParse(school?.affinityDeficiency);
   const affinityChoice = getSchoolAffinityChoice(school?.slug);
@@ -359,8 +388,10 @@ export async function loadCreationCatalog(
             affinity: affinity.data?.affinity ?? null,
             deficiency: affinity.data?.deficiency ?? null,
             affinityChoice,
+            kihoRules: kihoRulesSchema.nullish().parse(school.additionalOptions)?.kiho,
             additionalReview:
-              school.additionalOptions != null ||
+              (school.additionalOptions != null &&
+                Object.keys(school.additionalOptions).some((key) => key !== "kiho")) ||
               (school.affinityDeficiency != null && !affinity.success && !affinityChoice),
             prerequisitesReview: school.prerequisites != null && !selection.school?.roninEntry,
             equipment: { items: equipment.items, currency: equipment.currency ?? {} },
@@ -409,6 +440,7 @@ export async function loadCreationCatalog(
     })),
     traits,
     spells,
+    kihos,
     katas,
   };
 }

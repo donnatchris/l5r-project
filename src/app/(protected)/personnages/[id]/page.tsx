@@ -2,7 +2,11 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { loadKataCatalog, loadSpellCatalog } from "@/features/character-builder/catalog-service";
+import {
+  loadKihoCatalog,
+  loadKataCatalog,
+  loadSpellCatalog,
+} from "@/features/character-builder/catalog-service";
 import { remainingStartingSpellChoices } from "@/rules-engine/creation/character-rules";
 import { readCharacter } from "@/features/character-builder/character-service";
 import styles from "@/features/character-sheet/character-sheet.module.css";
@@ -44,13 +48,16 @@ async function SheetContent({ params, searchParams }: PageProps<"/personnages/[i
     ...display
   } = character;
   const starting = display.startingSpells;
-  const [catalog, spellCatalog, kataCatalog, questions, query] = await Promise.all([
+  const [catalog, spellCatalog, kataCatalog, kihoCatalog, questions, query] = await Promise.all([
     draftTraining ? sheetSkillOptions() : [],
     display.rankSpellTraining ||
     (starting && remainingStartingSpellChoices(starting.school.spellRules, starting.choices))
       ? loadSpellCatalog()
       : [],
     display.kataTraining ? loadKataCatalog() : [],
+    display.kihoTraining.steps.some(({ school }) => school.kihoRules || display.allowOptionalKihos)
+      ? loadKihoCatalog()
+      : [],
     prisma.characterQuestion.findMany({
       select: { position: true, title: true, description: true },
       orderBy: { position: "asc" },
@@ -67,6 +74,7 @@ async function SheetContent({ params, searchParams }: PageProps<"/personnages/[i
       status,
       draftTraining,
       rankPricingTraits,
+      kihoTraining: display.kihoTraining,
       kataTraining: display.kataTraining,
       rankSpellTraining: display.rankSpellTraining,
       techniqueTraining: display.techniqueTraining,
@@ -76,6 +84,7 @@ async function SheetContent({ params, searchParams }: PageProps<"/personnages/[i
     catalog,
     kataCatalog,
     spellCatalog,
+    kihoCatalog,
   );
   return (
     <CharacterSheet

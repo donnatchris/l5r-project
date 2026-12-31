@@ -1,5 +1,6 @@
 "use client";
 
+import { kihoDetails } from "./kiho-picker";
 import { BookOpen, Plus, ScrollText, Swords, TriangleAlert } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -28,11 +29,13 @@ import type { useSheetEditor } from "./sheet-editor";
 
 const kinds = [
   { kind: "spell", label: "Sort", icon: ScrollText, title: "Choisir un sort" },
+  { kind: "kiho", label: "Kiho", icon: BookOpen, title: "Choisir un kiho" },
   { kind: "kata", label: "Kata", icon: Swords, title: "Choisir un kata" },
   { kind: "technique", label: "Technique", icon: BookOpen, title: "Choisir une technique" },
 ] as const;
 
 function details(item: Exclude<FreeOption, { kind: "spell" }>) {
+  if (item.kind === "kiho") return kihoDetails(item);
   if (item.kind === "technique") return item.schoolName + (item.rank ? " · Rang " + item.rank : "");
   return ringLabels[item.ring] + " · Maîtrise " + item.masteryLevel;
 }
@@ -225,7 +228,7 @@ export function FreePicker({
                 Quelle capacité souhaitez-vous ajouter à la fiche ?
               </DialogDescription>
             </DialogHeader>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               {kinds.map((entry) => (
                 <button
                   key={entry.kind}
@@ -252,10 +255,10 @@ export function FreePicker({
                 prérequis
               </DialogTitle>
               <DialogDescription className="mt-2 text-base leading-relaxed">
-                Vous pouvez ajouter des sorts, des katas ou des techniques normalement inaccessibles
-                à votre personnage. Le rang, l’école et les autres prérequis ne sont pas vérifiés.
-                Le coût proposé est modifiable. Les XP seront déduits à l’enregistrement de la
-                fiche.
+                Vous pouvez ajouter des sorts, des katas, des kiho ou des techniques normalement
+                inaccessibles à votre personnage. Le rang, l’école et les autres prérequis ne sont
+                pas vérifiés. Le coût proposé est modifiable. Les XP seront déduits à
+                l’enregistrement de la fiche.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>

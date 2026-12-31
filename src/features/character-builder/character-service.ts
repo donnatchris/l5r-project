@@ -1,3 +1,4 @@
+import { kihoRulesSchema } from "@/rules-engine/kihos";
 import { randomUUID } from "node:crypto";
 
 import { z } from "zod";
@@ -170,6 +171,7 @@ const sheetSchoolFields = {
   slug: true,
   name: true,
   types: true,
+  additionalOptions: true,
   affinityDeficiency: true,
   startingSpells: true,
   affiliations: { where: { kind: "LISTED" }, select: { affiliationId: true } },
@@ -288,6 +290,7 @@ export async function readCharacter(
       status: true,
       wounds: true,
       woundMultiplier: true,
+      allowOptionalKihos: true,
       allowFreeAdditions: true,
       campaign: { select: { woundMultiplier: true } },
       voidPoints: true,
@@ -340,6 +343,23 @@ export async function readCharacter(
         },
       },
       spellSlotUses: { select: { ring: true, position: true }, orderBy: { position: "asc" } },
+      kihos: {
+        select: {
+          origin: true,
+          kihoId: true,
+          insightRank: true,
+          kiho: {
+            select: {
+              ...paginatedEntryFields,
+              ring: true,
+              type: true,
+              masteryLevel: true,
+              atemi: true,
+              slug: true,
+            },
+          },
+        },
+      },
       katas: { select: { kata: { select: paginatedEntryFields } } },
       equipment: { select: { name: true, quantity: true } },
       resources: { select: { name: true, amount: true } },
@@ -355,6 +375,7 @@ export async function readCharacter(
     experienceEntries,
     spells,
     spellSlotUses,
+    kihos,
     katas,
     resources,
     rulesSnapshot,
@@ -372,7 +393,7 @@ export async function readCharacter(
   );
   const activeTraits = traitSelections.filter(({ experienceEntry }) => !experienceEntry?.refund);
   const selectedEffects = traitEffectsOf(
-    traitSelections.map(({ trait, choices }) => ({
+    activeTraits.map(({ trait, choices }) => ({
       trait: {
         slug: trait.slug,
         effects: traitEffectsSchema.nullable().safeParse(trait.effects).data ?? undefined,
@@ -562,6 +583,23 @@ export async function readCharacter(
   return {
     ...identity,
     techniqueTraining,
+    kihos: kihos.map(({ kiho }) => ({ ...kiho, ...paginatedReference(kiho) })),
+    kihoTraining: {
+      optional: character.allowOptionalKihos,
+      friend: selectedEffects.kihoRate,
+      known: kihos.map(({ kiho, ...entry }) => ({ ...entry, ring: kiho.ring })),
+      steps: steps.map(({ school, schoolRank, insightRank }, index) => ({
+        school: {
+          id: school.id,
+          slug: school.slug,
+          types: school.types,
+          kihoRules: kihoRulesSchema.nullish().parse(school.additionalOptions)?.kiho,
+        },
+        schoolRank,
+        insightRank,
+        until: index ? steps[index - 1].insightRank : pending?.nextInsightRank,
+      })),
+    },
     rankSpellTraining:
       spellSteps.length && snapshot.data
         ? {
@@ -677,7 +715,16 @@ export async function readCharacter(
     disadvantageCredit: experienceEntries
       .filter(({ phase, kind }) => phase === "CREATION" && kind === "DISADVANTAGE_CREDIT")
       .reduce((total, { amount }) => total + amount, 0),
-    sources,
+    sources: [
+      ...sources,
+      ...kihos
+        .filter(({ origin }) => origin === "RANK" || origin === "PURCHASE")
+        .flatMap(({ kiho }) =>
+          sources.some((s) => s.name === kiho.name)
+            ? []
+            : [{ name: kiho.name, ...printedSourceReference(kiho) }],
+        ),
+    ],
     references: {
       skills: skillReferences,
       techniques: referenceIndex(techniqueRows, (entry) => ({
@@ -732,6 +779,7 @@ function buildFinalData(
     ...(catalog.school ? [catalog.school, ...catalog.school.techniques] : []),
     ...result.pricedTraits.map(({ trait }) => trait),
     ...result.spells,
+    ...result.kihos.added.map(({ kiho }) => kiho),
     ...result.katas,
   ].map(({ name, source }) => ({ name, ...source }));
   return finalSnapshotSchema.parse({
@@ -803,6 +851,12 @@ async function writeFinalizedCharacter(
         trait.kind === "ADVANTAGE" ? recordExperience("PURCHASE", -points, trait.name) : undefined,
     }),
   );
+  const newKihos = result.kihos.added.map(({ kiho, cost, ...grant }) => ({
+    ...grant,
+    characterId,
+    kihoId: kiho.id,
+    experienceEntryId: cost ? recordExperience("PURCHASE", -cost, kiho.name) : undefined,
+  }));
   const newKatas = result.katas.map(({ id, masteryLevel, name }) => ({
     characterId,
     kataId: id,
@@ -817,6 +871,7 @@ async function writeFinalizedCharacter(
   await tx.characterSkillEmphasis.createMany({ data: newEmphases });
   await tx.characterAttributePurchase.createMany({ data: newAttributes });
   await tx.characterTraitSelection.createMany({ data: newTraits });
+  if (newKihos.length) await tx.characterKiho.createMany({ data: newKihos });
   await tx.characterKata.createMany({ data: newKatas });
 
   const schoolId = result.origin.school?.id;
@@ -919,6 +974,7 @@ export async function saveCharacter(ownerId: string, request: SaveRequest) {
       ...references,
       campaignId: draft.campaignId || null,
       woundMultiplier: draft.woundMultiplier ?? null,
+      allowOptionalKihos: draft.allowOptionalKihos ?? false,
       allowFreeAdditions: draft.allowFreeAdditions ?? false,
       name: draft.name || null,
       notes: draft.notes || null,

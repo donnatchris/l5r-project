@@ -1,3 +1,4 @@
+import { planKihos, kihoChoiceSchema, type KihoTraining } from "../kihos";
 import { z } from "zod";
 
 import {
@@ -35,7 +36,7 @@ export function questionAnswerLimit(savedAnswer?: string) {
   return Math.max(questionAnswerMaxLength, savedAnswer?.length ?? 0);
 }
 
-export const freeKindSchema = z.enum(["spell", "kata", "technique"]);
+export const freeKindSchema = z.enum(["spell", "kata", "technique", "kiho"]);
 export type FreeKind = z.infer<typeof freeKindSchema>;
 // Editable suggestions for manual purchases, independent of normal progression.
 export function suggestedFreeCost(item: { rank: number | null } | { masteryLevel: number }) {
@@ -63,6 +64,7 @@ export const sheetDraftSchema = z.strictObject({
   attributes: z.partialRecord(z.enum(Attribute), z.int().min(2).max(10)),
   skills: z.record(key, z.int().min(0).max(10)),
   freeAdditions: z.array(freeAdditionSchema).max(150).optional(),
+  kihos: z.array(kihoChoiceSchema).max(44).optional(),
   rankSpells: z.array(rankSpellSchema).max(150).optional(),
   techniques: techniqueEditsSchema.optional(),
   katas: z.array(key).max(50).optional(),
@@ -121,6 +123,7 @@ export type SheetDraftBase = {
   remainingXp: number;
   spentXp: number | null;
   traits: Parameters<typeof getAttributeRankCost>[2];
+  kihos?: KihoTraining;
   rankSpells?: RankSpellTraining;
   techniques?: TechniqueTraining;
   katas?: {
@@ -266,14 +269,14 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
       katas.reduce((cost, kata) => cost + kata.masteryLevel, 0) +
       free.reduce((total, item) => total + item.cost, 0),
   );
-  const remainingXp = base.remainingXp + draft.xp - spent;
-  if (free.length && remainingXp < 0)
+  const beforeKihos = base.remainingXp + draft.xp - spent;
+  if (free.length && beforeKihos < 0)
     return { error: "XP insuffisants pour les ajouts libres." } as const;
-  if (katas.length && remainingXp < 0)
+  if (katas.length && beforeKihos < 0)
     return {
       error: "Le budget d’expérience est insuffisant pour les katas sélectionnés.",
     } as const;
-  const spentXp = base.spentXp === null ? null : base.spentXp + spent;
+
   const correction = rankEdits.some(({ correction }) => correction !== null);
   const name = draft.name?.trim();
   const nameChange = name !== undefined && name !== (base.name ?? "") ? name : undefined;
@@ -293,11 +296,13 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
   if (
     new Set(free.map((item) => item.kind + ":" + item.id)).size !== free.length ||
     free.some((item) =>
-      item.kind === "kata"
-        ? draft.katas?.includes(item.id)
-        : item.kind === "technique"
-          ? draft.techniques?.add.some((t) => t.id === item.id)
-          : draft.startingSpells?.some((s) => s.slug === item.slug),
+      item.kind === "kiho"
+        ? draft.kihos?.some((k) => k.id === item.id)
+        : item.kind === "kata"
+          ? draft.katas?.includes(item.id)
+          : item.kind === "technique"
+            ? draft.techniques?.add.some((t) => t.id === item.id)
+            : draft.startingSpells?.some((s) => s.slug === item.slug),
     )
   ) {
     return { error: "Cet élément est déjà sélectionné." } as const;
@@ -309,6 +314,7 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
     answerChanges.length > 0 ||
     draft.xp !== 0 ||
     Boolean(
+      draft.kihos?.length ||
       draft.rankSpells?.length ||
       draft.startingSpells?.length ||
       draft.techniques?.add.length ||
@@ -343,16 +349,30 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
     skills: acquired,
   });
   if (techniques.error !== undefined) return { error: techniques.error } as const;
+  const paths = techniques.learned.filter((t) => t.path).map((t) => t.insightRank);
+  const kihos = planKihos(
+    base.kihos,
+    rings,
+    insight?.insightRank ?? 1,
+    draft.kihos,
+    paths,
+    free.filter((f) => f.kind === "kiho").map((f) => f.id),
+  );
+  if (kihos.error) return { error: kihos.error } as const;
+  const remainingXp = beforeKihos - kihos.cost;
+  if (kihos.cost && remainingXp < 0) return { error: "XP insuffisants pour ces kiho." } as const;
+  const spentXp = base.spentXp === null ? null : base.spentXp + spent + kihos.cost;
   const rankSpells = planRankSpells(
     base.rankSpells,
     insight?.insightRank ?? 1,
-    techniques.learned.filter((t) => t.path).map((t) => t.insightRank),
+    paths,
     draft.rankSpells ?? [],
     [...(draft.startingSpells?.map((s) => s.slug) ?? []), ...freeSpells],
     social.honor,
   );
   if (rankSpells.error !== undefined) return { error: rankSpells.error } as const;
   return {
+    kihos,
     rankSpells,
     techniques,
     nameChange,

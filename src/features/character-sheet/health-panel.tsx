@@ -45,6 +45,7 @@ function useHealthForm(id: string, close?: () => void) {
         ? { lost: Number(data.get("lost")), healed: Number(data.get("healed")) }
         : {
             woundMultiplier: value === "" ? null : Number(value),
+            allowOptionalKihos: data.has("allowOptionalKihos"),
             allowFreeAdditions: data.has("allowFreeAdditions"),
           },
     );
@@ -70,12 +71,14 @@ function useHealthForm(id: string, close?: () => void) {
 }
 
 export function SheetSettings({
+  allowOptionalKihos,
   allowFreeAdditions,
   id,
   override,
   campaign,
   disabled,
 }: Pick<HealthProps, "id" | "override" | "campaign" | "disabled"> & {
+  allowOptionalKihos: boolean;
   allowFreeAdditions: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -105,7 +108,11 @@ export function SheetSettings({
           if (pending) event.preventDefault();
         }}
       >
-        <form key={`${override}-${allowFreeAdditions}`} onSubmit={submit} className="grid gap-4">
+        <form
+          key={`${override}-${allowOptionalKihos}-${allowFreeAdditions}`}
+          onSubmit={submit}
+          className="grid gap-4"
+        >
           <h2 id="health-config-title" className={cinzel.className + " text-lg"}>
             Configuration
           </h2>
@@ -122,6 +129,17 @@ export function SheetSettings({
           </label>
           <small>Ce réglage concerne uniquement cette fiche. Les PV perdus sont conservés.</small>
 
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1 accent-primary"
+              name="allowOptionalKihos"
+              defaultChecked={allowOptionalKihos}
+              disabled={pending || disabled}
+            />{" "}
+            Autoriser les kiho hors Confrérie (autres moines, shugenja et ninjas mystiques avec
+            accord du MJ)
+          </label>
           <FreeAdditionsField
             name="allowFreeAdditions"
             defaultChecked={allowFreeAdditions}

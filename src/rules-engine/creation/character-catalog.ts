@@ -101,6 +101,7 @@ export type CreationCatalog = {
         types: SchoolType[];
         affiliationIds: string[];
         source: Source;
+        kihoRules?: import("../kihos").KihoRules;
         spellRules?: StartingSpells;
         affinity: Ring | null;
         deficiency: Ring | null;
@@ -117,5 +118,6 @@ export type CreationCatalog = {
   skills: SkillOption[];
   traits: TraitOption[];
   spells: SpellOption[];
+  kihos?: import("../kihos").KihoOption[];
   katas: KataOption[];
 };

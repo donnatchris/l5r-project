@@ -44,7 +44,7 @@ pnpm lint
 pnpm typecheck
 ```
 
-Le [seed](../seed.ts) importe les douze fichiers de `l5r-4e-core/fr/`, y compris les sorts, les katas, leurs liens avec les écoles, les avantages et les désavantages. Le [chargeur français](l5r-4e-core/fr/catalog.ts) exige les douze fichiers. Les slugs des attributions de sorts sont résolus dans le catalogue français.
+Le [seed](../seed.ts) importe les treize fichiers de `l5r-4e-core/fr/`, y compris les sorts, les kiho, les katas, leurs liens avec les écoles, les avantages et les désavantages. Le [chargeur français](l5r-4e-core/fr/catalog.ts) exige les treize fichiers. Les slugs des attributions de sorts sont résolus dans le catalogue français.
 
 Pour une base dont l’historique est géré par ces migrations, appliquer les migrations puis lancer le seed. Les deux commandes ciblent la base configurée par `DATABASE_URL`.
 
@@ -54,3 +54,7 @@ pnpm exec prisma db seed --config prisma7.config.ts
 ```
 
 L’import s’exécute dans une transaction. Il affiche pour chaque table le nombre de fiches du fichier et le nombre réellement inséré. Le seed charge aussi les compétences du livre de base et reprend les octrois et prérequis de compétences des écoles existantes dans la même transaction. Une relance préserve les fiches déjà présentes et les relations déjà reprises. Pour traduire des fiches VO déjà importées ou appliquer une correction à des données existantes, préparer une mise à jour ciblée.
+
+## Kiho
+
+Après la migration `9_zzz_kihos`, utiliser `pnpm db:seed` pour le catalogue complet ou `pnpm db:seed:kihos` pour compléter un catalogue français existant. Le second script vérifie les 44 entrées sans écraser une fiche divergente.

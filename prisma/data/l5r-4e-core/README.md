@@ -15,6 +15,7 @@ See the [catalog data guide](../README.md) for conventions when adding sources a
 | `school-family-profiles.json` | `SchoolFamilyProfile` |   79 |
 | `techniques.json`             | `Technique`           |  270 |
 | `spells.json`                 | `Spell`               |  216 |
+| `kihos.json`                     | `Kiho`           |   44 |
 | `katas.json`                  | `Kata`                |   17 |
 | `kata-schools.json`           | `KataSchool`          |   33 |
 | `character-traits.json`       | `CharacterTrait`      |  131 |
@@ -57,3 +58,9 @@ pnpm typecheck
 - Le moteur applique les bonus de Réputation de Courtisan et d’Étiquette (pp. 135–136). Les capacités contextuelles restent consultables. La maîtrise générale du rang 10 et les règles générales de spécialisation sont définies une seule fois (p. 133).
 
 [Le chargeur](skill-catalog.ts) convertit les anciens octrois et prérequis EN/FR vers les références du catalogue et valide les choix ouverts avec Zod. [Le seed](../../seed.ts) reprend les écoles déjà en base dans une transaction. Il vérifie leurs données héritées avant d’écrire, et conserve les données normalisées lors des relances. Les champs historiques restent disponibles pour la traçabilité. Les lectures du builder passent par les relations et les critères validés dans [le module de lecture](../../../src/lib/skill-catalog.ts).
+
+## Kiho
+
+[Original entries](kihos.md) and [French translations](fr/kihos.md) follow printed pp. 262–267. Atemi is independent of type. The Great Silence uses its Mystical entry on p. 262 despite the Martial example on p. 261.
+
+The six Brotherhood schools use `additionalOptions.kiho` (pp. 231–233). The Seven Thunders bonus is applied to school rank for the initial element, reconciling pp. 232 and 261. Deferred grants use current rings and the granting school rank. The optional sidebar on p. 266 takes precedence over p. 261 for other monks. Their ×1.5 price is rounded up by project convention. Friend of the Brotherhood (p. 149) affects price only.

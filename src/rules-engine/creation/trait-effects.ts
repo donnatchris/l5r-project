@@ -56,6 +56,7 @@ export function traitEffectIssue(selected: SelectedTrait, others: readonly Selec
 export function traitEffectsOf(selections: readonly SelectedTrait[]) {
   const effects = {
     statusDelta: 0,
+    kihoRate: false,
     weaknesses: [] as z.infer<typeof weaknessAttributeSchema>[],
     equipment: [] as string[],
     freeSkills: [] as string[],
@@ -63,6 +64,7 @@ export function traitEffectsOf(selections: readonly SelectedTrait[]) {
   };
   for (const selected of selections) {
     for (const effect of activeTraitEffects(selected)) {
+      if (effect.kind === "KIHO_RATE") effects.kihoRate = true;
       if (effect.kind === "STATUS") effects.statusDelta += effect.delta;
       if (effect.kind === "FREE_SKILL_RANK") effects.freeSkills.push(effect.skillSlug);
       if (effect.kind === "EQUIPMENT") effects.equipment.push(effect.name);

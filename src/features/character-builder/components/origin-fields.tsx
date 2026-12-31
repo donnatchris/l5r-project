@@ -64,6 +64,7 @@ export function OriginFields({
     const training = getTrainingKey(next);
     if (getTrainingKey(draft) !== training) {
       setValue("trainingKey", training, { shouldDirty: true });
+      setValue("kihos", [], { shouldDirty: true });
       setValue("schoolSkills", {}, { shouldDirty: true });
       setValue("equipment", {}, { shouldDirty: true });
       setValue("affinity", "", { shouldDirty: true });

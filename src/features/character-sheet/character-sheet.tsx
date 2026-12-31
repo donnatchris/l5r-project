@@ -56,6 +56,7 @@ import styles from "./character-sheet.module.css";
 import { RankSpellPicker } from "./rank-spell-picker";
 import { StartingSpellPicker } from "./starting-spell-picker";
 import { FreePicker } from "./free-picker";
+import { KihoPicker, kihoDetails } from "./kiho-picker";
 import { KataPicker } from "./kata-picker";
 import { TechniquePicker } from "./technique-picker";
 import { PrintButton } from "./print-button";
@@ -262,6 +263,7 @@ export function CharacterSheet({
 						<Dices size={19} aria-hidden="true" />
 					</DiceRoller>
 					<SheetSettings
+						allowOptionalKihos={character.allowOptionalKihos}
 						allowFreeAdditions={character.allowFreeAdditions}
 						id={id}
 						override={character.woundMultiplier}
@@ -275,6 +277,7 @@ export function CharacterSheet({
 							editor={editor}
 							known={{
 								technique: [...character.startingTechniqueIds, ...(editor.techniques?.learned ?? []).map(t => t.id)],
+								kiho: [...character.kihos.map(k => k.id), ...editor.kihoChoices.map(k => k.id)],
 								kata: [...character.kataIds, ...(preview?.katas ?? []).map(k => k.id)],
 								spell: [...character.spells, ...(editor.rankSpells?.added ?? []), ...(editor.startingSpells ?? [])].map(s => s.slug),
 							}}
@@ -547,6 +550,23 @@ export function CharacterSheet({
 							)}
 						</LedgerSection>
 					</div>
+
+					<LedgerSection title="Kiho">
+						{character.kihos.length ? (
+							<EntryList entries={character.kihos.map(k => ({ name: k.name, variant: kihoDetails(k), reference: k }))} />
+						) : <p className={styles.muted}>Aucun kiho acquis.</p>}
+						{editor.kihos && (
+							<div className={styles.sectionActions}>
+								<KihoPicker
+									plan={editor.kihos}
+									choices={editor.kihoChoices}
+									remainingXp={remainingXp}
+									pending={editor.pending}
+									onChange={editor.chooseKihos}
+								/>
+							</div>
+						)}
+					</LedgerSection>
 
 					<SpellSection id={id} character={character} summary={summary} disabled={editor.pending}>
 						<RankSpellPicker editor={editor} />

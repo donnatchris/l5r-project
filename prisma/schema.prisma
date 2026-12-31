@@ -217,6 +217,7 @@ model Sourcebook {
     schoolLinks    SchoolAffiliation[]
     techniques     Technique[]
     spells         Spell[]
+    kihos          Kiho[]
     katas          Kata[]
     characterTraits CharacterTrait[]
 
@@ -365,6 +366,7 @@ model School {
 
     affiliations SchoolAffiliation[]
     techniques   Technique[]
+    kihos        CharacterKiho[]
     kataLinks    KataSchool[]
     skillGrants  SchoolStartingSkill[]
     skillRequirements SchoolSkillRequirement[]
@@ -579,6 +581,59 @@ model Spell {
     @@index([tradition, masteryLevel])
 }
 
+enum KihoType {
+    INTERNAL
+    MARTIAL
+    MYSTICAL
+    KHARMIC
+}
+
+enum KihoOrigin {
+    CREATION
+    RANK
+    PURCHASE
+    FREE
+}
+
+model Kiho {
+    id              String           @id @default(cuid())
+    slug            String           @unique
+    name            String
+    description     String
+    ring            Ring
+    masteryLevel    Int
+    type            KihoType
+    atemi           Boolean
+    sourcebookId    String
+    sourcePageStart Int
+    sourcePageEnd   Int?
+    sourcebook      Sourcebook       @relation(fields: [sourcebookId], references: [id])
+    createdAt       DateTime         @default(now())
+    updatedAt       DateTime         @updatedAt
+    characterKihos CharacterKiho[]
+
+    @@index([sourcebookId])
+    @@index([ring, masteryLevel])
+}
+
+model CharacterKiho {
+    characterId       String
+    kihoId            String
+    origin            KihoOrigin
+    schoolId          String?
+    school            School? @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+    schoolRank        Int?
+    insightRank       Int?
+    experienceEntryId String?
+    character         Character                 @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    kiho              Kiho                      @relation(fields: [kihoId], references: [id], onDelete: Restrict)
+    experienceEntry   CharacterExperienceEntry? @relation(fields: [characterId, experienceEntryId], references: [characterId, id], onDelete: NoAction, onUpdate: NoAction)
+
+    @@id([characterId, kihoId])
+    @@unique([characterId, experienceEntryId])
+    @@index([kihoId])
+}
+
 model Kata {
     id              String           @id @default(cuid())
     slug            String           @unique
@@ -704,6 +759,7 @@ model Character {
     woundMultiplier Int?
     voidPoints Int?
     currentInitiative Int?
+    allowOptionalKihos Boolean @default(false)
     allowFreeAdditions Boolean @default(false)
 
     attributePurchases CharacterAttributePurchase[]
@@ -713,6 +769,7 @@ model Character {
     schoolSteps        CharacterSchoolStep[]
     spells             CharacterSpell[]
     spellSlotUses      CharacterSpellSlotUse[]
+    kihos              CharacterKiho[]
     katas              CharacterKata[]
     equipment          CharacterEquipment[]
     resources          CharacterResource[]
@@ -771,6 +828,7 @@ model CharacterExperienceEntry {
     skillEmphasis     CharacterSkillEmphasis?
     traitSelection    CharacterTraitSelection?
     spell             CharacterSpell?
+    kiho              CharacterKiho?
     kata              CharacterKata?
 
     @@unique([characterId, id])

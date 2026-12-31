@@ -1,3 +1,4 @@
+import { planKihos, startingKihoTraining } from "../kihos";
 import { Attribute, Ring } from "@/generated/prisma/enums";
 import { getSpellAffinityModifier, resolveSpellAffinity } from "../spell-rules";
 import type {
@@ -49,6 +50,20 @@ export const ringTraits = {
   FIRE: ["AGILITY", "INTELLIGENCE"],
   WATER: ["STRENGTH", "PERCEPTION"],
 } as const;
+
+// Core p. 231. The Brotherhood starts with Void 3 before purchases.
+export function startingAttributes(
+  family: Attribute | null | undefined,
+  school?: Pick<NonNullable<CreationCatalog["school"]>, "bonus" | "kihoRules"> | null,
+) {
+  const attributes = Object.fromEntries(Object.values(Attribute).map((a) => [a, 2])) as Record<
+    Attribute,
+    number
+  >;
+  if (school?.kihoRules) attributes.VOID = 3;
+  for (const bonus of [family, school?.bonus]) if (bonus) attributes[bonus]++;
+  return attributes;
+}
 
 export function getRings(attributes: Readonly<Record<Attribute, number>>) {
   return {
@@ -583,12 +598,7 @@ export function evaluateCreation(
     pricedTraits.map(({ trait, points }) => ({ kind: trait.kind, points })),
     disadvantageCreditLimit,
   );
-  const attributes = Object.fromEntries(
-    Object.values(Attribute).map((attribute) => [attribute, 2]),
-  ) as Record<Attribute, number>;
-  for (const bonus of [origin.family?.bonus, school?.bonus]) {
-    if (bonus) attributes[bonus]++;
-  }
+  const attributes = startingAttributes(origin.family?.bonus, school);
   const attributePurchases: {
     attribute: Attribute;
     fromRank: number;
@@ -614,6 +624,13 @@ export function evaluateCreation(
     attributes[attribute] = target;
   }
   const rings = getRings(attributes);
+  const kihos = planKihos(
+    startingKihoTraining(school, catalog.kihos, draft.allowOptionalKihos, effects.kihoRate),
+    rings,
+    1,
+    draft.kihos,
+  );
+  if (kihos.error) issues.push(kihos.error);
   const kataContext = school
     ? {
         schoolId: school.id,
@@ -650,6 +667,7 @@ export function evaluateCreation(
     (draft.path === "RONIN_WITHOUT_SCHOOL" ? 25 : draft.path === "RONIN_PATH" ? 10 : 0);
   const spent =
     traitExperience.spent +
+    kihos.cost +
     katas.reduce((sum, kata) => sum + kata.masteryLevel, 0) +
     [...attributePurchases, ...skillPurchases, ...emphasisPurchases].reduce(
       (sum, purchase) => sum + purchase.cost,
@@ -686,6 +704,7 @@ export function evaluateCreation(
     spells: spells.spells,
     katas,
     eligibleKatas,
+    kihos,
     honor,
     status: (traitSlugs.includes("social-disadvantage") ? 0 : 1) + effects.statusDelta,
     glory: 1 + Number(traitSlugs.includes("fame")),

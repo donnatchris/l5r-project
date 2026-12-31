@@ -5,7 +5,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { loadSchoolSkills } from "@/lib/skill-catalog";
 import { traitEffectsSchema } from "@/rules-engine/creation/catalog-schemas";
-import { getRings } from "@/rules-engine/creation/character-rules";
+import { kihoRulesSchema } from "@/rules-engine/kihos";
+import { getRings, startingAttributes } from "@/rules-engine/creation/character-rules";
 import { traitValuesSchema } from "@/rules-engine/creation/character-schema";
 import { matchesSkillFilter } from "@/rules-engine/creation/skill-rules";
 import {
@@ -68,6 +69,7 @@ export async function currentTraining(
       familyProfile: { select: { bonus: true } },
       initialSchool: {
         select: {
+          additionalOptions: true,
           bonus: true,
           startingSkillChoices: true,
           skillGrants: { select: { position: true, skillId: true, rank: true } },
@@ -184,11 +186,21 @@ export async function currentTraining(
     };
   });
 
+  // Keep the historical base of older sheets, including individually paid Void ranks.
+  const legacyVoid =
+    summary.rings.VOID < 3 ||
+    character.attributePurchases.some((p) => p.attribute === "VOID" && p.fromRank === 2);
+  const minima = startingAttributes(
+    character.familyProfile?.bonus,
+    school && {
+      bonus: school.bonus,
+      kihoRules: legacyVoid
+        ? undefined
+        : kihoRulesSchema.nullish().parse(school.additionalOptions)?.kiho,
+    },
+  );
   const attributes = Object.values(Attribute).map((attribute) => {
-    const minimum =
-      2 +
-      Number(character.familyProfile?.bonus === attribute) +
-      Number(school?.bonus === attribute);
+    const minimum = minima[attribute];
     return {
       attribute,
       ...trainingRank(

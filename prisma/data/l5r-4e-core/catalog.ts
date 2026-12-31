@@ -8,6 +8,7 @@ import {
   CharacterTraitSubtype,
   FamilyKind,
   KataSchoolAccess,
+  KihoType,
   Ring,
   SchoolAffiliationKind,
   SchoolCategory,
@@ -26,6 +27,7 @@ import characterTraits from "./character-traits.json";
 import families from "./families.json";
 import familyProfiles from "./family-profiles.json";
 import kataSchools from "./kata-schools.json";
+import kihos from "./kihos.json";
 import katas from "./katas.json";
 import schoolAffiliations from "./school-affiliations.json";
 import schoolFamilyProfiles from "./school-family-profiles.json";
@@ -176,6 +178,7 @@ const originalFiles = {
   familyProfiles,
   kataSchools,
   katas,
+  kihos,
   schoolAffiliations,
   schoolFamilyProfiles,
   schools,
@@ -267,6 +270,22 @@ export function parseCoreCatalog(
       )
       .parse(files.techniques),
     spells: z.array(spellSchema).parse(files.spells),
+    kihos: z
+      .array(
+        z.strictObject({
+          ...identity,
+          description: text,
+          sourcebookId: key,
+          sourcePageStart: page,
+          sourcePageEnd: page.optional(),
+          ring: z.enum(Ring),
+          type: z.enum(KihoType),
+          atemi: z.boolean(),
+          masteryLevel: count,
+        }),
+      )
+      .length(44)
+      .parse(files.kihos),
     katas: z.array(kataSchema).parse(files.katas),
     kataSchools: z.array(z.strictObject({ kataId: key, schoolId: key })).parse(files.kataSchools),
     characterTraits: z.array(characterTraitSchema).parse(files.characterTraits),
@@ -280,6 +299,7 @@ export function parseCoreCatalog(
     schoolFamilyProfiles: Prisma.SchoolFamilyProfileCreateManyInput[];
     techniques: Prisma.TechniqueCreateManyInput[];
     spells: Prisma.SpellCreateManyInput[];
+    kihos: Prisma.KihoCreateManyInput[];
     katas: Prisma.KataCreateManyInput[];
     kataSchools: Prisma.KataSchoolCreateManyInput[];
     characterTraits: Prisma.CharacterTraitCreateManyInput[];
@@ -293,6 +313,7 @@ export function parseCoreCatalog(
     catalog.schools,
     catalog.techniques,
     catalog.spells,
+    catalog.kihos,
     catalog.katas,
     catalog.characterTraits,
   ]) {
@@ -384,6 +405,11 @@ export function parseCoreCatalog(
   const traitSlugs = new Set(catalog.characterTraits.map(({ slug }) => slug));
   const affiliationSlugs = new Set(catalog.affiliations.map(({ slug }) => slug));
 
+  for (const row of catalog.kihos) {
+    requireReference(sourcebookIds, row.sourcebookId, "sourcebook");
+    if ((row.sourcePageEnd ?? row.sourcePageStart) < row.sourcePageStart)
+      throw new Error("Invalid kiho pages: " + row.slug);
+  }
   for (const row of [...catalog.spells, ...catalog.katas, ...catalog.characterTraits]) {
     requireReference(sourcebookIds, row.sourcebookId, "sourcebook");
     if (row.sourcePageEnd !== undefined && row.sourcePageEnd < row.sourcePageStart) {
