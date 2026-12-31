@@ -1,3 +1,5 @@
+import { freeCatalog } from "./free-catalog";
+import { adjustWounds, type HealthChange } from "@/rules-engine/wounds";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
@@ -20,6 +22,7 @@ import {
   getSpellSlotReserves,
 } from "@/rules-engine/spell-rules";
 import {
+  freeKindSchema,
   previewSheetDraft,
   type DraftSkill,
   type SheetDraftBase,
@@ -140,6 +143,10 @@ export async function saveSheet(
 
       const character = await readCharacter(ownerId, characterId, tx);
       if (!character) throw new SheetEditError("Cette fiche est indisponible.");
+      if (draft.freeAdditions?.length && !character.allowFreeAdditions)
+        throw new SheetEditError(
+          "L’ajout libre est désactivé. Retirez les ajouts du brouillon ou réactivez l’option dans Configuration.",
+        );
       const catalog = Object.keys(draft.skills).length ? await sheetSkillOptions(tx) : [];
       const kataCatalog =
         draft.katas?.length && character.kataTraining ? await loadKataCatalog(tx) : [];
@@ -329,6 +336,70 @@ export async function saveSheet(
         snapshot = data;
       }
 
+      if (draft.freeAdditions?.length) {
+        const saved = finalSnapshotSchema.safeParse(snapshot);
+        if (!saved.success)
+          throw new SheetEditError("Les ajouts libres sont indisponibles sur cette fiche.");
+        const data = saved.data;
+        const known = {
+          technique: [
+            ...character.startingTechniqueIds,
+            ...plan.techniques.learned.map((t) => t.id),
+          ],
+          spell: [
+            ...character.spells.map((s) => s.slug),
+            ...plan.rankSpells.added.map((s) => s.slug),
+            ...(draft.startingSpells ?? []).map((s) => s.slug),
+          ],
+          kata: [...character.kataIds, ...katas.map((k) => k.kataId)],
+        };
+        for (const kind of freeKindSchema.options) {
+          const requested = draft.freeAdditions.filter((item) => item.kind === kind);
+          if (!requested.length) continue;
+          const rows = await freeCatalog(
+            tx,
+            kind,
+            requested.map((item) => item.id),
+          );
+          const unavailable = "Un ajout libre est déjà acquis ou indisponible.";
+          if (rows.length !== requested.length) throw new SheetEditError(unavailable);
+          const start = ledger.length;
+          const purchases = rows.map((row) => {
+            const item = requested.find((entry) => entry.id === row.id && entry.slug === row.slug);
+            if (!item || known[kind].includes(kind === "spell" ? row.slug : row.id))
+              throw new SheetEditError(unavailable);
+            return { id: row.id, experienceEntryId: purchase(item.cost, row.name) };
+          });
+          await tx.characterExperienceEntry.createMany({ data: ledger.slice(start) });
+          data.sources.push(...rows.map(({ name, source }) => ({ name, ...source })));
+          if (kind === "technique") {
+            data.freeTechniqueIds = [
+              ...(data.freeTechniqueIds ?? []),
+              ...rows.map((row) => row.id),
+            ];
+          } else if (kind === "spell") {
+            data.summary.spells.push(...rows.map((row) => row.name));
+            await tx.characterSpell.createMany({
+              data: purchases.map(({ id, experienceEntryId }) => ({
+                characterId,
+                spellId: id,
+                experienceEntryId,
+              })),
+            });
+          } else {
+            await tx.characterKata.createMany({
+              data: purchases.map(({ id, experienceEntryId }) => ({
+                characterId,
+                kataId: id,
+                experienceEntryId,
+              })),
+            });
+          }
+        }
+        await tx.characterRulesSnapshot.update({ where: { characterId }, data: { data } });
+        snapshot = data;
+      }
+
       for (const { position: questionPosition, text } of plan.answerChanges) {
         const key = { characterId, questionPosition };
         if (text) {
@@ -406,6 +477,22 @@ async function lockSheetResources(
   });
   if (!locked.count) return { error: "La fiche vient de changer. Réessayez." } as const;
   return { where, updatedAt: original.updatedAt };
+}
+
+export async function setCurrentInitiative(
+  ownerId: string,
+  characterId: string,
+  currentInitiative: number | null,
+): Promise<SheetEditResult> {
+  return prisma.$transaction(async (tx) => {
+    const lock = await lockSheetResources(tx, ownerId, characterId);
+    if (lock.error) return { error: lock.error };
+    await tx.character.update({
+      where: { id: characterId },
+      data: { currentInitiative, updatedAt: lock.updatedAt },
+    });
+    return {};
+  });
 }
 
 export async function changeVoidPoints(
@@ -505,6 +592,33 @@ export async function spendSpellCast(
         data: { voidPoints: { decrement: 1 }, updatedAt: lock.updatedAt },
       });
     }
+    return {};
+  });
+}
+
+export async function changeHealth(
+  ownerId: string,
+  characterId: string,
+  request: HealthChange,
+): Promise<SheetEditResult> {
+  return prisma.$transaction(async (tx) => {
+    const lock = await lockSheetResources(tx, ownerId, characterId);
+    if (lock.error) return { error: lock.error };
+    const data: Prisma.CharacterUpdateInput = { updatedAt: lock.updatedAt };
+    if ("woundMultiplier" in request) {
+      data.woundMultiplier = request.woundMultiplier;
+      if (request.allowFreeAdditions !== undefined)
+        data.allowFreeAdditions = request.allowFreeAdditions;
+    } else {
+      const latest = await tx.character.findFirstOrThrow({
+        where: lock.where,
+        select: { wounds: true },
+      });
+      const wounds = adjustWounds(latest.wounds, request.lost, request.healed);
+      if (!z.int32().safeParse(wounds).success) return { error: "Trop de PV perdus." };
+      data.wounds = wounds;
+    }
+    await tx.character.update({ where: { id: characterId }, data });
     return {};
   });
 }

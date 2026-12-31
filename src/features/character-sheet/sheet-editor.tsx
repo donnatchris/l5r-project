@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Pencil, Save } from "lucide-react";
+import { ArrowRight, Pencil, Save, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { cinzel } from "@/app/fonts";
@@ -22,6 +22,7 @@ import {
   prepareRankChange,
   questionAnswerLimit,
   sheetDraftSchema,
+  type FreeAddition,
   type EmphasisChoice,
   type SheetDraft,
   type SheetDraftBase,
@@ -215,6 +216,29 @@ export function useSheetEditor(
 
   return {
     active: editing !== null,
+    freeAdditions: editing?.draft.freeAdditions ?? [],
+    addFree: ({ kind, id, slug, name, cost }: FreeAddition) => {
+      const current = editing ?? initial;
+      if (!current) return false;
+      leaving.current = false;
+      return change(
+        {
+          ...current.draft,
+          freeAdditions: [...(current.draft.freeAdditions ?? []), { kind, id, slug, name, cost }],
+        },
+        "Vérifiez l’ajout libre.",
+        current,
+      );
+    },
+    removeFree: (item: FreeAddition) =>
+      editing &&
+      change(
+        {
+          ...editing.draft,
+          freeAdditions: editing.draft.freeAdditions?.filter((entry) => entry !== item),
+        },
+        "Vérifiez les ajouts libres.",
+      ),
     spellRank,
     setSpellRank,
     rankSpells: (editing ?? initial)?.preview.rankSpells,
@@ -300,7 +324,9 @@ export function useSheetEditor(
     catalog: editing?.base.training?.catalog ?? [],
     availableKatas:
       (editing ?? initial)?.preview.eligibleKatas.filter(
-        ({ id }) => !editing?.preview.katas.some((kata) => kata.id === id),
+        ({ id }) =>
+          !editing?.preview.katas.some((kata) => kata.id === id) &&
+          !editing?.draft.freeAdditions?.some((item) => item.kind === "kata" && item.id === id),
       ) ?? [],
     buyKata: (id: string) => {
       const current = editing ?? initial;
@@ -423,19 +449,25 @@ export function SheetEditToolbar({ editor }: { editor: ReturnType<typeof useShee
             <button
               type="button"
               className={styles.actionButton}
+              title="Quitter l’édition"
               onClick={editor.close}
               disabled={pending}
             >
-              Quitter l’édition
+              <X size={18} aria-hidden className={styles.mobileIcon} />
+              <span className={styles.toolbarText}>Quitter l’édition</span>
             </button>
             {dirty && (
               <button
                 type="button"
                 className={`${styles.actionButton} ${styles.saveButton}`}
+                title="Enregistrer les modifications"
                 onClick={() => editor.save()}
                 disabled={pending}
               >
-                {pending ? "Enregistrement…" : "Enregistrer les modifications"}
+                <Save size={18} aria-hidden className={styles.mobileIcon} />
+                <span className={styles.toolbarText}>
+                  {pending ? "Enregistrement…" : "Enregistrer les modifications"}
+                </span>
               </button>
             )}
           </>
@@ -446,7 +478,9 @@ export function SheetEditToolbar({ editor }: { editor: ReturnType<typeof useShee
             onClick={editor.begin}
           >
             <Pencil size={16} aria-hidden="true" />
-            Modifier la fiche
+            <span>
+              Modifier<span className={styles.modifySuffix}> la fiche</span>
+            </span>
           </button>
         )}
       </div>

@@ -663,6 +663,7 @@ model Campaign {
     id                      String      @id @default(cuid())
     ownerId                 String
     name                    String
+    woundMultiplier         Int        @default(2)
     disadvantageCreditLimit Int        @default(10)
     owner                   User        @relation(fields: [ownerId], references: [id], onDelete: Restrict)
     characters              Character[]
@@ -698,8 +699,12 @@ model Character {
     honor      Decimal? @db.Decimal(3, 1)
     glory      Decimal? @db.Decimal(3, 1)
     status     Decimal? @db.Decimal(3, 1)
-    wounds     Int?
+    wounds     Int @default(0)
+    /// Null inherits the campaign multiplier or the standard value without a campaign.
+    woundMultiplier Int?
     voidPoints Int?
+    currentInitiative Int?
+    allowFreeAdditions Boolean @default(false)
 
     attributePurchases CharacterAttributePurchase[]
     skills             CharacterSkill[]

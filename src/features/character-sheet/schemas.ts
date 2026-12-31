@@ -4,6 +4,8 @@ import { Ring, type Attribute } from "@/generated/prisma/enums";
 import { draftSchema } from "@/rules-engine/creation/character-schema";
 import { sheetDraftSchema, type SocialScore } from "@/rules-engine/progression/sheet-draft";
 
+export const currentInitiativeSchema = z.int32().nullable();
+
 export const sheetNameSchema = draftSchema.shape.name.min(1);
 
 export const saveSheetSchema = z.strictObject({

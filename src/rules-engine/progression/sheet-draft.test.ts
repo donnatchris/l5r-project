@@ -6,6 +6,7 @@ import {
   emptySheetDraft,
   previewSheetDraft,
   sheetDraftSchema,
+  suggestedFreeCost,
   type SheetDraft,
   type SheetDraftBase,
 } from "./sheet-draft";
@@ -306,5 +307,79 @@ test("passage au rang 2 d’un shugenja : trois sorts gratuits, sans double attr
   assert.deepEqual(previewSheetDraft(saved, draft).rankSpells?.groups, []);
   assert.ok(
     previewSheetDraft(saved, { ...draft, rankSpells: [{ slug: "d", insightRank: 2 }] }).error,
+  );
+});
+
+test("le coût suggéré reprend la maîtrise ou le rang, avec 1 XP par défaut", () => {
+  assert.equal(suggestedFreeCost({ masteryLevel: 3 }), 3);
+  assert.equal(suggestedFreeCost({ rank: 4 }), 4);
+  assert.equal(suggestedFreeCost({ rank: null }), 1);
+});
+
+test("les ajouts libres débitent les XP sans consommer de choix de rang", () => {
+  const freeAdditions = (["spell", "technique", "kata"] as const).map((kind) => ({
+    kind,
+    id: kind,
+    slug: kind,
+    name: kind,
+    cost: 2,
+  }));
+  const draft = sheetDraftSchema.parse({ ...emptySheetDraft, freeAdditions, xp: 5 });
+  assert.ok(previewSheetDraft(base, { ...draft, xp: 4 }).error);
+  for (const cost of [undefined, -1, 1.5]) {
+    assert.equal(
+      sheetDraftSchema.safeParse({ ...draft, freeAdditions: [{ ...freeAdditions[0], cost }] })
+        .success,
+      false,
+    );
+  }
+  const result = previewSheetDraft(base, draft);
+  assert.equal(result.error, undefined);
+  assert.equal(result.dirty, true);
+  assert.equal(result.remainingXp, 0);
+  assert.equal(result.spentXp, 11);
+  const removed = previewSheetDraft(base, { ...draft, freeAdditions: freeAdditions.slice(1) });
+  assert.equal(removed.remainingXp, 2);
+  assert.equal(removed.spentXp, 9);
+  assert.deepEqual(result.katas, []);
+  assert.deepEqual(result.techniques.learned, []);
+  assert.deepEqual(result.rankSpells.added, []);
+  assert.equal(previewSheetDraft(base, { ...draft, xp: 0, freeAdditions: [] }).dirty, false);
+});
+
+test("les trois ajouts libres acceptent zéro XP sans modifier les soldes", () => {
+  const draft = sheetDraftSchema.parse({
+    ...emptySheetDraft,
+    freeAdditions: ["spell", "technique", "kata"].map((kind) => ({
+      kind,
+      id: kind,
+      name: kind,
+      slug: kind,
+      cost: 0,
+    })),
+  });
+  const result = previewSheetDraft({ ...base, remainingXp: 0 }, draft);
+  assert.equal(result.error, undefined);
+  assert.equal(result.dirty, true);
+  assert.equal(result.remainingXp, 0);
+  assert.equal(result.spentXp, base.spentXp);
+});
+
+test("un ajout libre ne peut pas être sélectionné deux fois", () => {
+  const spell = { kind: "spell", id: "s", slug: "sense", name: "Détection", cost: 1 } as const;
+  const draft = { ...emptySheetDraft, freeAdditions: [spell] };
+  assert.ok(previewSheetDraft(base, { ...draft, freeAdditions: [spell, spell] }).error);
+  assert.ok(
+    previewSheetDraft(base, {
+      ...draft,
+      startingSpells: [{ position: 0, ring: "AIR", slug: spell.slug }],
+    }).error,
+  );
+  assert.ok(
+    previewSheetDraft(base, { ...draft, rankSpells: [{ insightRank: 2, slug: spell.slug }] }).error,
+  );
+  assert.equal(
+    sheetDraftSchema.safeParse({ ...draft, freeAdditions: [{ ...spell, kind: "skill" }] }).success,
+    false,
   );
 });

@@ -56,7 +56,11 @@ function rollD10() {
   return Math.floor(Math.random() * 10) + 1;
 }
 
-export function rollDice(pool: DicePool, options: DiceOptions, draw = rollD10) {
+export function rollDice(
+  pool: DicePool,
+  options: DiceOptions & { modifier?: number },
+  draw = rollD10,
+) {
   const { rolled, kept } = parseDicePool(pool);
   const dice = Array.from({ length: rolled }, () => {
     let face = draw();
@@ -77,6 +81,10 @@ export function rollDice(pool: DicePool, options: DiceOptions, draw = rollD10) {
   return {
     kept: best,
     discarded: dice.slice(kept),
-    total: best.reduce((sum, die) => sum + die.value, 0),
+    total: best.reduce((sum, die) => sum + die.value, options.modifier ?? 0),
   };
+}
+
+export function formatModifier(value: number) {
+  return value ? ` ${value > 0 ? "+" : "−"} ${Math.abs(value)}` : "";
 }

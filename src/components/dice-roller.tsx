@@ -14,6 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
+  formatModifier,
   customPoolSchema,
   maxCustomDice,
   parseDicePool,
@@ -40,6 +41,9 @@ type DiceRollerProps = DiceOptions & {
   label?: string;
   className?: string;
   cost?: DiceRollCost;
+  modifier?: number;
+  voidScoreBonus?: number;
+  onRoll?: (total: number) => void;
 } & (
     | { custom: true; allowChoice: true; pool?: never; choices?: never }
     | { custom?: never; pool: DicePool; allowChoice: boolean; choices?: never }
@@ -66,6 +70,9 @@ export function DiceRoller({
   label,
   className,
   cost,
+  modifier = 0,
+  voidScoreBonus,
+  onRoll,
 }: DiceRollerProps) {
   const [fields, setFields] = useState({ rolled: "4", kept: "3" });
   const [selection, setSelection] = useState("");
@@ -86,9 +93,15 @@ export function DiceRoller({
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const bonus = result?.usedVoid ?? (useVoid && !!spendVoid);
-  const counts = baseCounts && bonus ? withVoidBonus(baseCounts) : baseCounts;
-  const notation = counts ? `${counts.rolled}g${counts.kept}` : "";
-  const baseNotation = baseCounts ? `${baseCounts.rolled}g${baseCounts.kept}` : "";
+  const adjustment = modifier + (bonus ? (voidScoreBonus ?? 0) : 0);
+  const voidHint = voidScoreBonus
+    ? `+${voidScoreBonus} à l’initiative pour l’escarmouche (p. 78).`
+    : "+1g1 pour ce jet uniquement.";
+  const counts = baseCounts && bonus && !voidScoreBonus ? withVoidBonus(baseCounts) : baseCounts;
+  const notation = counts ? `${counts.rolled}g${counts.kept}${formatModifier(adjustment)}` : "";
+  const baseNotation = baseCounts
+    ? `${baseCounts.rolled}g${baseCounts.kept}${formatModifier(modifier)}`
+    : "";
   const triggerLabel = custom
     ? "Faire un jet libre"
     : ["Lancer", pool && baseNotation, label].filter(Boolean).join(" ");
@@ -118,7 +131,7 @@ export function DiceRoller({
           showToast(error, "error");
           return;
         }
-        if (bonus) showToast("Un point de Vide a été utilisé (+1g1).", "success");
+        if (bonus) showToast(`Un point de Vide a été utilisé. ${voidHint}`, "success");
       } catch {
         showToast("Dépense non confirmée. Vérifiez vos ressources avant de réessayer.", "error");
         return;
@@ -127,7 +140,13 @@ export function DiceRoller({
         setUseVoid(false);
       }
     }
-    setResult({ ...rollDice(counts, settings), usedVoid: bonus, spentCost: costOption?.label });
+    const roll = rollDice(counts, { ...settings, modifier: adjustment });
+    setResult({
+      ...roll,
+      usedVoid: bonus,
+      spentCost: costOption?.label,
+    });
+    onRoll?.(roll.total);
     setRolling(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
 
@@ -292,7 +311,7 @@ export function DiceRoller({
               <RollOption
                 icon={CircleDot}
                 title="Utiliser un point de Vide"
-                hint="+1g1 pour ce jet uniquement."
+                hint={voidHint}
                 checked={useVoid}
                 onChange={setUseVoid}
               />
@@ -327,8 +346,8 @@ export function DiceRoller({
                   <p className={styles.spentCost}>Dépense · {result.spentCost}</p>
                 )}
                 <p className={styles.sum}>
-                  {result.kept.map((die) => die.value).join(" + ")} ={" "}
-                  <strong>{result.total}</strong>
+                  {result.kept.map((die) => die.value).join(" + ")}
+                  {formatModifier(adjustment)} = <strong>{result.total}</strong>
                 </p>
                 <DiceGroup title="Dés gardés" dice={result.kept} />
                 {result.discarded.length > 0 && (

@@ -83,6 +83,7 @@ export const finalSnapshotSchema = z.strictObject({
   summary: summarySchema,
   rankCorrections: rankCorrectionsSchema.optional(),
   rankSpells: z.array(rankSpellSchema).optional(),
+  freeTechniqueIds: z.array(z.string().min(1)).optional(),
   learnedTechniques: z.array(learnedTechniqueSchema).optional(),
   chooseStartingSpells: z.literal(true).optional(),
   sources: z.array(
@@ -285,7 +286,12 @@ export async function readCharacter(
       honor: true,
       glory: true,
       status: true,
+      wounds: true,
+      woundMultiplier: true,
+      allowFreeAdditions: true,
+      campaign: { select: { woundMultiplier: true } },
       voidPoints: true,
+      currentInitiative: true,
       updatedAt: true,
       finalizedAt: true,
       affiliation: { select: { name: true, slug: true } },
@@ -364,6 +370,7 @@ export async function readCharacter(
       usualAttributes: entry.usualAttributes,
     }),
   );
+  const activeTraits = traitSelections.filter(({ experienceEntry }) => !experienceEntry?.refund);
   const selectedEffects = traitEffectsOf(
     traitSelections.map(({ trait, choices }) => ({
       trait: {
@@ -384,16 +391,19 @@ export async function readCharacter(
       ? [{ school: initialSchool, schoolRank: 1, insightRank: 1 }]
       : [];
   const pending = steps.length ? await pendingSchoolTransition(db, id) : null;
+  const freeTechniqueIds = snapshot.data?.freeTechniqueIds ?? [];
   const techniqueTraining = {
     learned: snapshot.data?.learnedTechniques ?? [],
     catalog:
       current && steps.length
-        ? await loadTechniqueCatalog(
-            db,
-            steps,
-            pending?.nextInsightRank,
-            character.affiliation?.slug,
-          )
+        ? (
+            await loadTechniqueCatalog(
+              db,
+              steps,
+              pending?.nextInsightRank,
+              character.affiliation?.slug,
+            )
+          ).filter((t) => !freeTechniqueIds.includes(t.id))
         : [],
   };
   const schoolStep = schoolSteps[0];
@@ -436,7 +446,14 @@ export async function readCharacter(
     initialSchool?.affinityDeficiency,
   ).data;
   const spellNames = new Set(spells.map(({ spell }) => spell.name));
+  const freeTechniques = freeTechniqueIds.length
+    ? await db.technique.findMany({
+        where: { id: { in: freeTechniqueIds } },
+        select: { ...entryFields, sourcePage: true },
+      })
+    : [];
   const techniqueRows = [
+    ...freeTechniques,
     ...(initialSchool?.techniques ?? []),
     ...schoolSteps.flatMap(({ school }) => school.techniques),
   ];
@@ -560,14 +577,15 @@ export async function readCharacter(
       skills: current.acquired,
       unresolvedSkills: visibleSkills.filter(({ id }) => id === null),
     },
-    rankPricingTraits: traitSelections
-      .filter(({ experienceEntry }) => !experienceEntry?.refund)
-      .map(({ trait, choices }) => ({
-        trait: { slug: trait.slug },
-        choices: traitValuesSchema.safeParse(choices ?? {}).data ?? {},
-      })),
+    rankPricingTraits: activeTraits.map(({ trait, choices }) => ({
+      trait: { slug: trait.slug },
+      choices: traitValuesSchema.safeParse(choices ?? {}).data ?? {},
+    })),
     effectiveAttributes,
     weaknesses: selectedEffects.weaknesses,
+    startingTechniqueIds: techniqueRows.map(({ id }) => id),
+    kataIds: katas.map(({ kata }) => kata.id),
+    traitSlugs: activeTraits.map(({ trait }) => trait.slug),
     betrothed: selectedEffects.betrothed,
     currentSchool: changedSchool?.name,
     kataTraining:
@@ -900,6 +918,8 @@ export async function saveCharacter(ownerId: string, request: SaveRequest) {
     const data = {
       ...references,
       campaignId: draft.campaignId || null,
+      woundMultiplier: draft.woundMultiplier ?? null,
+      allowFreeAdditions: draft.allowFreeAdditions ?? false,
       name: draft.name || null,
       notes: draft.notes || null,
       settingYear: draft.settingYear ? Number(draft.settingYear) : null,

@@ -35,6 +35,23 @@ export function questionAnswerLimit(savedAnswer?: string) {
   return Math.max(questionAnswerMaxLength, savedAnswer?.length ?? 0);
 }
 
+export const freeKindSchema = z.enum(["spell", "kata", "technique"]);
+export type FreeKind = z.infer<typeof freeKindSchema>;
+// Editable suggestions for manual purchases, independent of normal progression.
+export function suggestedFreeCost(item: { rank: number | null } | { masteryLevel: number }) {
+  return Math.max(1, "rank" in item ? (item.rank ?? 1) : item.masteryLevel);
+}
+
+export const freeCostSchema = z.int32().nonnegative();
+const freeAdditionSchema = z.strictObject({
+  kind: freeKindSchema,
+  cost: freeCostSchema,
+  id: key,
+  slug: key,
+  name: z.string().min(1).max(500),
+});
+export type FreeAddition = z.infer<typeof freeAdditionSchema>;
+
 export const sheetDraftSchema = z.strictObject({
   name: z.string().max(100).optional(),
   notes: z.string().max(characterNotesMaxLength).optional(),
@@ -45,6 +62,7 @@ export const sheetDraftSchema = z.strictObject({
   social: z.partialRecord(socialScoreSchema, z.int().min(0).max(100)),
   attributes: z.partialRecord(z.enum(Attribute), z.int().min(2).max(10)),
   skills: z.record(key, z.int().min(0).max(10)),
+  freeAdditions: z.array(freeAdditionSchema).max(150).optional(),
   rankSpells: z.array(rankSpellSchema).max(150).optional(),
   techniques: techniqueEditsSchema.optional(),
   katas: z.array(key).max(50).optional(),
@@ -237,6 +255,7 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
       error: "Les prérequis d’un kata sélectionné ne sont pas remplis ou le kata est déjà acquis.",
     } as const;
 
+  const free = draft.freeAdditions ?? [];
   const rankEdits = [...attributeEdits, ...skillEdits];
   const spent = rankEdits.reduce(
     (total, { purchases, refunds }) =>
@@ -244,9 +263,12 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
       purchases.reduce((sum, step) => sum + step.cost, 0) -
       refunds.reduce((sum, step) => sum + step.amount, 0),
     emphases.length * skillEmphasisRule.experienceCost +
-      katas.reduce((cost, kata) => cost + kata.masteryLevel, 0),
+      katas.reduce((cost, kata) => cost + kata.masteryLevel, 0) +
+      free.reduce((total, item) => total + item.cost, 0),
   );
   const remainingXp = base.remainingXp + draft.xp - spent;
+  if (free.length && remainingXp < 0)
+    return { error: "XP insuffisants pour les ajouts libres." } as const;
   if (katas.length && remainingXp < 0)
     return {
       error: "Le budget d’expérience est insuffisant pour les katas sélectionnés.",
@@ -267,7 +289,21 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
   )
     return { error: "Raccourcissez la réponse à la question." } as const;
 
+  const freeSpells = free.filter((item) => item.kind === "spell").map((item) => item.slug);
+  if (
+    new Set(free.map((item) => item.kind + ":" + item.id)).size !== free.length ||
+    free.some((item) =>
+      item.kind === "kata"
+        ? draft.katas?.includes(item.id)
+        : item.kind === "technique"
+          ? draft.techniques?.add.some((t) => t.id === item.id)
+          : draft.startingSpells?.some((s) => s.slug === item.slug),
+    )
+  ) {
+    return { error: "Cet élément est déjà sélectionné." } as const;
+  }
   const dirty =
+    free.length > 0 ||
     nameChange !== undefined ||
     notesChange !== undefined ||
     answerChanges.length > 0 ||
@@ -289,7 +325,17 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
       ...acquired,
       ...(training?.unresolvedSkills ?? []).map(({ rank }) => ({ rank, masteries: [] })),
     ]);
-  const techniques = planTechniques(base.techniques, draft.techniques, {
+  const freeTechniques = new Set(
+    free.filter((item) => item.kind === "technique").map((item) => item.id),
+  );
+  const trainingOptions =
+    base.techniques && freeTechniques.size
+      ? {
+          ...base.techniques,
+          catalog: base.techniques.catalog.filter((t) => !freeTechniques.has(t.id)),
+        }
+      : base.techniques;
+  const techniques = planTechniques(trainingOptions, draft.techniques, {
     insightRank: insight?.insightRank ?? 1,
     earth: rings?.EARTH ?? 0,
     perception: attributes.PERCEPTION ?? 0,
@@ -302,7 +348,7 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
     insight?.insightRank ?? 1,
     techniques.learned.filter((t) => t.path).map((t) => t.insightRank),
     draft.rankSpells ?? [],
-    draft.startingSpells?.map((s) => s.slug) ?? [],
+    [...(draft.startingSpells?.map((s) => s.slug) ?? []), ...freeSpells],
     social.honor,
   );
   if (rankSpells.error !== undefined) return { error: rankSpells.error } as const;

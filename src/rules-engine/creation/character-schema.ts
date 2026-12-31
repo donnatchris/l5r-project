@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { woundMultiplierSchema } from "../wounds";
 import { Attribute, Ring } from "@/generated/prisma/enums";
 
 const key = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,159}$/);
@@ -8,6 +9,7 @@ export const disadvantageCreditLimitSchema = z.int().min(0).max(2_147_483_647);
 export const campaignSettingsSchema = z.strictObject({
   id: key.or(z.literal("")),
   name: z.string().trim().min(1).max(100),
+  woundMultiplier: woundMultiplierSchema,
   disadvantageCreditLimit: disadvantageCreditLimitSchema,
 });
 
@@ -52,6 +54,8 @@ export const draftSchema = baseOriginSchema.extend({
       agreement: traitAgreementSchema.nullable().optional(),
     }),
   ),
+  woundMultiplier: woundMultiplierSchema.nullable().optional(),
+  allowFreeAdditions: z.boolean().optional(),
   campaignId: key.or(z.literal("")).optional(),
   spells: z.record(
     z.string().regex(/^\d{1,3}$/),
@@ -106,6 +110,7 @@ export const emptyDraft: CharacterDraft = {
   emphases: [],
   traits: [],
   campaignId: "",
+  allowFreeAdditions: false,
   spells: {},
   katas: [],
   affinity: "",

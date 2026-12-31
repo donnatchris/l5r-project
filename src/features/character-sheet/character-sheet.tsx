@@ -1,5 +1,7 @@
 "use client";
 
+import { InitiativePanel } from "./initiative-panel";
+import { HealthPanel, SheetSettings } from "./health-panel";
 import { compareSpells } from "./spell-order";
 import { Popover } from "@base-ui/react/popover";
 import {
@@ -53,6 +55,7 @@ import type { StepTarget } from "./schemas";
 import styles from "./character-sheet.module.css";
 import { RankSpellPicker } from "./rank-spell-picker";
 import { StartingSpellPicker } from "./starting-spell-picker";
+import { FreePicker } from "./free-picker";
 import { KataPicker } from "./kata-picker";
 import { TechniquePicker } from "./technique-picker";
 import { PrintButton } from "./print-button";
@@ -243,9 +246,9 @@ export function CharacterSheet({
 		<main className={styles.page} style={{ "--clan-accent": accent } as CSSProperties}>
 			{afterCreation && <SheetCreationDialog />}
 			<div className={styles.toolbar}>
-				<SheetLink href="/personnages" className={styles.backLink}>
+				<SheetLink href="/personnages" className={styles.backLink} title="Mes personnages">
 					<ArrowLeft size={16} aria-hidden="true" />
-					Mes personnages
+					<span className={styles.toolbarText}>Mes personnages</span>
 				</SheetLink>
 				<div className={styles.toolbarActions}>
 					<DiceRoller
@@ -258,7 +261,25 @@ export function CharacterSheet({
 					>
 						<Dices size={19} aria-hidden="true" />
 					</DiceRoller>
+					<SheetSettings
+						allowFreeAdditions={character.allowFreeAdditions}
+						id={id}
+						override={character.woundMultiplier}
+						campaign={character.campaign?.woundMultiplier}
+						disabled={editor.pending}
+					/>
 					<PrintButton />
+					{editor.active && character.allowFreeAdditions && (
+						<FreePicker
+							id={id}
+							editor={editor}
+							known={{
+								technique: [...character.startingTechniqueIds, ...(editor.techniques?.learned ?? []).map(t => t.id)],
+								kata: [...character.kataIds, ...(preview?.katas ?? []).map(k => k.id)],
+								spell: [...character.spells, ...(editor.rankSpells?.added ?? []), ...(editor.startingSpells ?? [])].map(s => s.slug),
+							}}
+						/>
+					)}
 					<SheetEditToolbar editor={editor} />
 				</div>
 			</div>
@@ -420,6 +441,43 @@ export function CharacterSheet({
 						</section>
 					)}
 
+					{summary && (
+						<section aria-labelledby="sheet-combat" className={styles.combat}>
+							<div className={styles.combatHeading}>
+								<h2 id="sheet-combat" className={cinzel.className}>Combat</h2>
+								{(effectiveAttributes.REFLEXES ?? 0) > 0 ? (
+									<InitiativePanel
+										id={id}
+										currentInitiative={character.currentInitiative}
+										reflexes={effectiveAttributes.REFLEXES ?? 0}
+										insightRank={summary.insightRank}
+										voidRing={summary.rings.VOID}
+										traits={base.traits}
+										skills={preview?.acquired ?? base.training?.skills ?? []}
+										techniqueIds={[
+											...character.startingTechniqueIds,
+											...(editor.techniques?.learned ?? character.techniqueTraining.learned).map(({ id }) => id),
+										]}
+										kataIds={[...character.kataIds, ...(preview?.katas ?? []).map(({ id }) => id)]}
+									/>
+								) : null}
+							</div>
+							{summary.rings.EARTH && summary.attributes.STAMINA !== undefined && (
+								<HealthPanel
+									id={id}
+									earth={summary.rings.EARTH}
+									stamina={summary.attributes.STAMINA}
+									insightRank={summary.insightRank}
+									traits={character.traitSlugs}
+									wounds={character.wounds}
+									override={character.woundMultiplier}
+									campaign={character.campaign?.woundMultiplier}
+									disabled={editor.pending}
+								/>
+							)}
+						</section>
+					)}
+
 					<div className={styles.traitsBlock}>
 						<div className={styles.traitColumns}>
 							<LedgerSection title="Avantages">
@@ -459,6 +517,16 @@ export function CharacterSheet({
 						)}
 					</div>
 
+					{editor.freeAdditions.length > 0 && (
+						<div className={`${styles.sectionActions} flex flex-wrap gap-2`}>
+							{editor.freeAdditions.map(item => (
+								<button type="button" key={item.kind + item.id} className={styles.actionButton}
+									disabled={editor.pending} onClick={() => editor.removeFree(item)}>
+									Retirer « {item.name} » du brouillon · {item.cost} XP
+								</button>
+							))}
+						</div>
+					)}
 					<div className={styles.trainingColumns}>
 						<LedgerSection title="Techniques">
 							{techniques.length ? (

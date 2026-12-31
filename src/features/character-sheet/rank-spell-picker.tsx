@@ -1,9 +1,8 @@
 "use client";
 
-import { compareSpells } from "./spell-order";
+import { SpellChoices } from "./spell-choices";
 import { useState } from "react";
-import { Tabs } from "@base-ui/react/tabs";
-import { TriangleAlert, Wind, Mountain, Waves, Flame, CircleDot, ScrollText } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,19 +12,8 @@ import {
   DialogHeader,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { ringLabels } from "@/features/character-builder/components/fields";
-import { AcquisitionCard } from "./acquisition-picker";
 import type { useSheetEditor } from "./sheet-editor";
 import styles from "./character-sheet.module.css";
-
-const elements = [
-  { key: "ALL", icon: ScrollText },
-  { key: "AIR", icon: Wind },
-  { key: "EARTH", icon: Mountain },
-  { key: "WATER", icon: Waves },
-  { key: "FIRE", icon: Flame },
-  { key: "VOID", icon: CircleDot },
-] as const;
 
 type Editor = ReturnType<typeof useSheetEditor>;
 
@@ -78,15 +66,7 @@ function RankSpellDialog({
 }) {
   const { insightRank, schoolRank, remaining, options } = group;
   const [selected, setSelected] = useState<string[]>([]);
-  const [search, setSearch] = useState("");
   const close = () => editor.setSpellRank(undefined);
-  const matches = options
-    .filter((s) =>
-      [s.name, ...s.rings.map((r) => ringLabels[r])].some((text) =>
-        text.toLowerCase().includes(search.trim().toLowerCase()),
-      ),
-    )
-    .sort(compareSpells);
   return (
     <Dialog
       open
@@ -103,79 +83,12 @@ function RankSpellDialog({
             ce choix plus tard.
           </DialogDescription>
         </DialogHeader>
-        <Tabs.Root
-          defaultValue="ALL"
-          className="grid min-h-0 grid-rows-[auto_auto_minmax(0,1fr)] gap-3"
-        >
-          <Tabs.List aria-label="Élément du sort" className="grid grid-cols-6 border-b">
-            {elements.map(({ key, icon: Icon }) => (
-              <Tabs.Tab
-                key={key}
-                value={key}
-                className="flex cursor-pointer flex-col items-center justify-center gap-1 border-b-2 border-transparent py-2 text-xs font-medium text-muted-foreground hover:bg-muted focus-visible:ring-2 sm:flex-row sm:gap-2 sm:text-sm data-active:border-primary data-active:bg-primary/5 data-active:text-primary"
-              >
-                <Icon size={16} aria-hidden />
-                {key === "ALL" ? "Tous" : ringLabels[key]}
-              </Tabs.Tab>
-            ))}
-          </Tabs.List>
-          <input
-            type="search"
-            aria-label="Rechercher par nom ou élément"
-            placeholder="Nom du sort ou élément"
-            className="rounded-lg border p-2"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          {elements.map(({ key }) => {
-            const visible =
-              key === "ALL" ? matches : matches.filter((spell) => spell.rings.includes(key));
-            return (
-              <Tabs.Panel
-                key={key}
-                value={key}
-                className="hidden:hidden -m-1 grid content-start gap-3 overflow-y-auto p-1"
-              >
-                {!visible.length && (
-                  <p>
-                    {search.trim()
-                      ? "Aucun résultat dans cet onglet."
-                      : "Aucun sort disponible pour cet élément."}
-                  </p>
-                )}
-                {visible.map((spell) => {
-                  const checked = selected.includes(spell.slug);
-                  return (
-                    <AcquisitionCard
-                      key={spell.id}
-                      option={spell}
-                      details={
-                        <strong>
-                          {spell.rings.map((r) => ringLabels[r]).join(", ")} · Maîtrise{" "}
-                          {spell.masteryLevel}
-                        </strong>
-                      }
-                    >
-                      <input
-                        type="checkbox"
-                        className="size-4 shrink-0 accent-primary"
-                        checked={checked}
-                        disabled={!checked && selected.length >= remaining}
-                        onChange={() =>
-                          setSelected(
-                            checked
-                              ? selected.filter((s) => s !== spell.slug)
-                              : [...selected, spell.slug],
-                          )
-                        }
-                      />
-                    </AcquisitionCard>
-                  );
-                })}
-              </Tabs.Panel>
-            );
-          })}
-        </Tabs.Root>
+        <SpellChoices
+          options={options}
+          selected={selected}
+          onChange={setSelected}
+          limit={remaining}
+        />
         <DialogFooter className="sm:items-center">
           <span role="status" className="mr-auto">
             {selected.length} / {remaining}

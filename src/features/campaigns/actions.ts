@@ -17,22 +17,25 @@ export async function saveCampaignSettings(
   const limit = form.get("disadvantageCreditLimit");
   const parsed = campaignSettingsSchema.safeParse({
     id,
+    woundMultiplier: Number(form.get("woundMultiplier")),
     name: form.get("name"),
     disadvantageCreditLimit:
       typeof limit === "string" && /^\d+$/.test(limit) ? Number(limit) : null,
   });
-  if (!parsed.success) return "Renseignez un nom et un plafond entier positif ou nul.";
-  const { name, disadvantageCreditLimit } = parsed.data;
+  if (!parsed.success) return "Vérifiez le nom, le plafond de XP et le niveau d’héroïsme.";
+  const { name, disadvantageCreditLimit, woundMultiplier } = parsed.data;
   const ownerId = session.user.id;
   try {
     if (id) {
       const updated = await prisma.campaign.updateMany({
         where: { id, ownerId },
-        data: { name, disadvantageCreditLimit },
+        data: { woundMultiplier, name, disadvantageCreditLimit },
       });
       if (!updated.count) return "Cette campagne est indisponible.";
     } else {
-      await prisma.campaign.create({ data: { ownerId, name, disadvantageCreditLimit } });
+      await prisma.campaign.create({
+        data: { ownerId, woundMultiplier, name, disadvantageCreditLimit },
+      });
     }
   } catch (error) {
     console.error(
@@ -41,6 +44,7 @@ export async function saveCampaignSettings(
     );
     return "Les paramètres de campagne sont indisponibles. Réessayez.";
   }
+  revalidatePath("/personnages/[id]", "page");
   revalidatePath("/campagnes");
   revalidatePath("/character-builder");
   return "Campagne enregistrée.";

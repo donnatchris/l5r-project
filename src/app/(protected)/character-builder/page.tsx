@@ -10,6 +10,7 @@ import {
   loadTrainingOptions,
   loadOriginCatalog,
 } from "@/features/character-builder/catalog-service";
+import { listCampaigns } from "@/features/campaigns/campaign-service";
 import { readDraft } from "@/features/character-builder/character-service";
 import { CharacterForm } from "@/features/character-builder/components/character-form";
 import styles from "@/features/character-builder/components/character-builder.module.css";
@@ -50,9 +51,10 @@ async function BuilderContent({
   const { draft } = await searchParams;
   if (Array.isArray(draft) || (draft && !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,159}$/.test(draft)))
     notFound();
-  const [origins, stored] = await Promise.all([
+  const [origins, stored, campaigns] = await Promise.all([
     loadOriginCatalog(),
     draft ? readDraft(session.user.id, draft) : null,
+    listCampaigns(session.user.id),
   ]);
   if (draft && !stored) notFound();
   if (!origins.affiliations.length)
@@ -66,6 +68,7 @@ async function BuilderContent({
   return (
     <CharacterForm
       key={stored?.id ?? "new"}
+      campaigns={campaigns}
       origins={origins}
       initial={initial}
       initialOptions={initialOptions}

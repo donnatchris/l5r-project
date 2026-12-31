@@ -4,15 +4,39 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
-import { stepSchema } from "@/rules-engine/progression/sheet-draft";
+import { prisma } from "@/lib/prisma";
+import { freeCatalog } from "./free-catalog";
+import { freeKindSchema, stepSchema } from "@/rules-engine/progression/sheet-draft";
 
 import {
   changeSpellSlotSchema,
+  currentInitiativeSchema,
   saveSheetSchema,
   spendSpellCastSchema,
   type SheetEditResult,
 } from "./schemas";
-import { changeSpellSlot, changeVoidPoints, saveSheet, spendSpellCast } from "./sheet-service";
+import { healthChangeSchema } from "@/rules-engine/wounds";
+import {
+  changeHealth,
+  changeSpellSlot,
+  changeVoidPoints,
+  setCurrentInitiative,
+  saveSheet,
+  spendSpellCast,
+} from "./sheet-service";
+
+export async function freeCatalogAction(id: string, input: unknown) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) throw new Error("Session expirée.");
+  const kind = freeKindSchema.parse(input);
+  if (typeof id !== "string" || !id) throw new Error("Fiche invalide.");
+  const character = await prisma.character.findFirst({
+    where: { id, ownerId: session.user.id, finalizedAt: { not: null }, allowFreeAdditions: true },
+    select: { id: true },
+  });
+  if (!character) throw new Error("Ajout libre indisponible.");
+  return freeCatalog(prisma, kind);
+}
 
 export async function saveSheetAction(id: string, input: unknown): Promise<SheetEditResult> {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -34,6 +58,20 @@ export async function saveSheetAction(id: string, input: unknown): Promise<Sheet
       error instanceof Error ? error.name : "UnknownError",
     );
     return { error: "L’enregistrement a échoué. Votre brouillon est toujours ouvert." };
+  }
+}
+
+export async function setCurrentInitiativeAction(id: string, input: unknown): Promise<SheetEditResult> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { error: "Reconnectez-vous pour modifier l’initiative." };
+  const score = currentInitiativeSchema.safeParse(input);
+  if (!score.success) return { error: "Saisissez un entier ou videz la case." };
+  try {
+    const result = await setCurrentInitiative(session.user.id, id, score.data);
+    if (!result.error) revalidatePath(`/personnages/${id}`);
+    return result;
+  } catch {
+    return { error: "Impossible d’enregistrer l’initiative. Réessayez." };
   }
 }
 
@@ -95,5 +133,20 @@ export async function spendSpellCastAction(id: string, input: unknown): Promise<
     return {
       error: "Dépense non confirmée. Vérifiez les ressources sur la fiche avant de réessayer.",
     };
+  }
+}
+
+export async function changeHealthAction(id: string, input: unknown): Promise<SheetEditResult> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { error: "Reconnectez-vous pour modifier la fiche." };
+  const request = healthChangeSchema.safeParse(input);
+  if (!request.success) return { error: "Vérifiez les paramètres de la fiche." };
+  try {
+    const result = await changeHealth(session.user.id, id, request.data);
+    if (!result.error) revalidatePath(`/personnages/${id}`);
+    return result;
+  } catch (error) {
+    console.error("Modification de la santé", error instanceof Error ? error.name : "UnknownError");
+    return { error: "La modification n’a pas pu être enregistrée. Réessayez." };
   }
 }

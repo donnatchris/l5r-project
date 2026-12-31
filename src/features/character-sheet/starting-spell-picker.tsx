@@ -108,6 +108,7 @@ export function StartingSpellPicker({
           ({ slug }) =>
             !active.selected.includes(slug) &&
             !knownSlugs.includes(slug) &&
+            !editor.freeAdditions.some(item => item.kind === "spell" && item.slug === slug) &&
             !editor.rankSpells?.added.some((s) => s.slug === slug),
         )
       : [];

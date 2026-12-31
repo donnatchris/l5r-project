@@ -7,6 +7,9 @@ import { useEffect, useRef, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import type { CSSProperties } from "react";
+import { FreeAdditionsField } from "@/components/free-additions-field";
+import { WoundOptions } from "@/components/wound-options";
+import { defaultWoundMultiplier, woundMultiplierSchema } from "@/rules-engine/wounds";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CreationCatalog, OriginCatalog } from "@/rules-engine/creation/character-catalog";
@@ -73,10 +76,17 @@ function useCreationOptions(
 }
 
 export function CharacterForm({
+  campaigns,
   origins,
   initial,
   initialOptions,
 }: {
+  campaigns: {
+    id: string;
+    name: string;
+    disadvantageCreditLimit: number;
+    woundMultiplier: number;
+  }[];
   origins: OriginCatalog;
   initial: BuilderState;
   initialOptions: TrainingOptions | null;
@@ -87,6 +97,7 @@ export function CharacterForm({
     defaultValues: initial.draft,
   });
   const draft = useWatch({ control: form.control, compute: (values: CharacterDraft) => values });
+  const campaign = campaigns.find((row) => row.id === draft.campaignId);
   const [startingXp, setStartingXp] = useState(String(defaultStartingXp));
   const [issues, setIssues] = useState<string[]>([]);
   const [created, setCreated] = useState(false);
@@ -112,7 +123,7 @@ export function CharacterForm({
       title: ronin ? "Formation de rônin" : "Choisissez votre école",
       selection: draft.path === "RONIN_WITHOUT_SCHOOL" ? "Sans école" : origin.school?.name,
     },
-    { label: "Nom et XP", title: "Nom et expérience de départ", selection: draft.name.trim() },
+    { label: "Nom et XP", title: "Nom, expérience et héroïsme", selection: draft.name.trim() },
   ];
   const canAdvance =
     step === 1 ? !!origin.affiliation : step === 2 ? ronin || !!origin.family : !!catalog;
@@ -233,6 +244,51 @@ export function CharacterForm({
                 )}
                 {draft.path === "RONIN_PATH" && <small>+10 XP pour ce parcours de rônin.</small>}
               </label>
+              {campaigns.length > 0 && (
+                <label className="grid content-start gap-1.5 text-sm font-medium">
+                  Campagne
+                  <select
+                    className="rounded-md border bg-background p-2"
+                    {...form.register("campaignId", {
+                      onChange: () => form.setValue("woundMultiplier", null),
+                    })}
+                  >
+                    <option value="">Sans campagne</option>
+                    {campaigns.map((row) => (
+                      <option key={row.id} value={row.id}>
+                        {row.name}
+                      </option>
+                    ))}
+                  </select>
+                  {campaign && (
+                    <small>
+                      Plafond des désavantages à la création : {campaign.disadvantageCreditLimit}{" "}
+                      XP.
+                    </small>
+                  )}
+                </label>
+              )}
+              <label className="grid content-start gap-1.5 text-sm font-medium">
+                Héroïsme · PV par niveau
+                <select
+                  className="rounded-md border bg-background p-2"
+                  value={draft.woundMultiplier ?? (campaign ? "" : defaultWoundMultiplier)}
+                  onChange={(event) =>
+                    form.setValue(
+                      "woundMultiplier",
+                      event.target.value
+                        ? woundMultiplierSchema.parse(Number(event.target.value))
+                        : null,
+                    )
+                  }
+                >
+                  <WoundOptions inherit={campaign?.woundMultiplier} />
+                </select>
+                <small>
+                  Indemne reste à Terre × 5. Ce choix s’applique aux sept niveaux suivants.
+                </small>
+              </label>
+              <FreeAdditionsField {...form.register("allowFreeAdditions")} />
             </div>
           )}
         </fieldset>
