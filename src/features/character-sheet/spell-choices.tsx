@@ -1,10 +1,11 @@
 "use client";
 
-import { Fragment, useId, useState } from "react";
+import { useId, useState } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import { Wind, Mountain, Waves, Flame, CircleDot, ScrollText } from "lucide-react";
 import { ringLabels } from "@/features/character-builder/components/fields";
 import type { SpellOption } from "@/rules-engine/creation/character-catalog";
+import { rankHeading } from "./acquisition-order";
 import { AcquisitionCard } from "./acquisition-picker";
 import { filterSpells } from "./spell-order";
 
@@ -82,41 +83,36 @@ export function SpellChoices({
             {visible.map((spell, index) => {
               const checked = selected.includes(spell.slug);
               return (
-                <Fragment key={spell.id}>
-                  {visible[index - 1]?.masteryLevel !== spell.masteryLevel && (
-                    <h3 className="flex items-center gap-3 font-serif text-lg font-semibold text-primary after:h-px after:flex-1 after:bg-border">
-                      Maîtrise {spell.masteryLevel}
-                    </h3>
-                  )}
-                  <AcquisitionCard
-                    option={spell}
-                    details={
-                      <strong>
-                        {[
-                          ...spell.rings.map((r) => ringLabels[r]),
-                          "Maîtrise " + spell.masteryLevel,
-                        ].join(" · ")}
-                      </strong>
+                <AcquisitionCard
+                  key={spell.id}
+                  heading={rankHeading(spell, visible[index - 1])}
+                  option={spell}
+                  details={
+                    <strong>
+                      {[
+                        ...spell.rings.map((r) => ringLabels[r]),
+                        "Maîtrise " + spell.masteryLevel,
+                      ].join(" · ")}
+                    </strong>
+                  }
+                >
+                  <input
+                    type={single ? "radio" : "checkbox"}
+                    name={single ? group : undefined}
+                    className="size-4 shrink-0 accent-primary"
+                    checked={checked}
+                    disabled={!single && !checked && selected.length >= limit}
+                    onChange={() =>
+                      onChange(
+                        single
+                          ? [spell.slug]
+                          : checked
+                            ? selected.filter((s) => s !== spell.slug)
+                            : [...selected, spell.slug],
+                      )
                     }
-                  >
-                    <input
-                      type={single ? "radio" : "checkbox"}
-                      name={single ? group : undefined}
-                      className="size-4 shrink-0 accent-primary"
-                      checked={checked}
-                      disabled={!single && !checked && selected.length >= limit}
-                      onChange={() =>
-                        onChange(
-                          single
-                            ? [spell.slug]
-                            : checked
-                              ? selected.filter((s) => s !== spell.slug)
-                              : [...selected, spell.slug],
-                        )
-                      }
-                    />
-                  </AcquisitionCard>
-                </Fragment>
+                  />
+                </AcquisitionCard>
               );
             })}
           </Tabs.Panel>

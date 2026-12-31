@@ -20,6 +20,7 @@ import {
 import { freeCatalogAction } from "./actions";
 import { SpellChoices } from "./spell-choices";
 import { normalizeSearch } from "./spell-order";
+import { compareByRank, rankHeading } from "./acquisition-order";
 import { AcquisitionCard } from "./acquisition-picker";
 import styles from "./character-sheet.module.css";
 import type { FreeOption } from "./free-catalog";
@@ -88,7 +89,8 @@ export function FreePicker({
   const search = normalizeSearch(query.trim());
   const visible = available
     .filter((item) => item.kind !== "spell")
-    .filter((item) => normalizeSearch(item.name + " " + details(item)).includes(search));
+    .filter((item) => normalizeSearch(item.name + " " + details(item)).includes(search))
+    .sort(compareByRank);
   const close = () => setOpen(false);
   return (
     <>
@@ -145,9 +147,10 @@ export function FreePicker({
                   {!visible.length && (
                     <p role="status">{search ? "Aucun résultat." : "Aucune entrée à ajouter."}</p>
                   )}
-                  {visible.map((item) => (
+                  {visible.map((item, index) => (
                     <AcquisitionCard
                       key={item.id}
+                      heading={rankHeading(item, visible[index - 1])}
                       option={item}
                       details={<strong>{details(item)}</strong>}
                     >
