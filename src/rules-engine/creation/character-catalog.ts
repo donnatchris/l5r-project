@@ -23,9 +23,11 @@ import type { SchoolStartingSkillChoice } from "./skill-schemas";
 type Identity = { id: string; slug: string; name: string };
 export type Source = { sourcebook: string; page: number; endPage?: number };
 
+type DescribedOption = Identity & { description?: string | null };
+
 export type OriginCatalog = {
-  affiliations: (Identity & { kind: AffiliationKind })[];
-  families: (Identity & {
+  affiliations: (DescribedOption & { primaryColor?: string | null; kind: AffiliationKind })[];
+  families: (DescribedOption & {
     affiliationId: string;
     bonus: Attribute | null;
     from: number | null;
@@ -33,7 +35,8 @@ export type OriginCatalog = {
     review: boolean;
     source: Source;
   })[];
-  schools: (Identity & {
+  schools: (DescribedOption & {
+    bonus?: Attribute | null;
     category: SchoolCategory;
     types: SchoolType[];
     roninEntry: boolean;
@@ -50,7 +53,7 @@ export type OriginCatalog = {
   differentSchool: (Identity & { source: Source }) | null;
 };
 
-export type SkillOption = Identity & {
+export type SkillOption = DescribedOption & {
   category: SkillCategory | null;
   group: SkillGroup | null;
   lowUse: boolean;
@@ -70,6 +73,7 @@ export type TraitOption = Identity & {
 };
 
 export type SpellOption = Identity & {
+  description: string;
   rings: Ring[];
   tradition: SpellTradition;
   masteryLevel: number;
@@ -78,6 +82,7 @@ export type SpellOption = Identity & {
 };
 
 export type KataOption = Identity & {
+  description: string;
   ring: Ring;
   masteryLevel: number;
   schoolAccess: KataSchoolAccess;

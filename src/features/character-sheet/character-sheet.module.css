@@ -544,6 +544,25 @@
   margin-block-start: 0;
 }
 
+.spellChoiceAlert {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-end: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.375rem;
+  background: var(--lacquer);
+  color: var(--action-paper);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.spellChoiceAlert svg {
+  flex-shrink: 0;
+  color: var(--gold);
+}
+
 .skillScroll {
   overflow-x: auto;
   background: var(--action-paper);
@@ -1237,8 +1256,25 @@
   }
 }
 
+.printSlots,
+.spellTexts {
+  display: none;
+}
+
+@page characterSheet {
+  size: A4;
+  margin: 18mm 10mm 12mm;
+
+  @top-right {
+    content: "Page " counter(page) " / " counter(pages);
+    font: 9pt sans-serif;
+  }
+}
+
 @media print {
   :global(body):has(.page) {
+    page: characterSheet;
+    display: block;
     background: white;
   }
 
@@ -1258,7 +1294,7 @@
   .identity {
     min-block-size: auto;
     border-block-start-width: 2pt;
-    padding-block: 0.4cm;
+    padding-block: 2mm;
     background: white;
   }
 
@@ -1272,17 +1308,28 @@
   }
 
   .clanSeal {
-    flex-basis: 1.75rem;
-    font-size: 0.95rem;
+    width: 8mm;
+    font-size: 11pt;
+  }
+
+  .identityText {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    column-gap: 4mm;
   }
 
   .identity h1 {
-    margin-block-start: 0.35rem;
-    font-size: 28pt;
+    margin: 0;
+    font-size: 19pt;
   }
 
   .lineage {
-    margin-block-start: 0.4rem;
+    grid-area: 1 / 2 / 3 / 3;
+    justify-content: flex-end;
+    margin: 0;
+    gap: 1mm 5mm;
+    font-size: 10pt;
   }
 
   .stats {
@@ -1315,8 +1362,7 @@
     font-size: 13pt;
   }
 
-  .folio h2,
-  .sources summary {
+  .folio h2 {
     break-after: avoid;
     break-inside: avoid;
   }
@@ -1379,16 +1425,117 @@
   }
 
   .entry summary svg,
-  .entryText {
+  .spellSlots,
+  .spellElement:not(:has(.spellRow)),
+  .spellRow .entryText,
+  .spellUnclassified .entryText {
     display: none;
+  }
+
+  .trainingColumns,
+  .spellSummary,
+  .equipment {
+    break-after: page;
+  }
+
+  .printSlots,
+  .spellTexts {
+    display: block;
+  }
+
+  .printSlots {
+    break-inside: avoid;
+  }
+
+  .printSlots dl {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2mm;
+    margin-block: 1mm 4mm;
+    font-size: 9pt;
+  }
+
+  .printSlots dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm;
+    margin-block-start: 1mm;
+  }
+
+  .printSlots dd span {
+    display: grid;
+    place-items: center;
+    width: 4.5mm;
+    height: 4.5mm;
+    border: 1pt solid currentColor;
+    font: bold 12pt/1 sans-serif;
+  }
+
+  .printSlots dt,
+  .printSlots h3,
+  .spellTexts h3 {
+    font-weight: 650;
+    color: var(--clan-ink);
+  }
+
+  .spellTexts {
+    break-before: page;
+  }
+
+  .spellTexts h3 {
+    margin-block-start: 3mm;
+    break-after: avoid;
+  }
+
+  .entry::details-content {
+    content-visibility: visible;
+  }
+
+  .entryText {
+    margin-block-end: 2mm;
+    padding: 1mm 2mm;
+    font-size: 9.5pt;
+    line-height: 1.35;
+  }
+
+  .entry summary {
+    font-weight: 650;
+    break-after: avoid;
+  }
+
+  .spellElement {
+    break-inside: avoid;
+    padding: 2mm;
+  }
+
+  .spellLevel {
+    margin-block-start: 1mm;
+  }
+
+  .roll {
+    background: transparent;
+  }
+
+  .skills:not(:has(.skillTable)),
+  .traitsBlock:not(:has(.referenceLedger)),
+  .trainingColumns:not(:has(.referenceLedger)),
+  :is(.traitColumns, .trainingColumns) > .ledgerSection:not(:has(.referenceLedger)),
+  .spellSummary:not(:has(.spellTexts)),
+  .emptyNotes,
+  .ledgerSection:has(> .questions):not(:has([data-answered="true"])),
+  .questions > [data-answered="false"] {
+    display: none;
+  }
+
+  .questions > div {
+    break-inside: avoid;
   }
 
   .identity,
   .stats,
   .ringGrid,
   .skillTable tr,
-  .ledger > li,
-  .sources li {
+  .ledger > li {
     break-inside: avoid;
   }
 
@@ -1398,23 +1545,15 @@
 
   .traitColumns,
   .trainingColumns {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 0.35cm 0.75cm;
   }
 
-  .sources summary svg {
+  .sources,
+  .entryText small {
     display: none;
-  }
-
-  .sources summary {
-    min-height: 1.75rem;
-  }
-
-  .sources ul {
-    padding-block: 0.2rem 0.45rem;
-  }
-
-  .sources::details-content {
-    content-visibility: visible;
   }
 }
 

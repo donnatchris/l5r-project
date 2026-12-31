@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, RotateCcw } from "lucide-react";
 
 import { showToast } from "@/components/ui/sonner";
 import type { Ring } from "@/generated/prisma/enums";
@@ -77,6 +77,44 @@ export function VoidPoints({
   );
 }
 
+export function ResetSpellSlots({ id, disabled }: { id: string; disabled: boolean }) {
+  const [pending, setPending] = useState(false);
+
+  async function reset() {
+    setPending(true);
+    try {
+      const result = await changeSpellSlotAction(id, "reset");
+      if (result.error) showToast(result.error, "error");
+      else showToast("Tous les emplacements de sorts sont à nouveau disponibles.", "success");
+    } catch {
+      showToast("Impossible de réinitialiser les emplacements de sorts. Réessayez.", "error");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className={styles.sectionActions}>
+      <button
+        type="button"
+        className={styles.actionButton}
+        disabled={disabled || pending}
+        onClick={reset}
+      >
+        <RotateCcw size={16} aria-hidden />
+        {pending ? "Réinitialisation…" : "Réinitialiser les emplacements de sorts"}
+      </button>
+    </div>
+  );
+}
+
+export function spellSlotPositions(capacity: number | null, usedPositions: number[]) {
+  return [
+    ...Array.from({ length: capacity ?? 0 }, (_, index) => index + 1),
+    ...usedPositions.filter((position) => position > (capacity ?? 0)),
+  ];
+}
+
 export function SpellSlots({
   id,
   ring,
@@ -91,10 +129,7 @@ export function SpellSlots({
   disabled: boolean;
 }) {
   const [pending, setPending] = useState(false);
-  const positions = [
-    ...Array.from({ length: capacity ?? 0 }, (_, index) => index + 1),
-    ...usedPositions.filter((position) => position > (capacity ?? 0)),
-  ];
+  const positions = spellSlotPositions(capacity, usedPositions);
 
   async function change(position: number, used: boolean) {
     setPending(true);

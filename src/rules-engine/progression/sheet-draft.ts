@@ -4,6 +4,7 @@ import {
   Attribute,
   Ring,
   type SkillCategory,
+  type SkillGroup,
   type SkillEmphasisMode,
 } from "@/generated/prisma/enums";
 import { eligibleKatasFor, getAttributeRankCost, getRings } from "../creation/character-rules";
@@ -14,6 +15,8 @@ import {
   getSkillRankCost,
   skillEmphasisRule,
 } from "../creation/skill-rules";
+import { planTechniques, techniqueEditsSchema, type TechniqueTraining } from "./techniques";
+import { planRankSpells, rankSpellSchema, type RankSpellTraining } from "./rank-spells";
 import { calculateInsight } from "./school-transition";
 
 const key = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,159}$/);
@@ -42,6 +45,8 @@ export const sheetDraftSchema = z.strictObject({
   social: z.partialRecord(socialScoreSchema, z.int().min(0).max(100)),
   attributes: z.partialRecord(z.enum(Attribute), z.int().min(2).max(10)),
   skills: z.record(key, z.int().min(0).max(10)),
+  rankSpells: z.array(rankSpellSchema).max(150).optional(),
+  techniques: techniqueEditsSchema.optional(),
   katas: z.array(key).max(50).optional(),
   startingSpells: z
     .array(
@@ -81,6 +86,7 @@ export type DraftSkill = {
   name: string;
   slug: string;
   category: SkillCategory | null;
+  group?: SkillGroup | null;
   emphasisMode: SkillEmphasisMode;
   emphases: { id: string; name: string }[];
   masteries: Parameters<typeof calculateInsight>[1][number]["masteries"];
@@ -97,6 +103,8 @@ export type SheetDraftBase = {
   remainingXp: number;
   spentXp: number | null;
   traits: Parameters<typeof getAttributeRankCost>[2];
+  rankSpells?: RankSpellTraining;
+  techniques?: TechniqueTraining;
   katas?: {
     access: Omit<Parameters<typeof eligibleKatasFor>[1], "rings">;
     prerequisites: Parameters<typeof eligibleKatasFor>[2];
@@ -264,7 +272,12 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
     notesChange !== undefined ||
     answerChanges.length > 0 ||
     draft.xp !== 0 ||
-    Boolean(draft.startingSpells?.length) ||
+    Boolean(
+      draft.rankSpells?.length ||
+      draft.startingSpells?.length ||
+      draft.techniques?.add.length ||
+      draft.techniques?.remove.length,
+    ) ||
     socialScoreSchema.options.some((score) => social[score] !== base.social[score]) ||
     rankEdits.length > 0 ||
     emphases.length > 0 ||
@@ -276,7 +289,26 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
       ...acquired,
       ...(training?.unresolvedSkills ?? []).map(({ rank }) => ({ rank, masteries: [] })),
     ]);
+  const techniques = planTechniques(base.techniques, draft.techniques, {
+    insightRank: insight?.insightRank ?? 1,
+    earth: rings?.EARTH ?? 0,
+    perception: attributes.PERCEPTION ?? 0,
+    honor: social.honor,
+    skills: acquired,
+  });
+  if (techniques.error !== undefined) return { error: techniques.error } as const;
+  const rankSpells = planRankSpells(
+    base.rankSpells,
+    insight?.insightRank ?? 1,
+    techniques.learned.filter((t) => t.path).map((t) => t.insightRank),
+    draft.rankSpells ?? [],
+    draft.startingSpells?.map((s) => s.slug) ?? [],
+    social.honor,
+  );
+  if (rankSpells.error !== undefined) return { error: rankSpells.error } as const;
   return {
+    rankSpells,
+    techniques,
     nameChange,
     notesChange,
     answerChanges,
@@ -298,3 +330,30 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
 }
 
 export type SheetPreview = Exclude<ReturnType<typeof previewSheetDraft>, { error: string }>;
+
+// Inspect the new rank before validating technique choices against it. A draft
+// purchase above the new rank must be undone, never recorded as a past grant.
+export function prepareRankChange(base: SheetDraftBase, previous: SheetPreview, draft: SheetDraft) {
+  const before = previous.insight?.insightRank;
+  const after = previewSheetDraft(base, { ...draft, techniques: undefined, rankSpells: undefined })
+    .insight?.insightRank;
+  if (!before || !after || before === after) return { draft };
+  const { add = [], remove = [] } = draft.techniques ?? {};
+  if (after > before)
+    return {
+      draft: { ...draft, techniques: { add, remove: remove.filter((rank) => rank > after) } },
+    };
+  const affected = previous.techniques.learned.filter(
+    (t) => t.insightRank > after && t.insightRank <= before,
+  );
+  const saved = affected.filter((t) => !add.some((choice) => choice.id === t.id));
+  const remaining = add.filter((t) => t.insightRank <= after);
+  const rankSpells = draft.rankSpells?.filter((s) => s.insightRank <= after);
+  const keep = { ...draft, rankSpells, techniques: { add: remaining, remove } };
+  const drop = {
+    ...draft,
+    rankSpells,
+    techniques: { add: remaining, remove: [...remove, ...saved.map((t) => t.insightRank)] },
+  };
+  return { draft, loss: { before, after, affected, saved, keep, drop } };
+}

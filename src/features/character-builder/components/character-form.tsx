@@ -1,12 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
-import { cinzel } from "@/app/fonts";
+import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CreationCatalog, OriginCatalog } from "@/rules-engine/creation/character-catalog";
@@ -19,11 +19,12 @@ import {
   type CharacterDraft,
 } from "@/rules-engine/creation/character-schema";
 import { getTrainingKey } from "@/rules-engine/creation/character-rules";
-import { evaluateOrigin } from "@/rules-engine/creation/origin-rules";
+import { evaluateOrigin, isTrueRonin } from "@/rules-engine/creation/origin-rules";
 import { fetchCreationOptions, saveCharacterAction } from "../actions";
 import styles from "./character-builder.module.css";
+import { clanColor } from "../clan-color";
 import { OriginFields } from "./origin-fields";
-import { Section, Select } from "./fields";
+
 import { TrainingFields } from "./training-fields";
 
 type BuilderState = { id: string; revision: string | null; draft: CharacterDraft };
@@ -73,12 +74,10 @@ function useCreationOptions(
 
 export function CharacterForm({
   origins,
-  campaigns,
   initial,
   initialOptions,
 }: {
   origins: OriginCatalog;
-  campaigns: { id: string; name: string }[];
   initial: BuilderState;
   initialOptions: TrainingOptions | null;
 }) {
@@ -98,10 +97,32 @@ export function CharacterForm({
     initial.draft,
   );
   const catalog = response?.ok ? response.catalog : null;
-  const schoolName =
-    origin.school?.name ??
-    (draft.path === "RONIN_WITHOUT_SCHOOL" ? "Rônin sans école" : "À choisir");
-  const previewXp = startingXp.trim() ? startingXpSchema.safeParse(Number(startingXp)) : null;
+  const [step, setStep] = useState(1);
+  const navigation = useRef<HTMLElement>(null);
+  const ronin = isTrueRonin(draft.path);
+  const steps = [
+    { label: "Clan", title: "Choisissez votre clan", selection: origin.affiliation?.name },
+    {
+      label: "Famille",
+      title: ronin ? "Sans famille" : "Choisissez votre famille",
+      selection: ronin ? "Sans famille" : origin.family?.name,
+    },
+    {
+      label: "École",
+      title: ronin ? "Formation de rônin" : "Choisissez votre école",
+      selection: draft.path === "RONIN_WITHOUT_SCHOOL" ? "Sans école" : origin.school?.name,
+    },
+    { label: "Nom et XP", title: "Nom et expérience de départ", selection: draft.name.trim() },
+  ];
+  const canAdvance =
+    step === 1 ? !!origin.affiliation : step === 2 ? ronin || !!origin.family : !!catalog;
+
+  function goTo(target: number) {
+    setIssues([]);
+    setStep(target);
+    navigation.current?.focus({ preventScroll: true });
+    navigation.current?.scrollIntoView({ block: "start" });
+  }
   const submitting = form.formState.isSubmitting || created;
 
   const submit = form.handleSubmit(
@@ -135,13 +156,67 @@ export function CharacterForm({
 
   return (
     <FormProvider {...form}>
-      <form className={styles.form} onSubmit={submit} noValidate>
-        <fieldset className={styles.fields} disabled={submitting}>
-          <Section title="Identité">
+      <form
+        className={styles.form}
+        style={{ "--accent": clanColor(origin.affiliation) } as CSSProperties}
+        onSubmit={(event) => {
+          if (step === 4 && catalog && !submitting) return submit(event);
+          event.preventDefault();
+          if (canAdvance && !submitting && step < 4) goTo(step + 1);
+        }}
+      >
+        <nav
+          ref={navigation}
+          tabIndex={-1}
+          aria-label="Étapes de création"
+          className={styles.steps}
+        >
+          {steps.map(({ label, selection }, index) => (
+            <button
+              type="button"
+              key={label}
+              disabled={submitting || index + 1 >= step}
+              aria-current={index + 1 === step ? "step" : undefined}
+              onClick={() => goTo(index + 1)}
+            >
+              <span>{index + 1 < step ? <Check size={17} aria-hidden /> : index + 1}</span>
+              <strong>{label}</strong>
+              <small>{selection}</small>
+            </button>
+          ))}
+        </nav>
+        <fieldset className={styles.fields} disabled={submitting} key={step}>
+          <h2 className="font-serif">{steps[step - 1].title}</h2>
+          {step < 4 && <OriginFields catalog={origins} draft={draft} step={step} />}
+          {step === 3 && (
+            <>
+              {response && !response.ok && (
+                <div className={styles.notice}>
+                  <p role="alert" className="text-destructive">
+                    {response.message}
+                  </p>
+                  <Button type="button" variant="outline" onClick={retry}>
+                    Réessayer
+                  </Button>
+                </div>
+              )}
+              {origin.issues.length === 0 && !response && (
+                <p role="status" className={styles.notice}>
+                  Chargement de la formation…
+                </p>
+              )}
+              {catalog && (
+                <div onChange={() => form.setValue("trainingKey", getTrainingKey(draft))}>
+                  <TrainingFields catalog={catalog} draft={draft} />
+                </div>
+              )}
+            </>
+          )}
+          {step === 4 && (
             <div className={styles.identity}>
               <label className="grid content-start gap-1.5 text-sm font-medium">
                 Nom du personnage
-                <Input maxLength={100} required {...form.register("name")} />
+                <Input pattern=".*\S.*" maxLength={100} required {...form.register("name")} />
               </label>
               <label className="grid gap-1.5 text-sm font-medium">
                 XP de départ
@@ -159,60 +234,9 @@ export function CharacterForm({
                 {draft.path === "RONIN_PATH" && <small>+10 XP pour ce parcours de rônin.</small>}
               </label>
             </div>
-            <Select label="Campagne du personnage" {...form.register("campaignId")}>
-              <option value="">Sans campagne</option>
-              {campaigns.map(({ id, name }) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </Select>
-          </Section>
-          <OriginFields catalog={origins} draft={draft} />
-          {response && !response.ok && (
-            <div className={styles.notice}>
-              <p role="alert" className="text-destructive">
-                {response.message}
-              </p>
-              <Button type="button" variant="outline" onClick={retry}>
-                Réessayer
-              </Button>
-            </div>
-          )}
-          {origin.issues.length === 0 && !response && (
-            <p role="status" className={styles.notice}>
-              Chargement de la formation…
-            </p>
-          )}
-          {catalog && (
-            <div onChange={() => form.setValue("trainingKey", getTrainingKey(draft))}>
-              <TrainingFields catalog={catalog} draft={draft} />
-            </div>
           )}
         </fieldset>
-        <aside className={styles.summary} aria-labelledby="builder-summary">
-          <h2 id="builder-summary">Récapitulatif</h2>
-          <p className={`${styles.characterName} ${cinzel.className}`}>
-            {draft.name.trim() || "Personnage sans nom"}
-          </p>
-          <dl className={styles.details}>
-            <div>
-              <dt>Affiliation</dt>
-              <dd>{origin.affiliation?.name ?? "À choisir"}</dd>
-            </div>
-            <div>
-              <dt>Famille</dt>
-              <dd>{origin.family?.name ?? "—"}</dd>
-            </div>
-            <div>
-              <dt>Formation</dt>
-              <dd>{schoolName}</dd>
-            </div>
-            <div className={styles.experience}>
-              <dt>XP de départ</dt>
-              <dd>{previewXp?.success ? previewXp.data : "—"}</dd>
-            </div>
-          </dl>
+        <div className={styles.actions}>
           {issues.length > 0 && (
             <ul role="alert" className={styles.errors}>
               {issues.map((issue) => (
@@ -220,14 +244,23 @@ export function CharacterForm({
               ))}
             </ul>
           )}
-          {origin.issues.length > 0 && (
-            <p className={styles.hint}>Complétez l’origine pour accéder à la création.</p>
-          )}
-          <Button type="submit" className={styles.submit} disabled={submitting || !catalog}>
-            {submitting ? "Création…" : "Créer le personnage"}
-            <ArrowRight aria-hidden="true" size={17} />
-          </Button>
-        </aside>
+          <div className="flex items-center justify-between gap-2">
+            {step > 1 && (
+              <button
+                className={styles.previous}
+                type="button"
+                disabled={submitting}
+                onClick={() => goTo(step - 1)}
+              >
+                <ArrowLeft size={17} aria-hidden /> Retour
+              </button>
+            )}
+            <Button type="submit" className={styles.submit} disabled={submitting || !canAdvance}>
+              {step < 4 ? "Continuer" : submitting ? "Création…" : "Créer le personnage"}
+              <ArrowRight aria-hidden="true" size={17} />
+            </Button>
+          </div>
+        </div>
       </form>
     </FormProvider>
   );

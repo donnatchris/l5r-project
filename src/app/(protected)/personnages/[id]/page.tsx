@@ -46,7 +46,8 @@ async function SheetContent({ params, searchParams }: PageProps<"/personnages/[i
   const starting = display.startingSpells;
   const [catalog, spellCatalog, kataCatalog, questions, query] = await Promise.all([
     draftTraining ? sheetSkillOptions() : [],
-    starting && remainingStartingSpellChoices(starting.school.spellRules, starting.choices)
+    display.rankSpellTraining ||
+    (starting && remainingStartingSpellChoices(starting.school.spellRules, starting.choices))
       ? loadSpellCatalog()
       : [],
     display.kataTraining ? loadKataCatalog() : [],
@@ -67,11 +68,14 @@ async function SheetContent({ params, searchParams }: PageProps<"/personnages/[i
       draftTraining,
       rankPricingTraits,
       kataTraining: display.kataTraining,
+      rankSpellTraining: display.rankSpellTraining,
+      techniqueTraining: display.techniqueTraining,
       remainingXp: display.remainingXp,
       spentXp: display.spentXp,
     },
     catalog,
     kataCatalog,
+    spellCatalog,
   );
   return (
     <CharacterSheet

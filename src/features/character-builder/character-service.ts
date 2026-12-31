@@ -29,7 +29,13 @@ import {
   resolveSpellAffinity,
   schoolAffinitySchema,
 } from "@/rules-engine/spell-rules";
-import { currentTraining } from "@/features/character-progression/school-service";
+import { rankSpellSchema } from "@/rules-engine/progression/rank-spells";
+import { learnedTechniqueSchema } from "@/rules-engine/progression/techniques";
+import { loadTechniqueCatalog } from "@/features/character-sheet/technique-catalog";
+import {
+  currentTraining,
+  pendingSchoolTransition,
+} from "@/features/character-progression/school-service";
 import {
   loadCreationCatalog,
   loadOriginCatalog,
@@ -76,6 +82,8 @@ export const finalSnapshotSchema = z.strictObject({
   draft: storedDraftSchema,
   summary: summarySchema,
   rankCorrections: rankCorrectionsSchema.optional(),
+  rankSpells: z.array(rankSpellSchema).optional(),
+  learnedTechniques: z.array(learnedTechniqueSchema).optional(),
   chooseStartingSpells: z.literal(true).optional(),
   sources: z.array(
     z.object({
@@ -100,7 +108,7 @@ export async function listCharacters(ownerId: string) {
       name: true,
       updatedAt: true,
       finalizedAt: true,
-      affiliation: { select: { name: true } },
+      affiliation: { select: { name: true, slug: true, primaryColor: true } },
       initialSchool: { select: { name: true } },
     },
   });
@@ -284,7 +292,6 @@ export async function readCharacter(
       familyProfile: { select: { slug: true, family: { select: { name: true } } } },
       schoolSteps: {
         orderBy: { position: "desc" },
-        take: 1,
         select: {
           schoolRank: true,
           insightRank: true,
@@ -371,22 +378,55 @@ export async function readCharacter(
   for (const attribute of selectedEffects.weaknesses) {
     if (effectiveAttributes[attribute] !== undefined) effectiveAttributes[attribute]--;
   }
+  const steps = schoolSteps.length
+    ? schoolSteps
+    : initialSchool
+      ? [{ school: initialSchool, schoolRank: 1, insightRank: 1 }]
+      : [];
+  const pending = steps.length ? await pendingSchoolTransition(db, id) : null;
+  const techniqueTraining = {
+    learned: snapshot.data?.learnedTechniques ?? [],
+    catalog:
+      current && steps.length
+        ? await loadTechniqueCatalog(
+            db,
+            steps,
+            pending?.nextInsightRank,
+            character.affiliation?.slug,
+          )
+        : [],
+  };
   const schoolStep = schoolSteps[0];
   const changedSchool = schoolStep?.school;
   const activeSchool = changedSchool ?? initialSchool;
   const isShugenja = activeSchool?.types.includes("SHUGENJA");
-  const affinityChoice = getSchoolAffinityChoice(activeSchool?.slug);
-  const affinityData = schoolAffinitySchema.safeParse(activeSchool?.affinityDeficiency).data;
-  const spellAffinity = resolveSpellAffinity(
-    {
-      affinityChoice,
-      affinity:
-        affinityData?.affinity ?? (activeSchool?.affinityDeficiency == null ? null : undefined),
-      deficiency:
-        affinityData?.deficiency ??
-        (activeSchool?.affinityDeficiency == null || affinityChoice === "ANY" ? null : undefined),
-    },
-    activeSchool?.id === initialSchool?.id ? snapshot.data?.draft.choices.affinity : undefined,
+  function affinityFor(activeSchool: typeof initialSchool | undefined) {
+    const affinityChoice = getSchoolAffinityChoice(activeSchool?.slug);
+    const affinityData = schoolAffinitySchema.safeParse(activeSchool?.affinityDeficiency).data;
+    return resolveSpellAffinity(
+      {
+        affinityChoice,
+        affinity:
+          affinityData?.affinity ?? (activeSchool?.affinityDeficiency == null ? null : undefined),
+        deficiency:
+          affinityData?.deficiency ??
+          (activeSchool?.affinityDeficiency == null || affinityChoice === "ANY" ? null : undefined),
+      },
+      activeSchool?.id === initialSchool?.id ? snapshot.data?.draft.choices.affinity : undefined,
+    );
+  }
+  const spellAffinity = affinityFor(activeSchool);
+  const spellSteps = steps.flatMap(({ school, schoolRank, insightRank }, index) =>
+    school.types.includes("SHUGENJA") && schoolRank != null && insightRank != null
+      ? [
+          {
+            schoolRank,
+            insightRank,
+            until: index ? steps[index - 1].insightRank : pending?.nextInsightRank,
+            affinity: affinityFor(school),
+          },
+        ]
+      : [],
   );
   const startingSpellRules =
     snapshot.data?.chooseStartingSpells && initialSchool?.types.includes("SHUGENJA")
@@ -398,7 +438,7 @@ export async function readCharacter(
   const spellNames = new Set(spells.map(({ spell }) => spell.name));
   const techniqueRows = [
     ...(initialSchool?.techniques ?? []),
-    ...(changedSchool?.techniques ?? []),
+    ...schoolSteps.flatMap(({ school }) => school.techniques),
   ];
   const visibleSkills =
     summary && current
@@ -504,6 +544,16 @@ export async function readCharacter(
         });
   return {
     ...identity,
+    techniqueTraining,
+    rankSpellTraining:
+      spellSteps.length && snapshot.data
+        ? {
+            steps: spellSteps,
+            learned: snapshot.data.rankSpells ?? [],
+            traits: traitSelections.map(({ trait }) => trait.slug),
+            known: spells.map(({ spell }) => spell.slug),
+          }
+        : undefined,
     resources: resources.map(({ name, amount }) => ({ name, amount: amount.toString() })),
     draftTraining: current && {
       attributes: current.attributes,

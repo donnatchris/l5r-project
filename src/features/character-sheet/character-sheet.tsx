@@ -1,5 +1,6 @@
 "use client";
 
+import { compareSpells } from "./spell-order";
 import { Popover } from "@base-ui/react/popover";
 import {
 	ArrowLeft,
@@ -28,7 +29,7 @@ import type {
 	CharacterEntryReference,
 	readCharacter,
 } from "@/features/character-builder/character-service";
-import { Select, attributeLabels, ringLabels } from "@/features/character-builder/components/fields";
+import { attributeLabels, ringLabels } from "@/features/character-builder/components/fields";
 import type { SpellOption } from "@/rules-engine/creation/character-catalog";
 import { ringTraits } from "@/rules-engine/creation/character-rules";
 import { characterNotesMaxLength } from "@/rules-engine/creation/character-schema";
@@ -45,12 +46,15 @@ import {
 } from "@/rules-engine/spell-rules";
 
 import { changeVoidPointsAction, spendSpellCastAction } from "./actions";
-import { PurchaseControl, SpellSlots, Stepper, VoidPoints } from "./edit-controls";
+import { PurchaseControl, ResetSpellSlots, SpellSlots, spellSlotPositions, Stepper, VoidPoints } from "./edit-controls";
 import { SheetCreationDialog, SheetEditToolbar, useSheetEditor } from "./sheet-editor";
 import { SheetLink } from "./sheet-navigation";
 import type { StepTarget } from "./schemas";
 import styles from "./character-sheet.module.css";
+import { RankSpellPicker } from "./rank-spell-picker";
 import { StartingSpellPicker } from "./starting-spell-picker";
+import { KataPicker } from "./kata-picker";
+import { TechniquePicker } from "./technique-picker";
 import { PrintButton } from "./print-button";
 
 type Character = Omit<
@@ -189,6 +193,12 @@ export function CharacterSheet({
 	const skillOptions = editor.catalog.filter(({ id }) => !acquiredIds.has(id));
 	const name = character.name || "Personnage sans nom";
 	const headingName = editor.active ? editor.name.trim() || name : name;
+	// Escape CSS string delimiters and HTML style tags in user-provided names.
+	const printIdentity = [
+		headingName,
+		affiliation?.name ?? "Sans affiliation",
+		`Famille ${familyProfile?.family.name ?? "non renseignée"}`,
+	].join(" · ").replace(/["\\<\n\r\f]/g, (char) => `\\${char.charCodeAt(0).toString(16)} `);
 	const { accent, seal } = affiliationSeals.get(affiliation?.slug ?? "") ?? { accent: "#9b8a73" };
 	const socialStats = [
 		{ label: "Honneur", score: "honor", icon: Award },
@@ -212,7 +222,21 @@ export function CharacterSheet({
 	}
 	const listedCredit = disadvantages.reduce((total, { xpDelta }) => total + (xpDelta ?? 0), 0);
 	const techniques = referencedEntries(summary?.techniques, references.techniques);
+	for (const technique of editor.techniques?.learned ?? []) {
+		techniques.push({
+			name: technique.name,
+			reference: technique,
+			variant: `${technique.schoolName} · Rang d’école ${technique.schoolRank} · Réputation ${technique.insightRank}`,
+		});
+	}
 	const katas = referencedEntries(summary?.katas, references.katas);
+	for (const kata of preview?.katas ?? []) {
+		katas.push({
+			name: kata.name,
+			reference: kata,
+			variant: `${ringLabels[kata.ring]} · Maîtrise ${kata.masteryLevel} · ${kata.masteryLevel} XP à enregistrer`,
+		});
+	}
 	const hasEquipment = equipment.length > 0 || resources.length > 0;
 
 	const sheet = (
@@ -240,6 +264,13 @@ export function CharacterSheet({
 			</div>
 
 			<article className={styles.sheet} aria-labelledby="character-name">
+				<style>{`@page characterSheet {
+					@top-left {
+						content: "${printIdentity}";
+						font: 9pt/1.2 sans-serif;
+						overflow-wrap: anywhere;
+					}
+				}`}</style>
 				<header className={styles.identity}>
 					<div className={styles.identityContent}>
 						{seal && (
@@ -435,45 +466,22 @@ export function CharacterSheet({
 							) : (
 								<p className={styles.muted}>Aucune technique acquise.</p>
 							)}
+							<TechniquePicker editor={editor} rank={summary?.insightRank ?? 1} />
 						</LedgerSection>
 						<LedgerSection title="Katas">
 							{katas.length ? (
 								<EntryList entries={katas} />
 							) : (
-								preview?.katas.length ? null : <p className={styles.muted}>Aucun kata acquis.</p>
+								<p className={styles.muted}>Aucun kata acquis.</p>
 							)}
-						{preview?.katas.map(({ id, name, masteryLevel }) => (
-								<div key={id} className={styles.sectionActions}>
-									<span>{name} · {masteryLevel} XP à enregistrer</span>
-									<button
-										type="button"
-										className={styles.actionButton}
-										disabled={editor.pending}
-										onClick={() => editor.removeKata(id)}
-									>
-										Retirer
-									</button>
-								</div>
-							))}
-							{preview && preview.eligibleKatas.some(({ id }) => !preview.katas.some((kata) => kata.id === id)) && (
-								<Select
-									label="Ajouter un kata"
-									value=""
-									disabled={editor.pending}
-									onChange={(event) => {
-										if (event.target.value) editor.buyKata(event.target.value);
-									}}
-								>
-									<option value="">Choisir un kata</option>
-									{preview.eligibleKatas.filter(({ id }) => !preview.katas.some((kata) => kata.id === id)).map(({ id, name, masteryLevel }) => (
-										<option key={id} value={id}>{name} · {masteryLevel} XP</option>
-									))}
-								</Select>
+							{base.katas && (
+								<KataPicker editor={editor} schoolId={base.katas.access.schoolId} remainingXp={remainingXp} />
 							)}
 						</LedgerSection>
 					</div>
 
 					<SpellSection id={id} character={character} summary={summary} disabled={editor.pending}>
+						<RankSpellPicker editor={editor} />
 						{character.startingSpells && (
 							<StartingSpellPicker
 								starting={character.startingSpells}
@@ -486,7 +494,7 @@ export function CharacterSheet({
 					</SpellSection>
 
 					{hasEquipment && (
-						<LedgerSection title="Équipement et ressources">
+						<LedgerSection title="Équipement et ressources" className={styles.equipment}>
 							<ul className={styles.ledger}>
 								{equipment.map(({ name, quantity }, index) => (
 									<li key={`item-${name}-${index}`}>
@@ -506,7 +514,7 @@ export function CharacterSheet({
 
 					<TwentyQuestions questions={questions} editor={editor} />
 
-					<LedgerSection title="Notes">
+					<LedgerSection title="Notes" className={editor.notes.trim() ? undefined : styles.emptyNotes}>
 						{editor.active ? (
 							<SheetTextarea
 								aria-label="Notes"
@@ -574,7 +582,7 @@ function TwentyQuestions({
 					const answer = editor.questionAnswers[position] ?? "";
 					const titleId = `sheet-question-${position}`;
 					return (
-						<div key={position}>
+						<div key={position} data-answered={answer.trim().length > 0}>
 							<dt id={titleId}>
 								<Popover.Root>
 									<Popover.Trigger
@@ -868,9 +876,13 @@ function RingPanel({
 	);
 }
 
-function LedgerSection({ title, children }: { title: string; children: ReactNode }) {
+function LedgerSection({ title, children, className = "" }: {
+	title: string;
+	children: ReactNode;
+	className?: string;
+}) {
 	return (
-		<section className={styles.ledgerSection}>
+		<section className={`${styles.ledgerSection} ${className}`}>
 			<h2 className={cinzel.className}>{title}</h2>
 			{children}
 		</section>
@@ -908,9 +920,7 @@ function SpellSection({
 		: null;
 	const ringName = (ring: keyof typeof ringLabels | null | undefined, none: string) =>
 		ring === null ? none : ring === undefined ? "Non renseignée" : ringLabels[ring];
-	const sortedSpells = [...spells].sort(
-		(a, b) => a.masteryLevel - b.masteryLevel || a.name.localeCompare(b.name, "fr"),
-	);
+	const sortedSpells = [...spells].sort(compareSpells);
 	const slotCapacity = (ring: keyof typeof ringLabels) =>
 		getSpellSlotCapacity(canUseSpellSlots ? savedSummary?.rings[ring] : undefined);
 	const elements = ringDisplay
@@ -929,8 +939,9 @@ function SpellSection({
 	const hasUnclassified = unclassified.length > 0 || unresolvedSpells.length > 0;
 
 	return (
-		<LedgerSection title="Sorts">
+		<LedgerSection title="Sorts" className={styles.spellSummary}>
 			{children}
+			<ResetSpellSlots id={id} disabled={disabled || !spellSlotUses.length} />
 			<dl className={styles.spellAffinities}>
 				<div>
 					<dt>Affinité</dt>
@@ -944,6 +955,22 @@ function SpellSection({
 					</dd>
 				</div>
 			</dl>
+			<div className={styles.printSlots}>
+				<h3>Emplacements par élément</h3>
+				<dl>
+					{elements.map(({ key, usedPositions }) => (
+						<div key={key}>
+							<dt>{ringLabels[key]}</dt>
+							<dd>
+								{spellSlotPositions(slotCapacity(key), usedPositions).map((position) => (
+									<span key={position}>{usedPositions.includes(position) && "×"}</span>
+								))}
+								{slotCapacity(key) === null && "Capacité indisponible"}
+							</dd>
+						</div>
+					))}
+				</dl>
+			</div>
 			{!sortedSpells.length && !hasUnclassified && (
 				<p className={styles.muted}>Aucun sort connu.</p>
 			)}
@@ -1045,7 +1072,37 @@ function SpellSection({
 					)}
 				</div>
 			)}
+			{(sortedSpells.length > 0 || hasUnclassified) && (
+				<div className={styles.spellTexts}>
+					<h2 className={cinzel.className}>Descriptions des sorts</h2>
+					{elements.map(({ key, entries }) => entries.length > 0 && (
+						<SpellDescriptions key={key} title={ringLabels[key]} spells={entries} />
+					))}
+					{hasUnclassified && (
+						<SpellDescriptions title="Élément non renseigné" spells={unclassified}>
+							{unresolvedSpells.length > 0 && <EntryList entries={unresolvedSpells} />}
+						</SpellDescriptions>
+					)}
+				</div>
+			)}
 		</LedgerSection>
+	);
+}
+
+function SpellDescriptions({ title, spells, children }: {
+	title: string;
+	spells: Character["spells"];
+	children?: ReactNode;
+}) {
+	return (
+		<section>
+			<h3>{title}</h3>
+			<EntryList entries={spells.map(({ name, masteryLevel, reference }) => ({
+				name: `Maîtrise ${masteryLevel} · ${name}`,
+				reference,
+			}))} />
+			{children}
+		</section>
 	);
 }
 

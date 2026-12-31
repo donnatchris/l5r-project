@@ -5,8 +5,10 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
+import { clanColor } from "@/features/character-builder/clan-color";
 import { listCharacters } from "@/features/character-builder/character-service";
 import { auth } from "@/lib/auth";
+import { DeleteCharacterDialog } from "./delete-character-dialog";
 
 export const metadata: Metadata = {
   title: "Mes personnages · La Légende des Cinq Anneaux",
@@ -45,26 +47,40 @@ async function CharacterList() {
     return <p className="text-muted-foreground">Vous n’avez pas encore de personnage.</p>;
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
-      {characters.map((character) => (
-        <li key={character.id} className="grid gap-2 rounded-lg border border-border bg-card p-4">
-          <Link
-            className="font-serif text-2xl hover:underline"
-            href={
-              character.finalizedAt
-                ? `/personnages/${character.id}`
-                : `/character-builder?draft=${character.id}`
-            }
+      {characters.map((character) => {
+        const name = character.name?.trim() || "Personnage sans nom";
+        const color = character.affiliation ? clanColor(character.affiliation) : undefined;
+        return (
+          <li
+            key={character.id}
+            className="grid gap-2 rounded-lg border border-border bg-zinc-700 p-4 text-white"
+            style={{
+              borderColor: color,
+              backgroundColor: color ? `oklch(from ${color} min(l, 0.52) c h)` : undefined,
+            }}
           >
-            {character.name || "Personnage sans nom"}
-          </Link>
-          <p className="text-sm text-muted-foreground">
-            {[character.affiliation?.name, character.initialSchool?.name]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-          <p className="text-sm">{character.finalizedAt ? "Finalisé" : "Brouillon"}</p>
-        </li>
-      ))}
+            <div className="flex items-start justify-between gap-3">
+              <Link
+                className="min-w-0 font-serif text-2xl wrap-anywhere hover:underline focus-visible:outline-white"
+                href={
+                  character.finalizedAt
+                    ? `/personnages/${character.id}`
+                    : `/character-builder?draft=${character.id}`
+                }
+              >
+                {name}
+              </Link>
+              <DeleteCharacterDialog id={character.id} name={name} />
+            </div>
+            <p className="text-sm">
+              {[character.affiliation?.name, character.initialSchool?.name]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+            <p className="text-sm">{character.finalizedAt ? "Finalisé" : "Brouillon"}</p>
+          </li>
+        );
+      })}
     </ul>
   );
 }

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
-import type { KataOption } from "@/rules-engine/creation/character-catalog";
+import type { KataOption, SpellOption } from "@/rules-engine/creation/character-catalog";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { loadKataCatalog, loadSpellCatalog } from "@/features/character-builder/catalog-service";
@@ -79,9 +79,12 @@ export function sheetDraftBase(
     | "draftTraining"
     | "rankPricingTraits"
     | "kataTraining"
+    | "rankSpellTraining"
+    | "techniqueTraining"
   >,
   catalog: DraftSkill[],
   kataCatalog: KataOption[] = [],
+  spellCatalog: SpellOption[] = [],
 ): SheetDraftBase {
   function tenths(score: Character["honor"]) {
     return score === null ? null : Math.round(score.toNumber() * 10);
@@ -100,6 +103,11 @@ export function sheetDraftBase(
     remainingXp: character.remainingXp,
     spentXp: character.spentXp,
     traits: character.rankPricingTraits,
+    techniques: character.techniqueTraining,
+    rankSpells: character.rankSpellTraining && {
+      ...character.rankSpellTraining,
+      catalog: spellCatalog,
+    },
     katas: character.kataTraining && {
       access: character.kataTraining,
       prerequisites: character.kataTraining,
@@ -135,9 +143,15 @@ export async function saveSheet(
       const catalog = Object.keys(draft.skills).length ? await sheetSkillOptions(tx) : [];
       const kataCatalog =
         draft.katas?.length && character.kataTraining ? await loadKataCatalog(tx) : [];
-      const base = sheetDraftBase(character, catalog, kataCatalog);
+      const spellCatalog =
+        draft.rankSpells?.length || draft.startingSpells?.length ? await loadSpellCatalog(tx) : [];
+      const base = sheetDraftBase(character, catalog, kataCatalog, spellCatalog);
       const plan = previewSheetDraft(base, draft);
       if (plan.error !== undefined) throw new SheetEditError(plan.error);
+      if (draft.techniques?.remove.some((rank) => rank > (character.summary?.insightRank ?? 1)))
+        throw new SheetEditError(
+          "Cette technique ne correspond pas à un rang perdu dans cette modification.",
+        );
       if (!plan.dirty) throw new SheetEditError("Aucune modification à enregistrer.");
 
       const snapshotRow = await tx.characterRulesSnapshot.findUnique({
@@ -252,6 +266,34 @@ export async function saveSheet(
         snapshot = data;
       }
 
+      if (draft.techniques?.add.length || draft.techniques?.remove.length) {
+        const saved = finalSnapshotSchema.safeParse(snapshot);
+        if (!saved.success)
+          throw new SheetEditError("Les techniques de cette fiche sont indisponibles.");
+        saved.data.learnedTechniques = plan.techniques.learned;
+        await tx.characterRulesSnapshot.update({
+          where: { characterId },
+          data: { data: saved.data },
+        });
+        snapshot = saved.data;
+      }
+
+      if (draft.rankSpells?.length) {
+        const saved = finalSnapshotSchema.safeParse(snapshot);
+        if (!saved.success)
+          throw new SheetEditError("Les sorts de cette fiche sont indisponibles.");
+        const data = saved.data;
+        data.rankSpells = [...(data.rankSpells ?? []), ...draft.rankSpells];
+        const learned = plan.rankSpells.added;
+        data.summary.spells.push(...learned.map((s) => s.name));
+        data.sources.push(...learned.map(({ name, source }) => ({ name, ...source })));
+        await tx.characterSpell.createMany({
+          data: learned.map(({ id }) => ({ characterId, spellId: id })),
+        });
+        await tx.characterRulesSnapshot.update({ where: { characterId }, data: { data } });
+        snapshot = data;
+      }
+
       if (draft.startingSpells?.length) {
         const starting = character.startingSpells;
         const finalSnapshot = finalSnapshotSchema.safeParse(snapshot);
@@ -260,7 +302,7 @@ export async function saveSheet(
         const choices = addStartingSpellChoices(starting.choices, draft.startingSpells);
         if (!choices)
           throw new SheetEditError("Les sorts d’un groupe doivent partager le même élément.");
-        const spells = await loadSpellCatalog(tx);
+        const spells = spellCatalog;
         const result = evaluateStartingSpellChoices(
           { school: starting.school, spells },
           { affinity: starting.affinity, spells: choices },
@@ -319,6 +361,15 @@ export async function saveSheet(
         const revised = await currentTraining(tx, characterId, snapshot);
         if (!revised) throw new SheetEditError("Les nouveaux rangs n’ont pas pu être vérifiés.");
         if (
+          (draft.rankSpells?.length ||
+            draft.techniques?.add.length ||
+            draft.techniques?.remove.length) &&
+          revised.insightRank !== plan.insight?.insightRank
+        )
+          throw new SheetEditError(
+            "Le rang recalculé ne correspond pas aux choix de sorts ou de techniques.",
+          );
+        if (
           [...plan.attributeEdits, ...plan.skillEdits].some(
             ({ refunds, correction }) => refunds.length || correction !== null,
           )
@@ -343,6 +394,7 @@ async function lockSheetResources(
   ownerId: string,
   characterId: string,
 ) {
+  if (typeof characterId !== "string" || !characterId) return { error: "Fiche invalide." } as const;
   const where = { id: characterId, ownerId, finalizedAt: { not: null } };
   const original = await tx.character.findFirst({ where, select: { updatedAt: true } });
   if (!original) return { error: "Cette fiche est indisponible." } as const;
@@ -383,12 +435,17 @@ export async function changeVoidPoints(
 export async function changeSpellSlot(
   ownerId: string,
   characterId: string,
-  { ring, position, used }: ChangeSpellSlotRequest,
+  request: ChangeSpellSlotRequest,
 ): Promise<SheetEditResult> {
   return prisma.$transaction(async (tx) => {
     const lock = await lockSheetResources(tx, ownerId, characterId);
     if (lock.error) return { error: lock.error };
 
+    if (request === "reset") {
+      await tx.characterSpellSlotUse.deleteMany({ where: { characterId } });
+      return {};
+    }
+    const { ring, position, used } = request;
     const slot = { characterId, ring, position };
     if (!used) {
       await tx.characterSpellSlotUse.deleteMany({ where: slot });

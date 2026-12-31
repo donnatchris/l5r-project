@@ -2,6 +2,7 @@
 
 import { useFormContext } from "react-hook-form";
 
+import { ChoiceCards } from "./choice-cards";
 import { Input } from "@/components/ui/input";
 import { Ring } from "@/generated/prisma/enums";
 import type { CreationCatalog } from "@/rules-engine/creation/character-catalog";
@@ -11,7 +12,7 @@ import {
   getSchoolSkillOptions,
   startingEquipmentFor,
 } from "@/rules-engine/creation/character-rules";
-import { ringLabels, Section, Select } from "./fields";
+import { ringLabels, Section } from "./fields";
 
 export function TrainingFields({
   catalog,
@@ -44,7 +45,7 @@ export function TrainingFields({
         const values = draft.schoolSkills[choice.position] ?? [];
         const count = choice.kind === "FILTER" ? choice.count : 1;
         return (
-          <div key={choice.position} className="grid gap-2 sm:grid-cols-2">
+          <div key={choice.position} className="grid gap-4">
             {Array.from({ length: count }, (_, index) => {
               const selected = values[index] ?? "";
               const otherSelections = Object.entries(draft.schoolSkills)
@@ -56,7 +57,8 @@ export function TrainingFields({
                   !values.some((value, slot) => value === id && slot !== index),
               );
               return (
-                <Select
+                <ChoiceCards
+                  compact
                   key={index}
                   label={
                     choice.kind === "FILTER"
@@ -64,28 +66,17 @@ export function TrainingFields({
                       : "Spécialisation d’école"
                   }
                   value={selected}
-                  onChange={(event) => {
+                  options={available}
+                  onChange={(id) => {
                     const next = [...values];
-                    next[index] = event.target.value;
+                    next[index] = id;
                     setValue(
                       "schoolSkills",
                       { ...draft.schoolSkills, [choice.position]: next.filter(Boolean) },
                       { shouldDirty: true },
                     );
                   }}
-                >
-                  <option value="">Choisir</option>
-                  {selected && !available.some(({ id }) => id === selected) && (
-                    <option value={selected} disabled>
-                      Choix devenu incompatible
-                    </option>
-                  )}
-                  {available.map(({ id, name }) => (
-                    <option key={id} value={id}>
-                      {name}
-                    </option>
-                  ))}
-                </Select>
+                />
               );
             })}
           </div>
@@ -100,23 +91,21 @@ export function TrainingFields({
               setValue("equipment", { ...draft.equipment, [index]: value }, { shouldDirty: true });
             if (options.kind === "SELECT")
               return (
-                <Select
+                <ChoiceCards
+                  compact
                   key={index}
                   label={item}
                   value={draft.equipment[index] ?? ""}
-                  onChange={(event) => select(event.target.value)}
-                >
-                  <option value="">Choisir</option>
-                  {options.items.map((option) => (
-                    <option key={option}>{option}</option>
-                  ))}
-                </Select>
+                  options={options.items.map((name) => ({ id: name, name }))}
+                  onChange={select}
+                />
               );
             return (
               <label key={index} className="grid gap-1 text-sm">
                 {item}
                 <Input
                   value={draft.equipment[index] ?? ""}
+                  required
                   maxLength={150}
                   onChange={(event) => select(event.target.value)}
                 />
@@ -126,26 +115,19 @@ export function TrainingFields({
         </div>
       )}
       {school?.affinityChoice && (
-        <Select
+        <ChoiceCards
+          compact
           label={
             school.affinityChoice === "ANY"
               ? "Affinité de l’école"
               : "Élément de déficience hors mahō"
           }
           value={draft.affinity}
-          onChange={(event) =>
-            setValue("affinity", event.target.value as CharacterDraft["affinity"])
-          }
-        >
-          <option value="">Choisir un élément</option>
-          {Object.values(Ring)
+          onChange={(ring) => setValue("affinity", ring)}
+          options={Object.values(Ring)
             .filter((ring) => school.affinityChoice !== "CHUDA" || ring !== "VOID")
-            .map((ring) => (
-              <option key={ring} value={ring}>
-                {ringLabels[ring]}
-              </option>
-            ))}
-        </Select>
+            .map((ring) => ({ id: ring, name: ringLabels[ring] }))}
+        />
       )}
     </Section>
   );

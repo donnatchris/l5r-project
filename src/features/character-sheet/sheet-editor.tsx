@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Pencil, Save } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { cinzel } from "@/app/fonts";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import { showToast } from "@/components/ui/sonner";
 import {
   emptySheetDraft,
   previewSheetDraft,
+  prepareRankChange,
   questionAnswerLimit,
   sheetDraftSchema,
   type EmphasisChoice,
@@ -48,9 +49,10 @@ export function useSheetEditor(
   revision: string,
   afterCreation: boolean,
 ) {
-  const [editing, setEditing] = useState<Editing | null>(() =>
-    afterCreation ? beginEditing(base, revision) : null,
-  );
+  const initial = useMemo(() => beginEditing(base, revision), [base, revision]);
+  const [editing, setEditing] = useState<Editing | null>(afterCreation ? initial : null);
+  const [spellRank, setSpellRank] = useState<number>();
+  const [loss, setLoss] = useState<ReturnType<typeof prepareRankChange>["loss"]>();
   const [destination, setDestination] = useState<Leave | null>(null);
   const [pending, setPending] = useState(false);
   const navigation = useSheetNavigation();
@@ -82,22 +84,50 @@ export function useSheetEditor(
 
   function begin() {
     leaving.current = false;
-    setEditing(beginEditing(base, revision));
+    setEditing(initial);
   }
 
-  function change(draft: SheetDraft, invalidMessage: string) {
-    if (!editing || saving.current) return false;
+  function change(draft: SheetDraft, invalidMessage: string, current = editing, confirmed = false) {
+    if (!current || saving.current) return false;
     const parsed = sheetDraftSchema.safeParse(draft);
     if (!parsed.success) {
       showToast(invalidMessage, "error");
       return false;
     }
-    const preview = previewSheetDraft(editing.base, parsed.data);
+    let next = parsed.data;
+    if (
+      !confirmed &&
+      (draft.attributes !== current.draft.attributes || draft.skills !== current.draft.skills)
+    ) {
+      const proposed = prepareRankChange(current.base, current.preview, next);
+      if (proposed.loss) {
+        setLoss(proposed.loss);
+        return false;
+      }
+      next = proposed.draft;
+    }
+    const preview = previewSheetDraft(current.base, next);
     if (preview.error !== undefined) {
       showToast(preview.error, "error");
       return false;
     }
-    setEditing({ ...editing, draft: parsed.data, preview });
+    setEditing({ ...current, draft: next, preview });
+    const previousRank = current.preview.insight?.insightRank;
+    const rank = preview.insight?.insightRank;
+    if (previousRank !== undefined && rank !== undefined && rank > previousRank) {
+      const grant = preview.rankSpells.groups.find((group) => group.insightRank > previousRank);
+      let message = `Rang de Réputation ${rank} atteint !`;
+      if (grant) {
+        message +=
+          grant.remaining === 1
+            ? " Vous pouvez choisir un sort gratuit."
+            : ` Vous pouvez choisir ${grant.remaining} sorts gratuits.`;
+        setSpellRank(grant.insightRank);
+      } else if (preview.techniques.options.length) {
+        message += " Vous pouvez acquérir une nouvelle technique dans la section « Techniques ».";
+      }
+      showToast(message, "success");
+    }
     return true;
   }
 
@@ -185,6 +215,62 @@ export function useSheetEditor(
 
   return {
     active: editing !== null,
+    spellRank,
+    setSpellRank,
+    rankSpells: (editing ?? initial)?.preview.rankSpells,
+    addRankSpells: (insightRank: number, slugs: string[]) => {
+      const current = editing ?? initial;
+      if (!current) return false;
+      leaving.current = false;
+      return change(
+        {
+          ...current.draft,
+          rankSpells: [
+            ...(current.draft.rankSpells ?? []),
+            ...slugs.map((slug) => ({ insightRank, slug })),
+          ],
+        },
+        "Vérifiez les sorts choisis.",
+        current,
+      );
+    },
+    removeRankSpell: (slug: string) => {
+      if (editing)
+        change(
+          {
+            ...editing.draft,
+            rankSpells: editing.draft.rankSpells?.filter((s) => s.slug !== slug),
+          },
+          "Vérifiez les sorts choisis.",
+        );
+    },
+    techniques: (editing ?? initial)?.preview.techniques,
+    additions: editing?.draft.techniques?.add ?? [],
+    learnTechnique: (id: string, insightRank: number) => {
+      const current = editing ?? initial;
+      if (!current) return false;
+      const { add = [], remove = [] } = current.draft.techniques ?? {};
+      leaving.current = false;
+      return change(
+        { ...current.draft, techniques: { add: [...add, { id, insightRank }], remove } },
+        "Vérifiez la technique choisie.",
+        current,
+      );
+    },
+    undoTechnique: (id: string) => {
+      if (!editing?.draft.techniques) return;
+      const { add, remove } = editing.draft.techniques;
+      change(
+        { ...editing.draft, techniques: { add: add.filter((t) => t.id !== id), remove } },
+        "Vérifiez les techniques.",
+      );
+    },
+    loss,
+    resolveLoss: (decision: "keep" | "drop" | "cancel") => {
+      if (loss && decision !== "cancel")
+        change(loss[decision], "Vérifiez le nouveau rang.", editing, true);
+      setLoss(undefined);
+    },
     preview: editing?.preview,
     name: editing?.draft.name ?? editing?.base.name ?? base.name ?? "",
     rename: (name: string) => {
@@ -212,12 +298,19 @@ export function useSheetEditor(
         );
     },
     catalog: editing?.base.training?.catalog ?? [],
+    availableKatas:
+      (editing ?? initial)?.preview.eligibleKatas.filter(
+        ({ id }) => !editing?.preview.katas.some((kata) => kata.id === id),
+      ) ?? [],
     buyKata: (id: string) => {
-      if (editing)
-        change(
-          { ...editing.draft, katas: [...(editing.draft.katas ?? []), id] },
-          "Choisissez un kata disponible.",
-        );
+      const current = editing ?? initial;
+      if (!current) return false;
+      leaving.current = false;
+      return change(
+        { ...current.draft, katas: [...(current.draft.katas ?? []), id] },
+        "Choisissez un kata disponible.",
+        current,
+      );
     },
     removeKata: (id: string) => {
       if (editing)
@@ -227,11 +320,11 @@ export function useSheetEditor(
         );
     },
     startingSpells: editing?.draft.startingSpells,
-    addStartingSpell: (spell: StartingSpellAddition) =>
+    addStartingSpells: (spells: StartingSpellAddition[]) =>
       editing &&
       change(
-        { ...editing.draft, startingSpells: [...(editing.draft.startingSpells ?? []), spell] },
-        "Choisissez un sort de départ valide.",
+        { ...editing.draft, startingSpells: [...(editing.draft.startingSpells ?? []), ...spells] },
+        "Vérifiez les sorts de départ.",
       ),
     removeStartingSpell: (slug: string) => {
       if (editing)

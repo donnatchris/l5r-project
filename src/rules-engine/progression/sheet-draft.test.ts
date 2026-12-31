@@ -136,6 +136,7 @@ test("l’achat d’un kata sur la fiche applique son coût et vérifie l’anne
           id: "kata",
           slug: "kata",
           name: "Kata",
+          description: "Effet du kata",
           ring: "FIRE",
           masteryLevel: 3,
           schoolAccess: "LISTED_SCHOOLS",
@@ -185,7 +186,10 @@ test("une réponse peut être effacée ou rétablie à sa valeur enregistrée", 
 
 test("le brouillon valide la position et le texte des réponses", () => {
   for (const questionAnswers of [{ 21: "Texte" }, { 1: null }, { 1: "a".repeat(4001) }]) {
-    assert.equal(sheetDraftSchema.safeParse({ ...emptySheetDraft, questionAnswers }).success, false);
+    assert.equal(
+      sheetDraftSchema.safeParse({ ...emptySheetDraft, questionAnswers }).success,
+      false,
+    );
   }
 });
 
@@ -225,6 +229,82 @@ test("une réponse existante au-delà de la nouvelle limite peut être modifiée
 });
 
 test("les notes acceptent un texte long", () => {
-  assert.equal(sheetDraftSchema.safeParse({ ...emptySheetDraft, notes: "a".repeat(16000) }).success, true);
-  assert.equal(sheetDraftSchema.safeParse({ ...emptySheetDraft, notes: "a".repeat(16001) }).success, false);
+  assert.equal(
+    sheetDraftSchema.safeParse({ ...emptySheetDraft, notes: "a".repeat(16000) }).success,
+    true,
+  );
+  assert.equal(
+    sheetDraftSchema.safeParse({ ...emptySheetDraft, notes: "a".repeat(16001) }).success,
+    false,
+  );
+});
+
+test("passage au rang 2 d’un shugenja : trois sorts gratuits, sans double attribution", () => {
+  const shugenja: SheetDraftBase = {
+    ...base,
+    training: {
+      ...base.training!,
+      unresolvedSkills: Array.from({ length: 9 }, () => ({
+        name: "Compétence",
+        rank: 5,
+        emphases: [],
+      })),
+    },
+    rankSpells: {
+      steps: [
+        {
+          schoolRank: 1,
+          insightRank: 1,
+          affinity: { affinity: "EARTH", deficiency: "AIR", mahoAffinity: false },
+        },
+      ],
+      known: ["connu"],
+      learned: [],
+      traits: [],
+      catalog: ["a", "b", "c", "d", "connu", "air", "vide"].map((slug) => ({
+        id: slug,
+        slug,
+        name: slug,
+        description: "",
+        source: { sourcebook: "Test", page: 1 },
+        tradition: "SHUGENJA",
+        rings: [slug === "air" ? "AIR" : slug === "vide" ? "VOID" : "EARTH"],
+        masteryLevel: slug === "air" ? 2 : slug === "vide" ? 1 : 3,
+        prerequisites: slug === "vide" ? { requiresTraitSlugs: ["ishiken-do"] } : undefined,
+      })),
+    },
+  };
+  const draft = { ...emptySheetDraft, xp: 30, attributes: { VOID: 3 } };
+  const choices = ["a", "b", "c"].map((slug) => ({ slug, insightRank: 2 }));
+  const before = previewSheetDraft(shugenja, emptySheetDraft);
+  assert.deepEqual(before.rankSpells?.groups, []);
+  const after = previewSheetDraft(shugenja, draft);
+  assert.equal(after.insight?.insightRank, 2);
+  assert.equal(after.rankSpells?.groups[0].remaining, 3);
+  assert.deepEqual(
+    after.rankSpells?.groups[0].options.map((s) => s.slug),
+    ["a", "b", "c", "d"],
+  );
+  const selected = previewSheetDraft(shugenja, { ...draft, rankSpells: choices });
+  assert.equal(selected.error, undefined);
+  assert.equal(selected.remainingXp, after.remainingXp);
+  assert.equal(selected.spentXp, after.spentXp);
+  assert.equal(selected.rankSpells.added.length, 3);
+  assert.deepEqual(selected.rankSpells.groups, []);
+  for (const slug of ["a", "d", "connu"]) {
+    assert.ok(
+      previewSheetDraft(shugenja, { ...draft, rankSpells: [...choices, { slug, insightRank: 2 }] })
+        .error,
+    );
+  }
+  assert.ok(previewSheetDraft(base, { ...draft, rankSpells: choices }).error);
+  assert.ok(previewSheetDraft(shugenja, { ...emptySheetDraft, rankSpells: choices }).error);
+  const saved = {
+    ...shugenja,
+    rankSpells: { ...shugenja.rankSpells!, learned: choices, known: choices.map((s) => s.slug) },
+  };
+  assert.deepEqual(previewSheetDraft(saved, draft).rankSpells?.groups, []);
+  assert.ok(
+    previewSheetDraft(saved, { ...draft, rankSpells: [{ slug: "d", insightRank: 2 }] }).error,
+  );
 });

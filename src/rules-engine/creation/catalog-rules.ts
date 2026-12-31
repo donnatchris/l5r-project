@@ -63,6 +63,20 @@ export function evaluateCatalogPrerequisites(
   return "ELIGIBLE";
 }
 
+// Livre de base, p. 259–260. Le surcoût d’accès par le clan porte sur l’anneau.
+export function kataRequiredRingRank(
+  kata: {
+    masteryLevel: number;
+    schoolAccess: KataSchoolAccess;
+    listedSchoolIds: readonly string[];
+  },
+  schoolId: string,
+) {
+  const direct =
+    kata.schoolAccess === KataSchoolAccess.ANY_BUSHI || kata.listedSchoolIds.includes(schoolId);
+  return direct ? kata.masteryLevel : kata.masteryLevel + 1;
+}
+
 export function evaluateKataAccess(
   kata: {
     ring: Ring;
@@ -81,16 +95,10 @@ export function evaluateKataAccess(
   const cost = kata.masteryLevel;
   const ringRank = character.rings[kata.ring];
 
-  if (!character.schoolTypes.includes(SchoolType.BUSHI) || ringRank < cost) {
+  const required = kataRequiredRingRank(kata, character.schoolId);
+  if (!character.schoolTypes.includes(SchoolType.BUSHI) || ringRank < required)
     return { status: "INELIGIBLE", cost };
-  }
-  if (
-    kata.schoolAccess === KataSchoolAccess.ANY_BUSHI ||
-    kata.listedSchoolIds.includes(character.schoolId)
-  ) {
-    return { status: "ELIGIBLE", cost };
-  }
-  if (ringRank - 1 < cost) return { status: "INELIGIBLE", cost };
+  if (required === kata.masteryLevel) return { status: "ELIGIBLE", cost };
   if (!character.schoolClanId || !kata.listedClanIds) return { status: "REVIEW", cost };
 
   return {

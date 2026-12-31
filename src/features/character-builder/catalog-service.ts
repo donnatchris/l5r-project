@@ -52,7 +52,7 @@ export async function loadOriginCatalog(): Promise<OriginCatalog> {
     prisma.affiliation.findMany({
       where: { playable: true },
       orderBy: orderByName,
-      select: { ...identity, kind: true },
+      select: { ...identity, kind: true, description: true, primaryColor: true },
     }),
     prisma.familyProfile.findMany({
       where: { playable: true, affiliation: { playable: true }, sourcebook: { isCore: true } },
@@ -60,6 +60,7 @@ export async function loadOriginCatalog(): Promise<OriginCatalog> {
       select: {
         id: true,
         slug: true,
+        description: true,
         family: { select: { name: true } },
         affiliationId: true,
         bonus: true,
@@ -84,6 +85,8 @@ export async function loadOriginCatalog(): Promise<OriginCatalog> {
       select: {
         ...identity,
         ...printedSource,
+        description: true,
+        bonus: true,
         category: true,
         types: true,
         prerequisites: true,
@@ -113,6 +116,7 @@ export async function loadOriginCatalog(): Promise<OriginCatalog> {
       id: row.id,
       slug: row.slug,
       name: row.family.name,
+      description: row.description,
       affiliationId: row.affiliationId,
       bonus: row.bonus,
       from: row.validFromYear,
@@ -124,6 +128,8 @@ export async function loadOriginCatalog(): Promise<OriginCatalog> {
       id: row.id,
       slug: row.slug,
       name: row.name,
+      description: row.description,
+      bonus: row.bonus,
       category: row.category,
       types: row.types,
       source: source(row),
@@ -197,6 +203,7 @@ export async function loadSpellCatalog(
     select: {
       ...identity,
       ...printedSource,
+      description: true,
       rings: true,
       tradition: true,
       masteryLevel: true,
@@ -207,6 +214,7 @@ export async function loadSpellCatalog(
     id: row.id,
     slug: row.slug,
     name: row.name,
+    description: row.description,
     rings: row.rings,
     tradition: row.tradition,
     masteryLevel: row.masteryLevel,
@@ -225,6 +233,7 @@ export async function loadKataCatalog(
     select: {
       ...identity,
       ...printedSource,
+      description: true,
       ring: true,
       masteryLevel: true,
       schoolAccess: true,
@@ -248,6 +257,7 @@ export async function loadKataCatalog(
     id: row.id,
     slug: row.slug,
     name: row.name,
+    description: row.description,
     ring: row.ring,
     masteryLevel: row.masteryLevel,
     schoolAccess: row.schoolAccess,
@@ -309,6 +319,7 @@ export async function loadCreationCatalog(
       select: {
         ...identity,
         category: true,
+        description: trainingOnly,
         group: true,
         lowUse: true,
         emphases: { orderBy: orderByName, select: { id: true, name: true } },

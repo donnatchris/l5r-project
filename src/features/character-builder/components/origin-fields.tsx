@@ -1,51 +1,68 @@
 "use client";
 
 import { useFormContext } from "react-hook-form";
-
 import { Input } from "@/components/ui/input";
 import type { OriginCatalog } from "@/rules-engine/creation/character-catalog";
 import { getTrainingKey } from "@/rules-engine/creation/character-rules";
-import type { CharacterDraft } from "@/rules-engine/creation/character-schema";
+import type { CharacterDraft, OriginChoices } from "@/rules-engine/creation/character-schema";
 import {
   eligibleFamilies,
   eligibleSchools,
   evaluateOrigin,
   isTrueRonin,
 } from "@/rules-engine/creation/origin-rules";
-import { Section, Select, SourceNote } from "./fields";
+import { clanColor } from "../clan-color";
+import { ChoiceCards } from "./choice-cards";
+import { SourceNote } from "./fields";
 
 const clanKinds = new Set(["MAJOR_CLAN", "MINOR_CLAN", "UNCLASSIFIED_CLAN"]);
 
 export function OriginFields({
   catalog,
   draft,
+  step,
 }: {
   catalog: OriginCatalog;
   draft: CharacterDraft;
+  step: number;
 }) {
-  const { getValues, register, setValue } = useFormContext<CharacterDraft>();
+  const { setValue } = useFormContext<CharacterDraft>();
   const ronin = isTrueRonin(draft.path);
-  const affiliations = catalog.affiliations.filter(({ slug, kind }) =>
-    ronin
-      ? slug === "ronin"
-      : slug !== "ronin" && (draft.path !== "CLAN_RONIN" || clanKinds.has(kind)),
-  );
-  const families = eligibleFamilies(catalog, draft);
-  const schools = eligibleSchools(catalog, draft);
   const origin = evaluateOrigin(catalog, draft);
   const historicalLink = origin.school?.links.find(
     ({ affiliationId }) => affiliationId === draft.affiliationId,
   );
-  const familyUnavailable =
-    draft.familyProfileId && !families.some(({ id }) => id === draft.familyProfileId);
-  const schoolUnavailable = draft.schoolId && !schools.some(({ id }) => id === draft.schoolId);
 
-  function changeOrigin(update: () => void) {
-    const previousTraining = getTrainingKey(getValues());
-    update();
+  function changeOrigin(update: Partial<OriginChoices>) {
+    const next = { ...draft, ...update };
+    if (update.path) {
+      if (isTrueRonin(next.path)) {
+        next.affiliationId = catalog.affiliations.find(({ slug }) => slug === "ronin")?.id ?? "";
+        next.schoolException = "";
+      } else if (
+        ronin ||
+        (next.path === "CLAN_RONIN" && !clanKinds.has(origin.affiliation?.kind ?? ""))
+      ) {
+        next.affiliationId = "";
+      }
+    }
+    if (next.affiliationId !== draft.affiliationId) next.schoolException = "";
+    if (!eligibleFamilies(catalog, next).some(({ id }) => id === next.familyProfileId))
+      next.familyProfileId = "";
+    if (!eligibleSchools(catalog, next).some(({ id }) => id === next.schoolId)) next.schoolId = "";
+    for (const key of [
+      "path",
+      "affiliationId",
+      "settingYear",
+      "familyProfileId",
+      "schoolException",
+      "schoolId",
+    ] as const) {
+      if (next[key] !== draft[key]) setValue(key, next[key], { shouldDirty: true });
+    }
     setValue("agreement", "", { shouldDirty: true });
-    const training = getTrainingKey(getValues());
-    if (previousTraining !== training) {
+    const training = getTrainingKey(next);
+    if (getTrainingKey(draft) !== training) {
       setValue("trainingKey", training, { shouldDirty: true });
       setValue("schoolSkills", {}, { shouldDirty: true });
       setValue("equipment", {}, { shouldDirty: true });
@@ -53,158 +70,110 @@ export function OriginFields({
     }
   }
 
-  return (
-    <Section title="Origine et formation">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Select
+  if (step === 1) {
+    const affiliations = catalog.affiliations
+      .filter(({ slug, kind }) =>
+        ronin
+          ? slug === "ronin"
+          : slug !== "ronin" && (draft.path !== "CLAN_RONIN" || clanKinds.has(kind)),
+      )
+      .sort((a, b) => Number(b.kind === "MAJOR_CLAN") - Number(a.kind === "MAJOR_CLAN"));
+    return (
+      <>
+        <ChoiceCards<CharacterDraft["path"]>
+          compact
           label="Parcours"
           value={draft.path}
-          onChange={(event) => {
-            const path = event.target.value as CharacterDraft["path"];
-            changeOrigin(() => {
-              setValue("path", path, { shouldDirty: true });
-              if (isTrueRonin(path) !== ronin) {
-                setValue(
-                  "affiliationId",
-                  isTrueRonin(path)
-                    ? (catalog.affiliations.find(({ slug }) => slug === "ronin")?.id ?? "")
-                    : "",
-                  { shouldDirty: true },
-                );
-                setValue("familyProfileId", "", { shouldDirty: true });
-                setValue("schoolId", "", { shouldDirty: true });
-                setValue("schoolException", "", { shouldDirty: true });
-              }
-              if (path === "RONIN_WITHOUT_SCHOOL") setValue("schoolId", "", { shouldDirty: true });
-            });
-          }}
-        >
-          <option value="STANDARD">Personnage affilié</option>
-          <option value="CLAN_RONIN">Rônin de clan</option>
-          <option value="RONIN_WITHOUT_SCHOOL">Véritable rônin sans école</option>
-          <option value="RONIN_PATH">Véritable rônin avec une voie de rang 1</option>
-        </Select>
-        <Select
-          label={ronin ? "Affiliation" : "Clan ou affiliation"}
+          onChange={(path) => changeOrigin({ path })}
+          options={[
+            { id: "STANDARD", name: "Personnage affilié" },
+            { id: "CLAN_RONIN", name: "Rônin de clan" },
+            { id: "RONIN_WITHOUT_SCHOOL", name: "Rônin sans école" },
+            { id: "RONIN_PATH", name: "Rônin avec voie de rang 1" },
+          ]}
+        />
+        <ChoiceCards
+          label="Clan ou affiliation"
+          options={affiliations.map((clan) => ({ ...clan, color: clanColor(clan) }))}
           value={draft.affiliationId}
-          onChange={(event) =>
-            changeOrigin(() => setValue("affiliationId", event.target.value, { shouldDirty: true }))
-          }
-        >
-          <option value="">Choisir une affiliation</option>
-          {draft.affiliationId && !affiliations.some(({ id }) => id === draft.affiliationId) && (
-            <option value={draft.affiliationId} disabled>
-              Affiliation devenue incompatible
-            </option>
-          )}
-          {affiliations.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </Select>
-        <label className="grid content-start gap-1.5 text-sm font-medium">
-          Année de campagne <span className="sr-only">(facultative)</span>
+          onChange={(affiliationId) => changeOrigin({ affiliationId })}
+        />
+      </>
+    );
+  }
+  if (step === 2)
+    return ronin ? (
+      <p>Ce parcours de rônin ne comporte pas de famille.</p>
+    ) : (
+      <>
+        <label className="grid max-w-64 gap-1.5 text-sm">
+          Année de campagne (facultative)
           <Input
             inputMode="numeric"
             maxLength={4}
             value={draft.settingYear}
             onChange={(event) =>
-              changeOrigin(() =>
-                setValue("settingYear", event.target.value.replace(/\D/g, ""), {
-                  shouldDirty: true,
-                }),
-              )
+              changeOrigin({ settingYear: event.target.value.replace(/\D/g, "") })
             }
           />
         </label>
-        {!ronin && (
-          <Select
-            label="Famille"
-            disabled={!draft.affiliationId}
-            value={draft.familyProfileId}
-            onChange={(event) =>
-              changeOrigin(() =>
-                setValue("familyProfileId", event.target.value, { shouldDirty: true }),
-              )
-            }
-          >
-            <option value="">Choisir une famille</option>
-            {familyUnavailable && (
-              <option value={draft.familyProfileId} disabled>
-                Famille devenue incompatible
-              </option>
-            )}
-            {families.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </Select>
-        )}
-        {!ronin && (
-          <Select
-            label="Accès à l’école"
-            disabled={!origin.family}
-            value={draft.schoolException}
-            onChange={(event) =>
-              changeOrigin(() =>
-                setValue(
-                  "schoolException",
-                  event.target.value as CharacterDraft["schoolException"],
-                  { shouldDirty: true },
-                ),
-              )
-            }
-          >
-            <option value="">École de l’affiliation</option>
-            {catalog.differentSchool && (
-              <option value="DIFFERENT_SCHOOL">Autre clan avec l’avantage École différente</option>
-            )}
-            <option value="HISTORICAL">Rattachement historique documenté</option>
-          </Select>
-        )}
-        {draft.path !== "RONIN_WITHOUT_SCHOOL" && (
-          <Select
-            label={ronin ? "Voie de rônin" : "École initiale"}
-            disabled={!draft.affiliationId || (!ronin && !origin.family)}
-            value={draft.schoolId}
-            onChange={(event) =>
-              changeOrigin(() => setValue("schoolId", event.target.value, { shouldDirty: true }))
-            }
-          >
-            <option value="">Choisir une formation</option>
-            {schoolUnavailable && (
-              <option value={draft.schoolId} disabled>
-                Formation devenue incompatible
-              </option>
-            )}
-            {schools.map(({ id, name }) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </Select>
-        )}
-      </div>
-      {(familyUnavailable || schoolUnavailable) && (
-        <p className="text-sm text-destructive">
-          Corrigez la famille ou la formation devenue incompatible.
-        </p>
+        <ChoiceCards
+          label="Famille"
+          options={eligibleFamilies(catalog, draft)}
+          value={draft.familyProfileId}
+          onChange={(familyProfileId) => changeOrigin({ familyProfileId })}
+        />
+      </>
+    );
+
+  return (
+    <>
+      {!ronin && (
+        <ChoiceCards<CharacterDraft["schoolException"]>
+          compact
+          label="Accès à l’école"
+          value={draft.schoolException}
+          onChange={(schoolException) => changeOrigin({ schoolException })}
+          options={[
+            { id: "", name: "École de l’affiliation" },
+            ...(catalog.differentSchool
+              ? [{ id: "DIFFERENT_SCHOOL" as const, name: "Avantage École différente" }]
+              : []),
+            { id: "HISTORICAL", name: "Rattachement historique" },
+          ]}
+        />
       )}
-      {origin.family && <SourceNote source={origin.family.source} />}
-      {origin.school && <SourceNote source={origin.school.source} />}
       {draft.schoolException === "DIFFERENT_SCHOOL" && catalog.differentSchool && (
         <p className="text-sm">
           L’avantage École différente sera ajouté au budget.{" "}
           <SourceNote source={catalog.differentSchool.source} />
         </p>
       )}
+      {draft.path === "RONIN_WITHOUT_SCHOOL" ? (
+        <p>Ce parcours de rônin ne comporte pas d’école.</p>
+      ) : (
+        <ChoiceCards
+          label={ronin ? "Voie de rônin" : "École initiale"}
+          options={eligibleSchools(catalog, draft).map((school) => ({
+            ...school,
+            color: clanColor(
+              catalog.affiliations.find((clan) =>
+                school.links.some(
+                  (link) => link.kind === "LISTED" && link.affiliationId === clan.id,
+                ),
+              ),
+            ),
+          }))}
+          value={draft.schoolId}
+          onChange={(schoolId) => changeOrigin({ schoolId })}
+        />
+      )}
       {origin.agreementKey && (
         <label className="grid gap-1.5 text-sm">
           <span className="flex items-start gap-2">
             <input
               type="checkbox"
+              required
               className="mt-1 accent-primary"
               checked={draft.agreement === origin.agreementKey}
               onChange={(event) =>
@@ -218,7 +187,6 @@ export function OriginFields({
           {historicalLink?.source && <SourceNote source={historicalLink.source} />}
         </label>
       )}
-      <input type="hidden" {...register("agreement")} />
-    </Section>
+    </>
   );
 }

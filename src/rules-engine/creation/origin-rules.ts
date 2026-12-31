@@ -26,6 +26,7 @@ export function isTrueRonin(path: OriginChoices["path"]) {
 export function eligibleSchools(catalog: OriginCatalog, origin: OriginChoices) {
   const affiliation = catalog.affiliations.find(({ id }) => id === origin.affiliationId);
   if (!affiliation || origin.path === "RONIN_WITHOUT_SCHOOL") return [];
+  const isClan = clanKinds.has(affiliation.kind);
   const year = origin.settingYear ? Number(origin.settingYear) : null;
   if (origin.path === "RONIN_PATH") {
     return affiliation.slug === coreRonin && !origin.familyProfileId && !origin.schoolException
@@ -44,7 +45,7 @@ export function eligibleSchools(catalog: OriginCatalog, origin: OriginChoices) {
     if (origin.schoolException === "DIFFERENT_SCHOOL") {
       return (
         !!catalog.differentSchool &&
-        clanKinds.has(affiliation.kind) &&
+        isClan &&
         !link &&
         school.links.some(
           (target) =>
@@ -66,7 +67,7 @@ export function eligibleSchools(catalog: OriginCatalog, origin: OriginChoices) {
     }
     return (
       link.kind === "LISTED" &&
-      (!link.familyIds.length || link.familyIds.includes(origin.familyProfileId))
+      (isClan || !link.familyIds.length || link.familyIds.includes(origin.familyProfileId))
     );
   });
 }

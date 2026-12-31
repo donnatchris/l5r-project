@@ -11,11 +11,13 @@ export const saveSheetSchema = z.strictObject({
   draft: sheetDraftSchema.extend({ name: sheetNameSchema.optional() }),
 });
 
-export const changeSpellSlotSchema = z.strictObject({
-  ring: z.enum(Ring),
-  position: z.int32().positive(),
-  used: z.boolean(),
-});
+export const changeSpellSlotSchema = z
+  .strictObject({
+    ring: z.enum(Ring),
+    position: z.int32().positive(),
+    used: z.boolean(),
+  })
+  .or(z.literal("reset"));
 
 export const spendSpellCastSchema = z.strictObject({
   spellId: z.string().min(1),

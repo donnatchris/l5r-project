@@ -3,7 +3,13 @@ import { test } from "node:test";
 
 import { frenchCoreCatalog } from "../../../prisma/data/l5r-4e-core/fr/catalog";
 import type { CreationCatalog, OriginCatalog, SkillOption } from "./character-catalog";
-import { eligibleSpells, evaluateCreation } from "./character-rules";
+import {
+  addStartingSpellChoices,
+  eligibleSpells,
+  evaluateCreation,
+  evaluateStartingSpellChoices,
+  remainingStartingSpellChoices,
+} from "./character-rules";
 import { draftSchema, emptyDraft, type CharacterDraft } from "./character-schema";
 import { eligibleSchools, evaluateOrigin } from "./origin-rules";
 
@@ -43,6 +49,25 @@ const origins: OriginCatalog = {
           from: null,
           until: null,
           familyIds: ["hida"],
+          source,
+        },
+      ],
+    },
+    {
+      id: "kuni-shugenja-school",
+      slug: "kuni-shugenja-school",
+      name: "École de shugenja Kuni",
+      types: ["SHUGENJA"],
+      category: "BASIC",
+      roninEntry: false,
+      source,
+      links: [
+        {
+          affiliationId: "crab",
+          kind: "LISTED",
+          from: null,
+          until: null,
+          familyIds: ["kuni"],
           source,
         },
       ],
@@ -168,16 +193,28 @@ const standard: CharacterDraft = {
   schoolId: "bushi",
 };
 
-test("une autre école de clan requiert la branche École différente", () => {
+test("un Hida peut choisir l’école de shugenja Kuni sans dérogation", () => {
   assert.deepEqual(
     eligibleSchools(origins, standard).map(({ id }) => id),
-    ["bushi"],
+    ["bushi", "kuni-shugenja-school"],
   );
+  const result = evaluateOrigin(origins, { ...standard, schoolId: "kuni-shugenja-school" });
+  assert.deepEqual(result.issues, []);
+  assert.equal(result.agreementKey, "");
+  assert.equal(result.family?.id, "hida");
+  assert.equal(result.school?.id, "kuni-shugenja-school");
+});
+
+test("une école d’un autre clan requiert la branche École différente", () => {
   const outside = {
     ...standard,
     schoolId: "shugenja",
     schoolException: "DIFFERENT_SCHOOL",
   } as const;
+  assert.deepEqual(
+    eligibleSchools(origins, outside).map(({ id }) => id),
+    ["shugenja"],
+  );
   const result = evaluateOrigin(origins, outside);
   assert.deepEqual(result.issues, []);
   assert.equal(result.agreementKey, "");
@@ -265,6 +302,7 @@ test("les sorts de départ respectent le rang effectif et l’élément", () => 
         slug: "air-2",
         name: "Air",
         rings: ["AIR"],
+        description: "",
         tradition: "SHUGENJA",
         masteryLevel: 2,
         source,
@@ -274,6 +312,7 @@ test("les sorts de départ respectent le rang effectif et l’élément", () => 
         slug: "air-3",
         name: "Air 3",
         rings: ["AIR"],
+        description: "",
         tradition: "SHUGENJA",
         masteryLevel: 3,
         source,
@@ -283,6 +322,7 @@ test("les sorts de départ respectent le rang effectif et l’élément", () => 
         slug: "earth-1",
         name: "Terre",
         rings: ["EARTH"],
+        description: "",
         tradition: "SHUGENJA",
         masteryLevel: 1,
         source,
@@ -295,6 +335,49 @@ test("les sorts de départ respectent le rang effectif et l’élément", () => 
   );
   assert.deepEqual(eligibleSpells(shugenja, standard, 1, [], 3.5), []);
   assert.deepEqual(eligibleSpells(catalog, standard, 0, [], 3.5), []);
+});
+
+test("trois sorts de Terre peuvent être ajoutés ensemble, sans dépasser le quota", () => {
+  const shugenja: CreationCatalog = {
+    ...catalog,
+    school: {
+      ...catalog.school!,
+      types: ["SHUGENJA"],
+      affinity: "EARTH",
+      deficiency: "AIR",
+      spellRules: {
+        text: "Choix de sorts",
+        entries: [{ kind: "ELEMENT_CHOICE", ring: "EARTH", count: 3 }],
+      },
+    },
+    spells: ["terre-a", "terre-b", "terre-c", "terre-d"].map((slug) => ({
+      id: slug,
+      slug,
+      name: slug,
+      description: "",
+      rings: ["EARTH"],
+      tradition: "SHUGENJA",
+      masteryLevel: 1,
+      source,
+    })),
+  };
+  const additions = shugenja.spells.map(({ slug }) => ({
+    position: 0,
+    ring: "EARTH" as const,
+    slug,
+  }));
+  const choices = addStartingSpellChoices({}, additions.slice(0, 3));
+  assert.ok(choices);
+  assert.equal(remainingStartingSpellChoices(shugenja.school!.spellRules!, choices), 0);
+  const evaluate = (spells: CharacterDraft["spells"]) =>
+    evaluateStartingSpellChoices(shugenja, { ...standard, spells }, [], 3.5, true);
+  const result = evaluate(choices);
+  assert.deepEqual(result.issues, []);
+  assert.deepEqual(
+    result.spells.map(({ slug }) => slug),
+    ["terre-a", "terre-b", "terre-c"],
+  );
+  assert.ok(evaluate(addStartingSpellChoices({}, additions)!).issues.length);
 });
 
 test("les choix d’une ancienne école ne contribuent pas à une nouvelle création", () => {

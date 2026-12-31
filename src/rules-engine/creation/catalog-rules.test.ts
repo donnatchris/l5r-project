@@ -8,6 +8,7 @@ import { Attribute, CharacterTraitKind, Ring, SchoolType } from "../../generated
 import {
   evaluateCatalogPrerequisites,
   evaluateKataAccess,
+  kataRequiredRingRank,
   evaluateStartingSpells,
   evaluateTraitChoices,
   evaluateTraitPrice,
@@ -204,6 +205,8 @@ test("a listed kata's same-clan access requires one additional ring rank without
   };
   assert.deepEqual(evaluateKataAccess(list, bushi), { status: "ELIGIBLE", cost: 3 });
   const other = { ...bushi, schoolId: "another-school" };
+  assert.equal(kataRequiredRingRank(list, bushi.schoolId), 3);
+  assert.equal(kataRequiredRingRank(list, other.schoolId), 4);
   assert.equal(evaluateKataAccess(list, other).status, "INELIGIBLE");
   const higherRing = { ...other, rings: { ...other.rings, AIR: 4 } };
   assert.deepEqual(evaluateKataAccess(list, higherRing), { status: "ELIGIBLE", cost: 3 });

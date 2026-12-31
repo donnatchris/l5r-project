@@ -6,7 +6,6 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
 
-import { listCampaigns } from "@/features/campaigns/campaign-service";
 import {
   loadTrainingOptions,
   loadOriginCatalog,
@@ -29,7 +28,6 @@ export default function BuilderPage({ searchParams }: PageProps<"/character-buil
           Mes personnages
         </Link>
         <h1 className={cinzel.className}>Créer un personnage</h1>
-        <p>Choisissez son nom, ses origines et sa formation à Rokugan.</p>
       </header>
       <Suspense
         fallback={
@@ -52,10 +50,9 @@ async function BuilderContent({
   const { draft } = await searchParams;
   if (Array.isArray(draft) || (draft && !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,159}$/.test(draft)))
     notFound();
-  const [origins, stored, campaigns] = await Promise.all([
+  const [origins, stored] = await Promise.all([
     loadOriginCatalog(),
     draft ? readDraft(session.user.id, draft) : null,
-    listCampaigns(session.user.id),
   ]);
   if (draft && !stored) notFound();
   if (!origins.affiliations.length)
@@ -70,7 +67,6 @@ async function BuilderContent({
     <CharacterForm
       key={stored?.id ?? "new"}
       origins={origins}
-      campaigns={campaigns}
       initial={initial}
       initialOptions={initialOptions}
     />
