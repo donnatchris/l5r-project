@@ -44,7 +44,7 @@ pnpm lint
 pnpm typecheck
 ```
 
-Le [seed](../seed.ts) importe les treize fichiers de `l5r-4e-core/fr/`, y compris les sorts, les kiho, les katas, leurs liens avec les écoles, les avantages et les désavantages. Le [chargeur français](l5r-4e-core/fr/catalog.ts) exige les treize fichiers. Les slugs des attributions de sorts sont résolus dans le catalogue français.
+Le [seed](../seed.ts) importe les quatorze fichiers de `l5r-4e-core/fr/`, y compris les sorts, les kiho, les tatouages, les katas, leurs liens avec les écoles, les avantages et les désavantages. Le [chargeur français](l5r-4e-core/fr/catalog.ts) exige les quatorze fichiers. Les slugs des attributions de sorts sont résolus dans le catalogue français.
 
 Pour une base dont l’historique est géré par ces migrations, appliquer les migrations puis lancer le seed. Les deux commandes ciblent la base configurée par `DATABASE_URL`.
 
@@ -58,3 +58,9 @@ L’import s’exécute dans une transaction. Il affiche pour chaque table le no
 ## Kiho
 
 Après la migration `9_zzz_kihos`, utiliser `pnpm db:seed` pour le catalogue complet ou `pnpm db:seed:kihos` pour compléter un catalogue français existant. Le second script vérifie les 44 entrées sans écraser une fiche divergente.
+
+## Tatouages
+
+Après la migration `9_zzzz_tattoos`, lancer `pnpm db:seed:tattoos` sur un catalogue français existant, ou `pnpm db:seed` sur une base neuve. La transaction compare les options Togashi à la version française d’origine (empreinte du JSON trié), vérifie les 20 fiches puis remplace uniquement la clé `tattoos`. Une divergence annule l’import. Comparer les textes locaux aux sources avant toute reprise.
+
+Sur une base locale jetable migrée et peuplée, `TEST_TATTOOS=1 node --import tsx --test src/features/character-sheet/tattoos.integration.test.ts` crée des données de test. Définir explicitement `DATABASE_URL` vers cette base sur 127.0.0.1.

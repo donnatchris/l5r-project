@@ -1,6 +1,7 @@
 "use client";
 
 import type { KihoChoice } from "@/rules-engine/kihos";
+import { type TattooAction, type TattooChoice } from "@/rules-engine/tattoos";
 import { ArrowRight, Pencil, Save, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -28,6 +29,7 @@ import {
   type SheetDraft,
   type SheetDraftBase,
   type SheetPreview,
+  type SocialScore,
   type Step,
 } from "@/rules-engine/progression/sheet-draft";
 
@@ -128,6 +130,12 @@ export function useSheetEditor(
       } else if (preview.techniques.options.length) {
         message += " Vous pouvez acquérir une nouvelle technique dans la section « Techniques ».";
       }
+      if (
+        preview.tattoos.groups.some(
+          (g) => g.schoolRank > current.preview.tattoos.rank && g.remaining,
+        )
+      )
+        message += " De nouveaux tatouages sont disponibles.";
       const grants = preview.kihos.groups.reduce(
         (n, g) => n + (g.insightRank && g.insightRank > previousRank ? g.remaining : 0),
         0,
@@ -142,21 +150,6 @@ export function useSheetEditor(
     if (!editing) return;
     const { draft, preview } = editing;
     switch (target.kind) {
-      case "social":
-        change(
-          {
-            ...draft,
-            social: {
-              ...draft.social,
-              [target.score]: (preview.social[target.score] ?? 0) + delta,
-            },
-          },
-          "Le score doit rester entre 0 et 10.",
-        );
-        break;
-      case "xp":
-        change({ ...draft, xp: draft.xp + delta }, "Le solde d’XP dépasse la limite autorisée.");
-        break;
       case "attribute": {
         const rank = preview.attributes[target.attribute];
         if (rank !== undefined)
@@ -222,6 +215,30 @@ export function useSheetEditor(
 
   return {
     active: editing !== null,
+    tattoos: (editing ?? initial)?.preview.tattoos,
+    chooseTattoos: (tattoos: TattooChoice[]) => {
+      const current = editing ?? initial;
+      if (!current) return false;
+      leaving.current = false;
+      return change({ ...current.draft, tattoos }, "Vérifiez les tatouages.", current);
+    },
+    trackTattoo: async (tattooAction: TattooAction) => {
+      if (saving.current || editing) return;
+      saving.current = true;
+      setPending(true);
+      try {
+        const result = await saveSheetAction(id, {
+          revision,
+          draft: { ...emptySheetDraft, tattooAction },
+        });
+        if (result.error) showToast(result.error, "error");
+      } catch {
+        showToast("Échec du suivi du tatouage.", "error");
+      } finally {
+        saving.current = false;
+        setPending(false);
+      }
+    },
     kihos: (editing ?? initial)?.preview.kihos,
     kihoChoices: editing?.draft.kihos ?? [],
     chooseKihos: (kihos: KihoChoice[]) => {
@@ -308,6 +325,16 @@ export function useSheetEditor(
       if (loss && decision !== "cancel")
         change(loss[decision], "Vérifiez le nouveau rang.", editing, true);
       setLoss(undefined);
+    },
+    adjustPoints: (score: SocialScore | "xp", points: number) => {
+      if (!editing) return false;
+      const { draft, base } = editing;
+      if (score === "xp")
+        return change({ ...draft, xp: points }, "Le solde d’XP dépasse la limite autorisée.");
+      const social = { ...draft.social };
+      if (points === 0) delete social[score];
+      else social[score] = (base.social[score] ?? 0) + points;
+      return change({ ...draft, social }, "Le score doit rester entre 0 et 10.");
     },
     preview: editing?.preview,
     name: editing?.draft.name ?? editing?.base.name ?? base.name ?? "",

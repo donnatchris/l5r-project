@@ -1,3 +1,4 @@
+import { planTattoos } from "@/rules-engine/tattoos";
 import { freeCatalog } from "./free-catalog";
 import { adjustWounds, type HealthChange } from "@/rules-engine/wounds";
 import { randomUUID } from "node:crypto";
@@ -85,6 +86,7 @@ export function sheetDraftBase(
     | "spentXp"
     | "draftTraining"
     | "rankPricingTraits"
+    | "tattooTraining"
     | "kihoTraining"
     | "kataTraining"
     | "rankSpellTraining"
@@ -117,6 +119,7 @@ export function sheetDraftBase(
       ...character.rankSpellTraining,
       catalog: spellCatalog,
     },
+    tattoos: character.tattooTraining,
     kihos: { ...character.kihoTraining, catalog: kihoCatalog },
     katas: character.kataTraining && {
       access: character.kataTraining,
@@ -279,6 +282,35 @@ export async function saveSheet(
           data: [...neededSkills].map((skillId) => ({ characterId, skillId })),
           skipDuplicates: true,
         });
+      if (draft.removeTattoos?.length) {
+        const previous = planTattoos(base.tattoos, character.summary?.insightRank ?? 1);
+        if (
+          draft.removeTattoos.some(
+            (id) =>
+              !previous.acquired.some(
+                (t) => t.tattooId === id && t.schoolRank && t.schoolRank <= previous.rank,
+              ),
+          )
+        )
+          throw new SheetEditError("Rang de tatouage non perdu.");
+        await tx.characterTattoo.deleteMany({
+          where: { characterId, origin: "SCHOOL", tattooId: { in: draft.removeTattoos } },
+        });
+      }
+      for (const { tattooId, ...data } of plan.tattooUpdates)
+        await tx.characterTattoo.update({
+          where: { characterId_tattooId: { characterId, tattooId } },
+          data,
+        });
+      if (plan.tattoos.added.length)
+        await tx.characterTattoo.createMany({
+          data: plan.tattoos.added.map(({ id, schoolRank }) => ({
+            characterId,
+            tattooId: id,
+            schoolRank,
+            origin: "SCHOOL",
+          })),
+        });
       if (kihos.length) await tx.characterKiho.createMany({ data: kihos });
       if (katas.length) await tx.characterKata.createMany({ data: katas });
       if (attributes.length) await tx.characterAttributePurchase.createMany({ data: attributes });
@@ -293,7 +325,11 @@ export async function saveSheet(
         snapshot = data;
       }
 
-      if (draft.techniques?.add.length || draft.techniques?.remove.length) {
+      if (
+        draft.techniques?.add.length ||
+        draft.techniques?.remove.length ||
+        (base.tattoos?.steps.length && plan.insight?.insightRank !== character.summary?.insightRank)
+      ) {
         const saved = finalSnapshotSchema.safeParse(snapshot);
         if (!saved.success)
           throw new SheetEditError("Les techniques de cette fiche sont indisponibles.");
@@ -371,6 +407,10 @@ export async function saveSheet(
             ...plan.rankSpells.added.map((s) => s.slug),
             ...(draft.startingSpells ?? []).map((s) => s.slug),
           ],
+          tattoo: [
+            ...character.tattooTraining.known.map((t) => t.tattooId),
+            ...plan.tattoos.added.map((t) => t.id),
+          ],
           kiho: [...character.kihos.map((k) => k.id), ...kihos.map((k) => k.kihoId)],
           kata: [...character.kataIds, ...katas.map((k) => k.kataId)],
         };
@@ -405,6 +445,15 @@ export async function saveSheet(
                 characterId,
                 spellId: id,
                 experienceEntryId,
+              })),
+            });
+          } else if (kind === "tattoo") {
+            await tx.characterTattoo.createMany({
+              data: purchases.map(({ id, experienceEntryId }) => ({
+                characterId,
+                tattooId: id,
+                experienceEntryId,
+                origin: "FREE",
               })),
             });
           } else if (kind === "kiho") {
@@ -463,13 +512,15 @@ export async function saveSheet(
         if (!revised) throw new SheetEditError("Les nouveaux rangs n’ont pas pu être vérifiés.");
         if (
           (draft.kihos?.length ||
+            draft.tattoos?.length ||
+            draft.removeTattoos?.length ||
             draft.rankSpells?.length ||
             draft.techniques?.add.length ||
             draft.techniques?.remove.length) &&
           revised.insightRank !== plan.insight?.insightRank
         )
           throw new SheetEditError(
-            "Le rang recalculé ne correspond pas aux choix de kiho, de sorts ou de techniques.",
+            "Le rang recalculé ne correspond pas aux choix de tatouages, de kiho, de sorts ou de techniques.",
           );
         if (
           [...plan.attributeEdits, ...plan.skillEdits].some(

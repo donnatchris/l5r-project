@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { startingTattoos, togashiId } from "../tattoos";
+import { frenchCoreCatalog } from "../../../prisma/data/l5r-4e-core/fr/catalog";
 import { Attribute } from "@/generated/prisma/enums";
 import {
   emptySheetDraft,
@@ -171,4 +173,42 @@ test("une baisse signale aussi la perte de rang sans technique associée", () =>
   assert.equal(loss?.before, 4);
   assert.equal(loss?.after, 3);
   assert.deepEqual(loss?.affected, []);
+});
+
+test("baisse et annulation en brouillon distinguent les dons enregistrés et les choix en cours", () => {
+  const catalog = frenchCoreCatalog.tattoos;
+  const tattoos = startingTattoos(togashiId, catalog);
+  tattoos.known.push({
+    tattooId: catalog[0].id,
+    origin: "SCHOOL",
+    schoolRank: 3,
+    active: true,
+    used: false,
+  });
+  const school = {
+    ...base,
+    tattoos,
+    techniques: {
+      catalog: [{ ...third, schoolId: togashiId }],
+      learned: [{ ...third, schoolId: togashiId }],
+    },
+  };
+  const selected = { ...emptySheetDraft, tattoos: [{ schoolRank: 3 as const, id: catalog[1].id }] };
+  const before = previewSheetDraft(school, selected);
+  assert.equal(before.error, undefined);
+  const { loss } = prepareRankChange(school, before, {
+    ...selected,
+    attributes: { VOID: 2, STAMINA: 2 },
+  });
+  assert.ok(loss);
+  assert.equal(loss.lostTattoos.length, 1);
+  assert.equal(loss.pendingTattoos.length, 1);
+  assert.equal(before.tattoos.acquired.length, 1);
+  assert.equal(previewSheetDraft(school, loss.keep).tattoos?.added.length, 0);
+  const dropped = previewSheetDraft(school, loss.drop);
+  assert.equal(dropped.error, undefined);
+  assert.equal(dropped.tattoos.acquired.length, 0);
+  const restored = prepareRankChange(school, dropped, { ...loss.drop, attributes: {} });
+  assert.equal(previewSheetDraft(school, restored.draft).dirty, false);
+  assert.equal(tattoos.known[0].active, true);
 });

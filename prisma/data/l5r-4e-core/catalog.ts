@@ -1,3 +1,8 @@
+import {
+  tattooCatalogSchema,
+  tattooSchoolSchema,
+  togashiId,
+} from "../../../src/rules-engine/tattoos";
 import { z } from "zod";
 
 import type { Prisma } from "../../../src/generated/prisma/client";
@@ -28,6 +33,7 @@ import families from "./families.json";
 import familyProfiles from "./family-profiles.json";
 import kataSchools from "./kata-schools.json";
 import kihos from "./kihos.json";
+import tattoos from "./tattoos.json";
 import katas from "./katas.json";
 import schoolAffiliations from "./school-affiliations.json";
 import schoolFamilyProfiles from "./school-family-profiles.json";
@@ -179,6 +185,7 @@ const originalFiles = {
   kataSchools,
   katas,
   kihos,
+  tattoos,
   schoolAffiliations,
   schoolFamilyProfiles,
   schools,
@@ -270,6 +277,7 @@ export function parseCoreCatalog(
       )
       .parse(files.techniques),
     spells: z.array(spellSchema).parse(files.spells),
+    tattoos: tattooCatalogSchema.parse(files.tattoos),
     kihos: z
       .array(
         z.strictObject({
@@ -299,6 +307,7 @@ export function parseCoreCatalog(
     schoolFamilyProfiles: Prisma.SchoolFamilyProfileCreateManyInput[];
     techniques: Prisma.TechniqueCreateManyInput[];
     spells: Prisma.SpellCreateManyInput[];
+    tattoos: Prisma.TattooCreateManyInput[];
     kihos: Prisma.KihoCreateManyInput[];
     katas: Prisma.KataCreateManyInput[];
     kataSchools: Prisma.KataSchoolCreateManyInput[];
@@ -313,6 +322,7 @@ export function parseCoreCatalog(
     catalog.schools,
     catalog.techniques,
     catalog.spells,
+    catalog.tattoos,
     catalog.kihos,
     catalog.katas,
     catalog.characterTraits,
@@ -332,6 +342,9 @@ export function parseCoreCatalog(
   const familyIds = new Set(catalog.families.map(({ id }) => id));
   const schoolsById = new Map(catalog.schools.map((school) => [school.id, school]));
 
+  tattooSchoolSchema.parse(schoolsById.get(togashiId)?.additionalOptions?.tattoos);
+  for (const row of catalog.tattoos)
+    requireReference(sourcebookIds, row.sourcebookId, "sourcebook");
   const schoolAffiliationKeys = uniqueKeys(
     catalog.schoolAffiliations.map(({ schoolId, affiliationId }) => `${schoolId}/${affiliationId}`),
     "school affiliation",

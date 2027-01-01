@@ -1,3 +1,4 @@
+import { tattooChoiceSchema } from "@/rules-engine/tattoos";
 import { kihoChoiceSchema } from "../kihos";
 import { z } from "zod";
 
@@ -57,6 +58,7 @@ export const draftSchema = baseOriginSchema.extend({
   ),
   woundMultiplier: woundMultiplierSchema.nullable().optional(),
   allowOptionalKihos: z.boolean().optional(),
+  tattoos: z.array(tattooChoiceSchema).max(2).optional(),
   kihos: z.array(kihoChoiceSchema).max(44).optional(),
   allowFreeAdditions: z.boolean().optional(),
   campaignId: key.or(z.literal("")).optional(),

@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleUserRound, LogOut, Menu, Users } from "lucide-react";
+import { BookOpen, CircleUserRound, LogOut, Menu, Users } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -82,6 +82,10 @@ export function Navbar() {
             >
               <Users aria-hidden="true" />
               Mes personnages
+            </DropdownMenuItem>
+            <DropdownMenuItem render={<SheetLink href="/catalogue" />} className="h-10 gap-3 px-3">
+              <BookOpen aria-hidden="true" />
+              Catalogue
             </DropdownMenuItem>
             <DropdownMenuItem render={<SheetLink href="/mon-compte" />} className="h-10 gap-3 px-3">
               <CircleUserRound aria-hidden="true" />

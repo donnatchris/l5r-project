@@ -18,7 +18,13 @@ datasource db {
  * ***********************************************************************************************
  */
 
+enum UserRole {
+    USER
+    ADMIN
+}
+
 model User {
+    role          UserRole  @default(USER)
     id            String    @id
     name          String
     email         String
@@ -218,6 +224,7 @@ model Sourcebook {
     techniques     Technique[]
     spells         Spell[]
     kihos          Kiho[]
+    tattoos        Tattoo[]
     katas          Kata[]
     characterTraits CharacterTrait[]
 
@@ -581,6 +588,42 @@ model Spell {
     @@index([tradition, masteryLevel])
 }
 
+model Tattoo {
+    id           String @id
+    slug         String @unique
+    name         String
+    description  String
+    rules        Json
+    sourcePage   Int
+    sourcebookId String
+    sourcebook   Sourcebook @relation(fields: [sourcebookId], references: [id], onDelete: Restrict)
+    characters   CharacterTattoo[]
+
+    @@index([sourcebookId])
+}
+
+enum TattooOrigin {
+    SCHOOL
+    FREE
+}
+
+model CharacterTattoo {
+    characterId       String
+    tattooId          String
+    origin            TattooOrigin
+    schoolRank        Int?
+    active            Boolean @default(false)
+    used              Boolean @default(false)
+    experienceEntryId String?
+    character         Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    tattoo            Tattoo @relation(fields: [tattooId], references: [id], onDelete: Restrict)
+    experienceEntry   CharacterExperienceEntry? @relation(fields: [characterId, experienceEntryId], references: [characterId, id], onDelete: NoAction, onUpdate: NoAction)
+
+    @@id([characterId, tattooId])
+    @@unique([characterId, experienceEntryId])
+    @@index([tattooId])
+}
+
 enum KihoType {
     INTERNAL
     MARTIAL
@@ -751,6 +794,7 @@ model Character {
     familyProfile   FamilyProfile? @relation(fields: [familyProfileId, affiliationId], references: [id, affiliationId], onDelete: Restrict, onUpdate: Restrict)
     initialSchool   School?        @relation(fields: [initialSchoolId], references: [id], onDelete: Restrict)
 
+    honorHistory CharacterHonorEntry[]
     honor      Decimal? @db.Decimal(3, 1)
     glory      Decimal? @db.Decimal(3, 1)
     status     Decimal? @db.Decimal(3, 1)
@@ -770,6 +814,7 @@ model Character {
     spells             CharacterSpell[]
     spellSlotUses      CharacterSpellSlotUse[]
     kihos              CharacterKiho[]
+    tattoos            CharacterTattoo[]
     katas              CharacterKata[]
     equipment          CharacterEquipment[]
     resources          CharacterResource[]
@@ -787,6 +832,28 @@ model Character {
     @@index([affiliationId])
     @@index([familyProfileId, affiliationId])
     @@index([initialSchoolId])
+}
+
+/// Core Rulebook, table 2.1, p. 91. Signed points in the six rank bands.
+model HonorAction {
+    id      Int                   @id
+    label   String
+    points  Int[]
+    entries CharacterHonorEntry[]
+}
+
+model CharacterHonorEntry {
+    id          Int          @id @default(autoincrement())
+    characterId String
+    character   Character    @relation(fields: [characterId], references: [id], onDelete: Cascade)
+    actionId    Int?
+    action      HonorAction? @relation(fields: [actionId], references: [id], onDelete: Restrict)
+    reason      String
+    before      Int?
+    after       Int
+    createdAt   DateTime     @default(now())
+
+    @@index([characterId, id])
 }
 
 model CharacterQuestion {
@@ -829,6 +896,7 @@ model CharacterExperienceEntry {
     traitSelection    CharacterTraitSelection?
     spell             CharacterSpell?
     kiho              CharacterKiho?
+    tattoo            CharacterTattoo?
     kata              CharacterKata?
 
     @@unique([characterId, id])

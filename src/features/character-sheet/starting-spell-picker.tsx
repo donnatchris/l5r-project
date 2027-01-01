@@ -1,6 +1,5 @@
 "use client";
 
-import { compareSpells } from "./spell-order";
 import { Plus, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 
@@ -26,7 +25,7 @@ import {
   spellRingsFor,
 } from "@/rules-engine/creation/character-rules";
 
-import { AcquisitionCard } from "./acquisition-picker";
+import { CatalogList } from "../catalog/catalog-list";
 import styles from "./character-sheet.module.css";
 import type { useSheetEditor } from "./sheet-editor";
 
@@ -108,7 +107,7 @@ export function StartingSpellPicker({
           ({ slug }) =>
             !active.selected.includes(slug) &&
             !knownSlugs.includes(slug) &&
-            !editor.freeAdditions.some(item => item.kind === "spell" && item.slug === slug) &&
+            !editor.freeAdditions.some((item) => item.kind === "spell" && item.slug === slug) &&
             !editor.rankSpells?.added.some((s) => s.slug === slug),
         )
       : [];
@@ -116,12 +115,10 @@ export function StartingSpellPicker({
   // Keep checked spells removable if an earlier group changes their eligibility.
   const candidates =
     open && active
-      ? spells
-          .filter(
-            (spell) =>
-              eligible.includes(spell) || active.checked.some(({ slug }) => slug === spell.slug),
-          )
-          .sort(compareSpells)
+      ? spells.filter(
+          (spell) =>
+            eligible.includes(spell) || active.checked.some(({ slug }) => slug === spell.slug),
+        )
       : [];
 
   return (
@@ -150,14 +147,13 @@ export function StartingSpellPicker({
           </Button>
         </div>
       )}
-      {remaining > 0 && (
+      {editor.active && remaining > 0 && (
         <button
           type="button"
           className={styles.actionButton}
           aria-haspopup="dialog"
           disabled={editor.pending}
           onClick={() => {
-            if (!editor.active) editor.begin();
             setSelection([]);
             setPosition(undefined);
             setElement(undefined);
@@ -210,24 +206,20 @@ export function StartingSpellPicker({
               </Select>
             )}
           </div>
-          <div
-            key={`${active?.index}-${ring}`}
-            className="-m-1 grid content-start gap-3 overflow-y-auto p-1"
-          >
+          <div key={`${active?.index}-${ring}`} className="grid min-h-0">
             {active && ring && candidates.length > 0 ? (
-              candidates.map((spell) => {
-                const checked = active.checked.some(({ slug }) => slug === spell.slug);
-                const disabled = !checked && active.checked.length >= active.count;
-                return (
-                  <AcquisitionCard
-                    key={spell.id}
-                    option={spell}
-                    details={
-                      <strong>
-                        {ringLabels[ring]} · Maîtrise {spell.masteryLevel}
-                      </strong>
-                    }
-                  >
+              <CatalogList
+                options={candidates}
+                showElements={false}
+                details={(spell) => (
+                  <strong>
+                    {ringLabels[ring]} · Maîtrise {spell.masteryLevel}
+                  </strong>
+                )}
+                control={(spell) => {
+                  const checked = active.checked.some(({ slug }) => slug === spell.slug);
+                  const disabled = !checked && active.checked.length >= active.count;
+                  return (
                     <input
                       type="checkbox"
                       className="size-4 shrink-0 accent-primary"
@@ -242,9 +234,9 @@ export function StartingSpellPicker({
                         );
                       }}
                     />
-                  </AcquisitionCard>
-                );
-              })
+                  );
+                }}
+              />
             ) : (
               <p role="status" className="overflow-y-auto text-sm text-muted-foreground">
                 {!active

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { Ring, type Attribute } from "@/generated/prisma/enums";
 import { draftSchema } from "@/rules-engine/creation/character-schema";
-import { sheetDraftSchema, type SocialScore } from "@/rules-engine/progression/sheet-draft";
+import { sheetDraftSchema } from "@/rules-engine/progression/sheet-draft";
 
 export const currentInitiativeSchema = z.int32().nullable();
 
@@ -33,7 +33,5 @@ export type ChangeSpellSlotRequest = z.infer<typeof changeSpellSlotSchema>;
 export type SpendSpellCastRequest = z.infer<typeof spendSpellCastSchema>;
 export type SheetEditResult = { error?: string; notice?: string };
 export type StepTarget =
-  | { kind: "social"; score: SocialScore }
-  | { kind: "xp" }
   | { kind: "attribute"; attribute: Attribute }
   | { kind: "skill"; skillId: string };

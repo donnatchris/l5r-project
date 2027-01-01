@@ -118,6 +118,7 @@ export type CreationCatalog = {
   skills: SkillOption[];
   traits: TraitOption[];
   spells: SpellOption[];
+  tattoos?: import("../tattoos").TattooOption[];
   kihos?: import("../kihos").KihoOption[];
   katas: KataOption[];
 };

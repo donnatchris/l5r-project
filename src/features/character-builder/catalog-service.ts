@@ -1,3 +1,4 @@
+import { storedTattooSchema, tattooSchoolSchema, togashiId } from "@/rules-engine/tattoos";
 import { kihoRulesSchema } from "@/rules-engine/kihos";
 import { z } from "zod";
 
@@ -225,6 +226,14 @@ export async function loadSpellCatalog(
   }));
 }
 
+export async function loadTattooCatalog(db: Prisma.TransactionClient = prisma) {
+  const rows = await db.tattoo.findMany({ include: { sourcebook } });
+  return rows.map(({ sourcebook, ...row }) => ({
+    ...storedTattooSchema.parse(row),
+    sourcebookName: sourcebook.name,
+  }));
+}
+
 export async function loadKihoCatalog(db: Prisma.TransactionClient = prisma) {
   const rows = await db.kiho.findMany({
     where: { sourcebook: { isCore: true } },
@@ -305,7 +314,14 @@ export async function loadKataCatalog(
 
 export async function loadTrainingOptions(origins: OriginCatalog, origin: OriginChoices) {
   const catalog = await loadCreationCatalog(origins, origin, { trainingOnly: true });
-  return catalog && { school: catalog.school, skills: catalog.skills, kihos: catalog.kihos };
+  return (
+    catalog && {
+      school: catalog.school,
+      skills: catalog.skills,
+      kihos: catalog.kihos,
+      tattoos: catalog.tattoos,
+    }
+  );
 }
 
 export async function loadCreationCatalog(
@@ -390,8 +406,12 @@ export async function loadCreationCatalog(
             affinityChoice,
             kihoRules: kihoRulesSchema.nullish().parse(school.additionalOptions)?.kiho,
             additionalReview:
-              (school.additionalOptions != null &&
-                Object.keys(school.additionalOptions).some((key) => key !== "kiho")) ||
+              (school.id === togashiId
+                ? !z
+                    .strictObject({ tattoos: tattooSchoolSchema })
+                    .safeParse(school.additionalOptions).success
+                : school.additionalOptions != null &&
+                  Object.keys(school.additionalOptions).some((key) => key !== "kiho")) ||
               (school.affinityDeficiency != null && !affinity.success && !affinityChoice),
             prerequisitesReview: school.prerequisites != null && !selection.school?.roninEntry,
             equipment: { items: equipment.items, currency: equipment.currency ?? {} },
@@ -440,6 +460,7 @@ export async function loadCreationCatalog(
     })),
     traits,
     spells,
+    tattoos: schoolId === togashiId ? await loadTattooCatalog() : [],
     kihos,
     katas,
   };

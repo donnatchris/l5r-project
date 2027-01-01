@@ -74,6 +74,7 @@ async function SheetContent({ params, searchParams }: PageProps<"/personnages/[i
       status,
       draftTraining,
       rankPricingTraits,
+      tattooTraining: display.tattooTraining,
       kihoTraining: display.kihoTraining,
       kataTraining: display.kataTraining,
       rankSpellTraining: display.rankSpellTraining,

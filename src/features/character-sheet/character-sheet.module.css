@@ -215,6 +215,25 @@
   background: linear-gradient(#c84430, #df7960aa);
 }
 
+.motto {
+  position: absolute;
+  right: var(--inset);
+  bottom: 1.25rem;
+  max-width: min(36%, 23rem);
+  margin: 0;
+  padding: 0.4rem 0.85rem;
+  border-right: 3px solid var(--lacquer);
+  background: linear-gradient(90deg, #f5f3ecd9, #f5f3ecf5);
+  color: var(--ink);
+  font: italic clamp(1rem, 1.4vw, 1.2rem) / 1.25 Georgia, serif;
+  text-align: right;
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
 .mobileIcon {
   display: none;
 }
@@ -321,6 +340,28 @@
   margin-block-start: 0.8rem;
   font-size: 0.95rem;
   font-weight: 600;
+}
+
+.schoolLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6em;
+}
+.schoolLine + .schoolLine {
+  margin-top: 0.2em;
+}
+.schoolLine button {
+  color: var(--clan-ink);
+  white-space: nowrap;
+  font-size: 0.9em;
+}
+.schoolLine small {
+  padding: 0.05em 0.5em;
+  border: 1px solid currentColor;
+  border-radius: 0.25em;
+  color: var(--clan-ink);
+  font-size: 0.75em;
 }
 
 .lineage dt,
@@ -648,22 +689,7 @@
   outline-color: var(--clan-ink);
 }
 
-.initiativeOptions {
-  display: inline-flex;
-  position: relative;
-  padding: 0.5rem;
-  cursor: pointer;
-  color: var(--clan-ink);
-}
-
-.initiativeOptions:hover {
-  background: var(--clan-wash);
-}
-
-.initiativeOptions span {
-  position: absolute;
-  top: 0;
-  right: 0;
+.activeInitiativeOption {
   color: var(--lacquer);
   font-size: 0.65rem;
 }
@@ -730,7 +756,7 @@
   }
 
   .initiativeScore,
-  .initiativeOptions {
+  .activeInitiativeOption {
     display: none;
   }
 
@@ -805,6 +831,7 @@
 }
 .skillTrigger {
   cursor: help;
+  text-transform: inherit;
 }
 .skillTrigger .skillLabel > span:last-child {
   text-decoration: underline dotted var(--clan-accent);
@@ -813,6 +840,27 @@
 .skillTrigger:is(:hover, [data-popup-open]) .skillLabel > span:last-child {
   color: var(--clan-ink);
   text-decoration-style: solid;
+}
+
+@media screen {
+  .helpLabel {
+    text-decoration: underline dotted;
+    text-underline-offset: 0.25em;
+  }
+  .skillTrigger:is(:hover, [data-popup-open]) .helpLabel {
+    text-decoration-style: solid;
+  }
+}
+.honorLoss {
+  width: 100%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.honorLoss tr {
+  border-bottom: 1px solid #d7d2c6;
+}
+.honorLoss tbody th {
+  font-weight: normal;
 }
 .skillPositioner {
   z-index: 50;
@@ -870,6 +918,10 @@
 .skillTable .skillAttribute {
   width: 1%;
   white-space: nowrap;
+}
+
+.skillTable td.skillCategory {
+  line-height: var(--skill-line);
 }
 
 .skillTable th.specialization {
@@ -1227,6 +1279,10 @@
   .stats > div:nth-child(4) {
     border: 0;
   }
+  .motto {
+    max-width: 27%;
+    font-size: 0.93rem;
+  }
   .identityContent {
     max-width: 70%;
   }
@@ -1291,6 +1347,14 @@
     right: auto;
     left: 15%;
     width: 3.25rem;
+  }
+  .motto {
+    top: 0.5rem;
+    bottom: auto;
+    max-width: calc(85% - 4.75rem);
+    -webkit-line-clamp: 3;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
   }
   .identityContent {
     max-width: 100%;
@@ -1379,17 +1443,26 @@
   .skillTable th:first-child {
     padding-inline-start: 0.6rem;
   }
+  .skillTable th.skillCategory,
   .skillTable th.specialization,
   .specialization[data-empty="true"],
   .emptyEmphasis {
     display: none;
   }
+  .skillTable td.skillCategory,
   .skillTable td.specialization {
     grid-column: 1/-1;
     grid-row: 2;
     width: auto;
     padding: 0.05rem 0.6rem 0.25rem;
     color: var(--muted-ink);
+  }
+  .skillTable td.specialization {
+    grid-row: 3;
+  }
+  .skillTable td.skillCategory::before {
+    content: "Catégorie · ";
+    font-weight: 600;
   }
   .specialization:not(:has(.emptyEmphasis))::before {
     content: "Spécialisations · ";
@@ -1442,8 +1515,11 @@
     font-size: 0.56rem;
     padding-inline-start: 0.2rem;
   }
-  .skillTable:has(.stepper) td.specialization {
+  .skillTable:has(.stepper) td.skillCategory {
     grid-row: 3;
+  }
+  .skillTable:has(.stepper) td.specialization {
+    grid-row: 4;
   }
   .ring:last-child {
     grid-template-columns: auto 1fr;
@@ -1498,6 +1574,7 @@
     background: white;
   }
 
+  .motto,
   .identity::before,
   .identity::after {
     display: none;

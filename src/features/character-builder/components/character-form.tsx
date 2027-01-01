@@ -1,5 +1,6 @@
 "use client";
 
+import { planTattoos, startingTattoos } from "@/rules-engine/tattoos";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -21,6 +22,7 @@ import {
   getOriginChoices,
   type CharacterDraft,
 } from "@/rules-engine/creation/character-schema";
+import { TattooPicker } from "@/features/character-sheet/tattoo-picker";
 import { KihoPicker } from "@/features/character-sheet/kiho-picker";
 import { planKihos, startingKihoTraining } from "@/rules-engine/kihos";
 import {
@@ -114,6 +116,11 @@ export function CharacterForm({
     initial.draft,
   );
   const catalog = response?.ok ? response.catalog : null;
+  const tattooPlan = planTattoos(
+    startingTattoos(catalog?.school?.id, catalog?.tattoos),
+    1,
+    draft.tattoos,
+  );
   const kihoPlan = planKihos(
     startingKihoTraining(catalog?.school ?? null, catalog?.kihos, draft.allowOptionalKihos),
     getRings(startingAttributes(origin.family?.bonus, catalog?.school)),
@@ -310,6 +317,22 @@ export function CharacterForm({
                 Autoriser les kiho hors Confrérie (autres moines, shugenja et ninjas mystiques avec
                 accord du MJ)
               </label>
+              {tattooPlan.groups.length > 0 && (
+                <section className="col-span-full grid gap-2 rounded-lg border p-4">
+                  <h3 className="font-serif text-lg">Tatouages</h3>
+                  <p className="text-sm">
+                    Vous pouvez compléter vos choix gratuits plus tard depuis la feuille.
+                  </p>
+                  <TattooPicker
+                    plan={tattooPlan}
+                    pending={submitting}
+                    onChange={(choices) => {
+                      form.setValue("tattoos", choices);
+                      return true;
+                    }}
+                  />
+                </section>
+              )}
               {(kihoPlan.groups.length > 0 || !!draft.kihos?.length) && (
                 <section className="col-span-full grid gap-2 rounded-lg border p-4">
                   <h3 className="font-serif text-lg">Kiho</h3>

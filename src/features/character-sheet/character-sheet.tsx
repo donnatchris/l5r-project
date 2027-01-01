@@ -1,5 +1,7 @@
 "use client";
 
+import { SheetHelp, SheetPopover } from "./sheet-help";
+import { skillCategories } from "@/features/skill-categories";
 import { InitiativePanel } from "./initiative-panel";
 import { HealthPanel, SheetSettings } from "./health-panel";
 import { compareSpells } from "./spell-order";
@@ -37,6 +39,7 @@ import { ringTraits } from "@/rules-engine/creation/character-rules";
 import { characterNotesMaxLength } from "@/rules-engine/creation/character-schema";
 import { getSkillBaseRolls } from "@/rules-engine/creation/skill-rules";
 import type { CharacterQuestion } from "@/generated/prisma/client";
+import { schoolRankAt } from "@/rules-engine/progression/school-transition";
 import type { SheetDraftBase, Step } from "@/rules-engine/progression/sheet-draft";
 import {
 	getCastingSchoolRank,
@@ -48,7 +51,7 @@ import {
 } from "@/rules-engine/spell-rules";
 
 import { changeVoidPointsAction, spendSpellCastAction } from "./actions";
-import { PurchaseControl, ResetSpellSlots, SpellSlots, spellSlotPositions, Stepper, VoidPoints } from "./edit-controls";
+import { AdjustmentInput, PurchaseControl, ResetSpellSlots, SpellSlots, spellSlotPositions, Stepper, VoidPoints } from "./edit-controls";
 import { SheetCreationDialog, SheetEditToolbar, useSheetEditor } from "./sheet-editor";
 import { SheetLink } from "./sheet-navigation";
 import type { StepTarget } from "./schemas";
@@ -56,6 +59,8 @@ import styles from "./character-sheet.module.css";
 import { RankSpellPicker } from "./rank-spell-picker";
 import { StartingSpellPicker } from "./starting-spell-picker";
 import { FreePicker } from "./free-picker";
+import { TattooList } from "./tattoo-picker";
+import { phoenixThreshold, defaultWoundMultiplier, woundMultiplierSchema } from "@/rules-engine/wounds";
 import { KihoPicker, kihoDetails } from "./kiho-picker";
 import { KataPicker } from "./kata-picker";
 import { TechniquePicker } from "./technique-picker";
@@ -79,7 +84,7 @@ type SheetEntry = {
 	reference?: CharacterEntryReference;
 	xpDelta?: number | null;
 	acquisitionNote?: string | null;
-	variant?: string;
+	variant?: ReactNode;
 };
 
 // Original typographic seals keyed by the catalog slug.
@@ -147,7 +152,7 @@ export function CharacterSheet({
 	const {
 		affiliation,
 		familyProfile,
-		initialSchool,
+		schoolHistory,
 		equipment,
 		resources,
 		traits,
@@ -177,6 +182,7 @@ export function CharacterSheet({
 					...preview.acquired.map((skill) => ({
 						id: skill.id,
 						name: skill.name,
+						category: skill.category,
 						rank: skill.rank,
 						schoolSkill: skill.schoolSkill,
 						emphases: skill.selectedEmphases,
@@ -196,6 +202,7 @@ export function CharacterSheet({
 	const acquiredIds = new Set(summary?.skills.map(({ id }) => id));
 	const skillOptions = editor.catalog.filter(({ id }) => !acquiredIds.has(id));
 	const name = character.name || "Personnage sans nom";
+	const motto = affiliation?.motto?.trim();
 	const headingName = editor.active ? editor.name.trim() || name : name;
 	// Escape CSS string delimiters and HTML style tags in user-provided names.
 	const printIdentity = [
@@ -230,7 +237,13 @@ export function CharacterSheet({
 		techniques.push({
 			name: technique.name,
 			reference: technique,
-			variant: `${technique.schoolName} · Rang d’école ${technique.schoolRank} · Réputation ${technique.insightRank}`,
+			variant: (
+				<>
+					{technique.schoolName} · <SheetHelp topic="schoolRank">Rang d’école {technique.schoolRank}</SheetHelp>
+					{" · "}
+					<SheetHelp topic="insightRank">Rang de Réputation {technique.insightRank}</SheetHelp>
+				</>
+			),
 		});
 	}
 	const katas = referencedEntries(summary?.katas, references.katas);
@@ -277,6 +290,7 @@ export function CharacterSheet({
 							editor={editor}
 							known={{
 								technique: [...character.startingTechniqueIds, ...(editor.techniques?.learned ?? []).map(t => t.id)],
+								tattoo: [...character.tattooTraining.known.map(t=>t.tattooId), ...(editor.tattoos?.added??[]).map(t=>t.id)],
 								kiho: [...character.kihos.map(k => k.id), ...editor.kihoChoices.map(k => k.id)],
 								kata: [...character.kataIds, ...(preview?.katas ?? []).map(k => k.id)],
 								spell: [...character.spells, ...(editor.rankSpells?.added ?? []), ...(editor.startingSpells ?? [])].map(s => s.slug),
@@ -305,7 +319,7 @@ export function CharacterSheet({
 						<div className={styles.identityText}>
 							<div className={styles.clan}>
 								<p className={styles.affiliation}>{affiliation?.name ?? "Sans affiliation"}</p>
-								{summary && <p className={styles.insightRank}>Rang {summary.insightRank}</p>}
+								{summary && <p className={styles.insightRank}><SheetHelp topic="insightRank">Rang {summary.insightRank}</SheetHelp></p>}
 							</div>
 							<h1
 								id="character-name"
@@ -330,7 +344,7 @@ export function CharacterSheet({
 									name
 								)}
 							</h1>
-							{(familyProfile || initialSchool) && (
+							{(familyProfile || schoolHistory.length > 0) && (
 								<dl className={styles.lineage}>
 									{familyProfile && (
 										<div>
@@ -338,16 +352,29 @@ export function CharacterSheet({
 											<dd>{familyProfile.family.name}</dd>
 										</div>
 									)}
-									{initialSchool && (
+									{schoolHistory.length > 0 && (
 										<div>
-											<dt>École</dt>
-											<dd>{character.currentSchool ?? initialSchool.name}</dd>
+											<dt>{schoolHistory.length > 1 ? "Écoles" : "École"}</dt>
+											{schoolHistory.map((school, index) => (
+												<dd key={school.id} className={styles.schoolLine}>
+													<span>{school.name}</span>
+													<SheetHelp topic="schoolRank">
+														Rang {schoolRankAt(school, summary?.insightRank) ?? "inconnu"}
+													</SheetHelp>
+													{index === 0 && schoolHistory.length > 1 && <small>Active</small>}
+												</dd>
+											))}
 										</div>
 									)}
 								</dl>
 							)}
 						</div>
 					</div>
+					{motto && (
+						<p className={styles.motto} title={motto}>
+							« {motto} »
+						</p>
+					)}
 				</header>
 
 				<dl className={styles.stats}>
@@ -355,16 +382,17 @@ export function CharacterSheet({
 						<div key={score}>
 							<dt>
 								<Icon aria-hidden="true" />
-								{label}
+								<SheetHelp topic={score}>{label}</SheetHelp>
 							</dt>
 							<dd>
-								<Stepper
-									label={label}
-									step={stepFor({ kind: "social", score })}
-									disabled={editor.pending}
-								>
-									{social[score] === null ? "—" : socialScoreFormat.format(social[score] / 10)}
-								</Stepper>
+								{social[score] === null ? "—" : socialScoreFormat.format(social[score] / 10)}
+								{editor.active && (
+									<AdjustmentInput
+										label={label}
+										adjust={(points) => editor.adjustPoints(score, points)}
+										disabled={editor.pending}
+									/>
+								)}
 							</dd>
 						</div>
 					))}
@@ -372,7 +400,7 @@ export function CharacterSheet({
 						<div>
 							<dt>
 								<ScrollText aria-hidden="true" />
-								Réputation
+								<SheetHelp topic="insight">Réputation</SheetHelp>
 							</dt>
 							<dd>{summary.insight}</dd>
 						</div>
@@ -380,19 +408,25 @@ export function CharacterSheet({
 					<div>
 						<dt>
 							<Swords aria-hidden="true" />
-							XP dépensés
+							<SheetHelp topic="spentXp">XP dépensés</SheetHelp>
 						</dt>
 						<dd>{preview?.spentXp ?? character.spentXp ?? "—"}</dd>
 					</div>
 					<div>
 						<dt>
 							<Sparkles aria-hidden="true" />
-							XP restants
+							<SheetHelp topic="remainingXp">XP restants</SheetHelp>
 						</dt>
 						<dd className={remainingXp < 0 ? styles.negativeXp : undefined}>
-							<Stepper label="XP restants" step={stepFor({ kind: "xp" })} disabled={editor.pending}>
-								{remainingXp}
-							</Stepper>
+							{remainingXp}
+							{editor.active && (
+								<AdjustmentInput
+									label="XP restants"
+									unit="XP"
+									adjust={(points) => editor.adjustPoints("xp", points)}
+									disabled={editor.pending}
+								/>
+							)}
 						</dd>
 					</div>
 				</dl>
@@ -545,12 +579,21 @@ export function CharacterSheet({
 							) : (
 								<p className={styles.muted}>Aucun kata acquis.</p>
 							)}
-							{base.katas && (
+							{editor.active && base.katas && (
 								<KataPicker editor={editor} schoolId={base.katas.access.schoolId} remainingXp={remainingXp} />
 							)}
 						</LedgerSection>
 					</div>
 
+					{editor.tattoos && (editor.tattoos.groups.length > 0 || editor.tattoos.acquired.length > 0 || editor.tattoos.incomplete) && (
+						<LedgerSection title="Tatouages">
+							<TattooList editor={editor} plan={editor.tattoos} alert={!!summary?.rings.EARTH && phoenixThreshold(
+								summary.rings.EARTH,
+								woundMultiplierSchema.parse(character.woundMultiplier ?? character.campaign?.woundMultiplier ?? defaultWoundMultiplier),
+								character.wounds, character.traitSlugs, character.voidPoints
+							)} />
+						</LedgerSection>
+					)}
 					<LedgerSection title="Kiho">
 						{character.kihos.length ? (
 							<EntryList entries={character.kihos.map(k => ({ name: k.name, variant: kihoDetails(k), reference: k }))} />
@@ -558,6 +601,7 @@ export function CharacterSheet({
 						{editor.kihos && (
 							<div className={styles.sectionActions}>
 								<KihoPicker
+									readOnly={!editor.active}
 									plan={editor.kihos}
 									choices={editor.kihoChoices}
 									remainingXp={remainingXp}
@@ -672,32 +716,9 @@ function TwentyQuestions({
 					return (
 						<div key={position} data-answered={answer.trim().length > 0}>
 							<dt id={titleId}>
-								<Popover.Root>
-									<Popover.Trigger
-										className={styles.skillTrigger}
-										openOnHover
-										delay={180}
-										closeDelay={120}
-									>
-										<span className={styles.skillLabel}>
-											<span>{title}</span>
-										</span>
-									</Popover.Trigger>
-									<Popover.Portal>
-										<Popover.Positioner
-											className={styles.skillPositioner}
-											side="top"
-											align="start"
-											sideOffset={8}
-											collisionPadding={12}
-										>
-											<Popover.Popup className={styles.skillPopup}>
-												<Popover.Title className={cinzel.className}>{title}</Popover.Title>
-												<Popover.Description>{description}</Popover.Description>
-											</Popover.Popup>
-										</Popover.Positioner>
-									</Popover.Portal>
-								</Popover.Root>
+								<SheetPopover title={title} label={<span className={styles.skillLabel}><span>{title}</span></span>}>
+									<Popover.Description>{description}</Popover.Description>
+								</SheetPopover>
 							</dt>
 							<dd>
 								{editor.active ? (
@@ -744,6 +765,9 @@ function SkillTable({
 						<th scope="col" className={styles.skillNumber}>
 							Rang
 						</th>
+						<th scope="col" className={styles.skillCategory}>
+							Catégorie
+						</th>
 						<th scope="col" className={styles.specialization}>
 							Spécialisations
 						</th>
@@ -760,6 +784,7 @@ function SkillTable({
 						({
 							id: skillId,
 							name,
+							category,
 							rank,
 							schoolSkill,
 							emphases,
@@ -787,6 +812,9 @@ function SkillTable({
 									) : (
 										rank
 									)}
+								</td>
+								<td className={styles.skillCategory}>
+									{category ? <SheetHelp topic={category}>{skillCategories[category]}</SheetHelp> : "—"}
 								</td>
 								<td
 									className={styles.specialization}
@@ -910,7 +938,7 @@ function RingPanel({
 					>
 						<dt className={cinzel.className}>
 							<Icon size={21} strokeWidth={1.8} aria-hidden="true" />
-							{ringLabels[key]}
+							<SheetHelp topic={key}>{ringLabels[key]}</SheetHelp>
 						</dt>
 						<dd className={styles.ringRank}>
 							{key === "VOID" ? (
@@ -930,7 +958,7 @@ function RingPanel({
 							<dl>
 								{key === "VOID" ? (
 									<div>
-										<dt>Points de Vide</dt>
+										<dt><SheetHelp topic="voidPoints">Points de Vide</SheetHelp></dt>
 										<dd>
 											<VoidPoints id={id} value={voidPoints} disabled={disabled} />
 										</dd>
@@ -938,7 +966,7 @@ function RingPanel({
 								) : (
 									ringTraits[key].map((trait) => (
 										<div key={trait}>
-											<dt>{attributeLabels[trait]}</dt>
+											<dt><SheetHelp topic={trait}>{attributeLabels[trait]}</SheetHelp></dt>
 											<dd>
 												<Stepper
 													label={attributeLabels[trait]}
@@ -1285,27 +1313,11 @@ function SkillName({
 	const description = reference?.description.trim();
 	if (!description && !reference?.source) return label;
 	return (
-		<Popover.Root>
-			<Popover.Trigger className={styles.skillTrigger} openOnHover delay={180} closeDelay={120}>
-				{label}
-			</Popover.Trigger>
-			<Popover.Portal>
-				<Popover.Positioner
-					className={styles.skillPositioner}
-					side="top"
-					align="start"
-					sideOffset={8}
-					collisionPadding={12}
-				>
-					<Popover.Popup className={styles.skillPopup}>
-						<Popover.Title className={cinzel.className}>{name}</Popover.Title>
-						{schoolSkill && <small>Compétence d’école</small>}
-						{description && <Popover.Description>{description}</Popover.Description>}
-						<EntrySource source={reference?.source} />
-					</Popover.Popup>
-				</Popover.Positioner>
-			</Popover.Portal>
-		</Popover.Root>
+		<SheetPopover label={label} title={name}>
+			{schoolSkill && <small>Compétence d’école</small>}
+			{description && <Popover.Description>{description}</Popover.Description>}
+			<EntrySource source={reference?.source} />
+		</SheetPopover>
 	);
 }
 

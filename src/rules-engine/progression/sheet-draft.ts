@@ -1,3 +1,10 @@
+import {
+  planTattoos,
+  tattooChoiceSchema,
+  tattooActionSchema,
+  trackTattoo,
+  type TattooTraining,
+} from "@/rules-engine/tattoos";
 import { planKihos, kihoChoiceSchema, type KihoTraining } from "../kihos";
 import { z } from "zod";
 
@@ -36,7 +43,7 @@ export function questionAnswerLimit(savedAnswer?: string) {
   return Math.max(questionAnswerMaxLength, savedAnswer?.length ?? 0);
 }
 
-export const freeKindSchema = z.enum(["spell", "kata", "technique", "kiho"]);
+export const freeKindSchema = z.enum(["spell", "kata", "technique", "kiho", "tattoo"]);
 export type FreeKind = z.infer<typeof freeKindSchema>;
 // Editable suggestions for manual purchases, independent of normal progression.
 export function suggestedFreeCost(item: { rank: number | null } | { masteryLevel: number }) {
@@ -64,6 +71,9 @@ export const sheetDraftSchema = z.strictObject({
   attributes: z.partialRecord(z.enum(Attribute), z.int().min(2).max(10)),
   skills: z.record(key, z.int().min(0).max(10)),
   freeAdditions: z.array(freeAdditionSchema).max(150).optional(),
+  tattoos: z.array(tattooChoiceSchema).max(6).optional(),
+  removeTattoos: z.array(key).max(6).optional(),
+  tattooAction: tattooActionSchema.optional(),
   kihos: z.array(kihoChoiceSchema).max(44).optional(),
   rankSpells: z.array(rankSpellSchema).max(150).optional(),
   techniques: techniqueEditsSchema.optional(),
@@ -123,6 +133,7 @@ export type SheetDraftBase = {
   remainingXp: number;
   spentXp: number | null;
   traits: Parameters<typeof getAttributeRankCost>[2];
+  tattoos?: TattooTraining;
   kihos?: KihoTraining;
   rankSpells?: RankSpellTraining;
   techniques?: TechniqueTraining;
@@ -296,13 +307,15 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
   if (
     new Set(free.map((item) => item.kind + ":" + item.id)).size !== free.length ||
     free.some((item) =>
-      item.kind === "kiho"
-        ? draft.kihos?.some((k) => k.id === item.id)
-        : item.kind === "kata"
-          ? draft.katas?.includes(item.id)
-          : item.kind === "technique"
-            ? draft.techniques?.add.some((t) => t.id === item.id)
-            : draft.startingSpells?.some((s) => s.slug === item.slug),
+      item.kind === "tattoo"
+        ? draft.tattoos?.some((t) => t.id === item.id)
+        : item.kind === "kiho"
+          ? draft.kihos?.some((k) => k.id === item.id)
+          : item.kind === "kata"
+            ? draft.katas?.includes(item.id)
+            : item.kind === "technique"
+              ? draft.techniques?.add.some((t) => t.id === item.id)
+              : draft.startingSpells?.some((s) => s.slug === item.slug),
     )
   ) {
     return { error: "Cet élément est déjà sélectionné." } as const;
@@ -314,6 +327,9 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
     answerChanges.length > 0 ||
     draft.xp !== 0 ||
     Boolean(
+      draft.tattoos?.length ||
+      draft.removeTattoos?.length ||
+      draft.tattooAction ||
       draft.kihos?.length ||
       draft.rankSpells?.length ||
       draft.startingSpells?.length ||
@@ -349,6 +365,16 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
     skills: acquired,
   });
   if (techniques.error !== undefined) return { error: techniques.error } as const;
+  const tattoos = planTattoos(
+    base.tattoos,
+    insight?.insightRank ?? 1,
+    draft.tattoos,
+    free.filter((f) => f.kind === "tattoo").map((f) => f.id),
+    draft.removeTattoos,
+  );
+  if (tattoos.error) return { error: tattoos.error } as const;
+  const tattooUpdates = draft.tattooAction ? trackTattoo(tattoos, draft.tattooAction) : [];
+  if (!tattooUpdates) return { error: "Cette utilisation est indisponible." } as const;
   const paths = techniques.learned.filter((t) => t.path).map((t) => t.insightRank);
   const kihos = planKihos(
     base.kihos,
@@ -372,6 +398,8 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
   );
   if (rankSpells.error !== undefined) return { error: rankSpells.error } as const;
   return {
+    tattoos,
+    tattooUpdates,
     kihos,
     rankSpells,
     techniques,
@@ -401,25 +429,48 @@ export type SheetPreview = Exclude<ReturnType<typeof previewSheetDraft>, { error
 // purchase above the new rank must be undone, never recorded as a past grant.
 export function prepareRankChange(base: SheetDraftBase, previous: SheetPreview, draft: SheetDraft) {
   const before = previous.insight?.insightRank;
-  const after = previewSheetDraft(base, { ...draft, techniques: undefined, rankSpells: undefined })
-    .insight?.insightRank;
+  const proposed = previewSheetDraft(base, {
+    ...draft,
+    techniques: undefined,
+    rankSpells: undefined,
+    tattoos: undefined,
+    removeTattoos: undefined,
+    tattooAction: undefined,
+  });
+  const after = proposed.insight?.insightRank;
+  const rank = proposed.tattoos?.rank ?? 0;
+  const removeTattoos = draft.removeTattoos?.filter(
+    (id) => (base.tattoos?.known.find((k) => k.tattooId === id)?.schoolRank ?? 0) > rank,
+  );
   if (!before || !after || before === after) return { draft };
   const { add = [], remove = [] } = draft.techniques ?? {};
   if (after > before)
     return {
-      draft: { ...draft, techniques: { add, remove: remove.filter((rank) => rank > after) } },
+      draft: {
+        ...draft,
+        removeTattoos,
+        techniques: { add, remove: remove.filter((rank) => rank > after) },
+      },
     };
   const affected = previous.techniques.learned.filter(
     (t) => t.insightRank > after && t.insightRank <= before,
   );
-  const saved = affected.filter((t) => !add.some((choice) => choice.id === t.id));
+  const saved = affected.filter((t) => base.techniques?.learned.some((k) => k.id === t.id));
   const remaining = add.filter((t) => t.insightRank <= after);
   const rankSpells = draft.rankSpells?.filter((s) => s.insightRank <= after);
-  const keep = { ...draft, rankSpells, techniques: { add: remaining, remove } };
+  const lostTattoos = previous.tattoos.acquired.filter(
+    (t) => t.schoolRank && t.schoolRank > rank && t.schoolRank <= previous.tattoos.rank,
+  );
+  const pendingTattoos = previous.tattoos.added.filter((t) => t.schoolRank > rank);
+  const tattoos = draft.tattoos?.filter((t) => t.schoolRank <= rank);
+  const keep = { ...draft, tattoos, rankSpells, techniques: { add: remaining, remove } };
   const drop = {
-    ...draft,
-    rankSpells,
+    ...keep,
+    removeTattoos: [...(removeTattoos ?? []), ...lostTattoos.map((k) => k.tattooId)],
     techniques: { add: remaining, remove: [...remove, ...saved.map((t) => t.insightRank)] },
   };
-  return { draft, loss: { before, after, affected, saved, keep, drop } };
+  return {
+    draft,
+    loss: { before, after, affected, saved, keep, drop, lostTattoos, pendingTattoos },
+  };
 }

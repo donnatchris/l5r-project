@@ -1,3 +1,4 @@
+import { planTattoos, startingTattoos } from "@/rules-engine/tattoos";
 import { planKihos, startingKihoTraining } from "../kihos";
 import { Attribute, Ring } from "@/generated/prisma/enums";
 import { getSpellAffinityModifier, resolveSpellAffinity } from "../spell-rules";
@@ -624,6 +625,8 @@ export function evaluateCreation(
     attributes[attribute] = target;
   }
   const rings = getRings(attributes);
+  const tattoos = planTattoos(startingTattoos(school?.id, catalog.tattoos), 1, draft.tattoos);
+  if (tattoos.error) issues.push(tattoos.error);
   const kihos = planKihos(
     startingKihoTraining(school, catalog.kihos, draft.allowOptionalKihos, effects.kihoRate),
     rings,
@@ -704,6 +707,7 @@ export function evaluateCreation(
     spells: spells.spells,
     katas,
     eligibleKatas,
+    tattoos,
     kihos,
     honor,
     status: (traitSlugs.includes("social-disadvantage") ? 0 : 1) + effects.statusDelta,

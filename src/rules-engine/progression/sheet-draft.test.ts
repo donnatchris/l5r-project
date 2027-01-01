@@ -434,3 +434,18 @@ test("Les kiho gratuits, achats et ajouts libres partagent le même contrôle du
   assert.equal(free.kihos.groups[0].remaining, 3);
   assert.equal(free.kihos.groups[0].options.length, 0);
 });
+
+test("l’Honneur se modifie manuellement en points entre 0 et 100", () => {
+  for (const honor of [0, 33, 38, 100]) {
+    const draft = sheetDraftSchema.parse({ ...emptySheetDraft, social: { honor } });
+    const preview = previewSheetDraft(base, draft);
+    assert.equal(preview.social?.honor, honor);
+    assert.equal(preview.dirty, true);
+  }
+  for (const honor of [-1, 101, 3.5]) {
+    assert.equal(
+      sheetDraftSchema.safeParse({ ...emptySheetDraft, social: { honor } }).success,
+      false,
+    );
+  }
+});

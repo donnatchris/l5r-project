@@ -1,3 +1,4 @@
+import { togashiId } from "@/rules-engine/tattoos";
 import { z } from "zod";
 import type { SkillGroup } from "@/generated/prisma/enums";
 
@@ -116,6 +117,23 @@ export function techniqueInsightRank(
   return nextSchoolAt != null && rank >= nextSchoolAt ? null : rank;
 }
 
+// Rank 1 is already granted at school entry. Older snapshots may also
+// include the rank 3 and 5 techniques as explicit selections.
+export function withAutomaticTechniques({ catalog, learned }: TechniqueTraining, rank: number) {
+  const selected = [...learned];
+  for (const t of catalog) {
+    if (
+      t.schoolId !== togashiId ||
+      t.path ||
+      ![3, 5].includes(t.schoolRank) ||
+      t.insightRank > rank
+    )
+      continue;
+    if (!selected.some((k) => k.id === t.id || k.insightRank === t.insightRank)) selected.push(t);
+  }
+  return selected;
+}
+
 export function planTechniques(
   training: TechniqueTraining | undefined,
   edits: z.infer<typeof techniqueEditsSchema> | undefined,
@@ -134,7 +152,7 @@ export function planTechniques(
     (t) =>
       t.insightRank <= scores.insightRank && (!t.path || alternatePaths[t.path]?.qualifies(scores)),
   );
-  const selected = [...kept];
+  const selected = withAutomaticTechniques({ catalog, learned: kept }, scores.insightRank);
   for (const choice of add) {
     const technique = eligible.find(
       (t) => t.id === choice.id && t.insightRank === choice.insightRank,

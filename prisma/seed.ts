@@ -1,4 +1,8 @@
 import "dotenv/config";
+import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
+import type { Prisma } from "../src/generated/prisma/client";
+import { togashiId } from "../src/rules-engine/tattoos";
 import { z } from "zod";
 
 import { backfillSchoolSkills } from "./backfill-school-skills";
@@ -11,10 +15,61 @@ const questions = z
   .parse(rawQuestions)
   .map((question, index) => ({ ...question, position: index + 1 }));
 
+async function seedTattoos(tx: Prisma.TransactionClient) {
+  const school = await tx.school.findUniqueOrThrow({
+    where: { id: togashiId },
+    select: { additionalOptions: true },
+  });
+  const options = z.record(z.string(), z.json()).parse(school.additionalOptions);
+  const expected = catalog.schools.find((s) => s.id === togashiId)?.additionalOptions?.tattoos;
+  if (!expected) throw new Error("Options Togashi absentes.");
+  const legacy = !isDeepStrictEqual(options.tattoos, expected);
+  if (legacy) {
+    // Fingerprint of the original French options, independent of JSONB key order.
+    const canonical = JSON.stringify(options.tattoos, (_, v) =>
+      v && typeof v === "object" && !Array.isArray(v)
+        ? Object.fromEntries(
+            Object.keys(v)
+              .sort()
+              .map((key) => [key, v[key]]),
+          )
+        : v,
+    );
+    if (
+      !canonical ||
+      createHash("sha256").update(canonical).digest("hex") !==
+        "76d33eefd000199d060bef1f940216379293428065367f64cd82fc8dc0a8c46a"
+    )
+      throw new Error("Options Togashi divergentes. Import annulé, vérifiez les textes existants.");
+  }
+  const result = await tx.tattoo.createMany({ data: catalog.tattoos, skipDuplicates: true });
+  const saved = await tx.tattoo.findMany({
+    where: { id: { in: catalog.tattoos.map((t) => t.id) } },
+  });
+  for (const row of catalog.tattoos)
+    if (
+      !isDeepStrictEqual(
+        row,
+        saved.find((t) => t.id === row.id),
+      )
+    )
+      throw new Error("Tatouage absent ou différent : " + row.slug);
+  if (legacy)
+    await tx.school.update({
+      where: { id: togashiId },
+      data: { additionalOptions: { ...options, tattoos: expected } },
+    });
+  return { table: "Tattoo", fichiers: saved.length, insérés: result.count };
+}
+
 async function seedFrenchCatalog() {
   const { prisma } = await import("../src/lib/prisma");
 
   try {
+    if (process.argv.includes("--tattoos")) {
+      console.table([await prisma.$transaction(seedTattoos, { isolationLevel: "Serializable" })]);
+      return;
+    }
     if (process.argv.includes("--kihos")) {
       const { count } = await prisma.kiho.createMany({ data: catalog.kihos, skipDuplicates: true });
       const saved = await prisma.kiho.findMany({
@@ -99,6 +154,7 @@ async function seedFrenchCatalog() {
           },
           { table: "Technique", fichiers: catalog.techniques.length, insérés: techniqueRows.count },
           { table: "Spell", fichiers: catalog.spells.length, insérés: spellRows.count },
+          await seedTattoos(tx),
           { table: "Kiho", fichiers: catalog.kihos.length, insérés: kihoRows.count },
           { table: "Kata", fichiers: catalog.katas.length, insérés: kataRows.count },
           {

@@ -1,33 +1,23 @@
 "use client";
 
-import { ringLabels } from "@/features/character-builder/components/fields";
-import type { KihoOption, KihoChoice, planKihos } from "@/rules-engine/kihos";
+import { kihoDetails } from "../catalog/kiho-details";
+export { kihoDetails };
+import type { KihoChoice, planKihos } from "@/rules-engine/kihos";
 import { AcquisitionPicker } from "./acquisition-picker";
-
-const types = {
-  INTERNAL: "Interne",
-  KHARMIC: "Karmique",
-  MYSTICAL: "Mystique",
-  MARTIAL: "Martial",
-};
-
-export function kihoDetails(k: Pick<KihoOption, "ring" | "masteryLevel" | "type" | "atemi">) {
-  return [ringLabels[k.ring], "Maîtrise " + k.masteryLevel, types[k.type], k.atemi ? "Atemi" : null]
-    .filter(Boolean)
-    .join(" · ");
-}
 
 export function KihoPicker({
   plan,
   choices,
   remainingXp,
   pending,
+  readOnly = false,
   onChange,
 }: {
   plan: ReturnType<typeof planKihos>;
   choices: KihoChoice[];
   remainingXp: number;
   pending: boolean;
+  readOnly?: boolean;
   onChange: (choices: KihoChoice[]) => boolean;
 }) {
   return (
@@ -78,18 +68,20 @@ export function KihoPicker({
         return (
           <div className="flex flex-wrap items-center gap-2" key={insightRank ?? "purchase"}>
             {options.length ? (
-              <AcquisitionPicker
-                title={label + " · " + (insightRank ? "Choisir un kiho" : "Acheter un kiho")}
-                hint={hint}
-                options={options}
-                pending={pending}
-                confirm={insightRank ? "Choisir" : "Ajouter à la sélection"}
-                details={(k) => kihoDetails(k) + (k.cost ? " · " + k.cost + " XP" : " · Gratuit")}
-                unavailable={(k) =>
-                  k.cost > 0 && k.cost > remainingXp ? "XP insuffisants" : undefined
-                }
-                acquire={(k) => onChange([...choices, { id: k.id, insightRank }])}
-              />
+              !readOnly && (
+                <AcquisitionPicker
+                  title={label + " · " + (insightRank ? "Choisir un kiho" : "Acheter un kiho")}
+                  hint={hint}
+                  options={options}
+                  pending={pending}
+                  confirm={insightRank ? "Choisir" : "Ajouter à la sélection"}
+                  details={(k) => kihoDetails(k) + (k.cost ? " · " + k.cost + " XP" : " · Gratuit")}
+                  unavailable={(k) =>
+                    k.cost > 0 && k.cost > remainingXp ? "XP insuffisants" : undefined
+                  }
+                  acquire={(k) => onChange([...choices, { id: k.id, insightRank }])}
+                />
+              )
             ) : (
               <span>{label} · Aucun kiho disponible avec vos Anneaux et votre rang.</span>
             )}

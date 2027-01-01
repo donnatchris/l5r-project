@@ -1,10 +1,16 @@
 # Catalogue français du livre de base L5R 4e
 
-Les treize fichiers localisent les entrées du [catalogue VO](../README.md). Les identifiants, slugs, types, liens, valeurs structurées et références suivent la VO de 2010. Les pages sont celles imprimées dans l’ouvrage anglais. Dans `sourcebooks.json`, le nom affiché est localisé et les métadonnées identifient l’édition anglaise.
+Les quatorze fichiers localisent les entrées du [catalogue VO](../README.md). Les identifiants, slugs, types, liens, valeurs structurées et références suivent la VO de 2010. Les pages sont celles imprimées dans l’ouvrage anglais. Dans `sourcebooks.json`, le nom affiché est localisé et les métadonnées identifient l’édition anglaise.
 
-Le catalogue comprend 216 sorts, 44 [kiho](kihos.md), 17 katas, 33 liens entre katas et écoles et 131 avantages ou désavantages. Les écoles utilisent les mêmes slugs de sorts et identifiants de groupes de choix dans les deux langues. Les 33 liens n’ont aucun champ d’affichage à traduire.
+Le catalogue comprend 216 sorts, 44 [kiho](kihos.md), 20 [tatouages](tattoos.md), 17 katas, 33 liens entre katas et écoles et 131 avantages ou désavantages. Les écoles utilisent les mêmes slugs de sorts et identifiants de groupes de choix dans les deux langues. Les 33 liens n’ont aucun champ d’affichage à traduire.
 
 Les nouveaux intitulés français sont des propositions de travail fondées sur la VO et le glossaire. Les descriptions de sorts, d’avantages et de désavantages ont été traduites avec l’aide d’un modèle local. Les passages techniques incertains doivent être vérifiés à la page imprimée citée, notamment lorsqu’ils proviennent de l’OCR.
+
+## Ordre tatoué Togashi
+
+Les techniques des rangs 1, 3 et 5 matérialisent les dons de deux tatouages (VO, p. 114–115). Les fiches séparées suivent la pagination imprimée (13 p. 115 et 7 p. 116). « Rang de maîtrise » désigne le rang d’école Togashi. La VO ne précise pas l’unité de déplacement du Mille-pattes. L’épuisement s’applique à toute fin de l’effet.
+
+La Mante reste active en permanence. L’Océan remplace le tatouage ordinaire actif. Par convention, le Phénix se déclenche sans l’interrompre, point non précisé p. 116. Le seuil « Épuisé » reprend le libellé de la feuille pour *Down*. Les délais sont suivis manuellement en temps de jeu. Aucun tarif ordinaire en XP n’est indiqué.
 
 ## Terminologie
 

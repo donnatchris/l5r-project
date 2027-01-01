@@ -13,6 +13,38 @@ import { canMarkSpellSlot } from "@/rules-engine/spell-rules";
 import { changeSpellSlotAction, changeVoidPointsAction } from "./actions";
 import styles from "./character-sheet.module.css";
 
+export function AdjustmentInput({
+  label,
+  unit = "pts",
+  adjust,
+  disabled,
+}: {
+  label: string;
+  unit?: "pts" | "XP";
+  adjust: (points: number) => boolean;
+  disabled: boolean;
+}) {
+  const [text, setText] = useState("");
+  return (
+    <label className="ml-2 inline-flex items-center gap-1 align-middle text-xs font-normal print:hidden">
+      <input
+        className="w-14 rounded border border-current/50 bg-transparent px-1 py-1 text-center text-sm"
+        aria-label={`Gain ou perte en points · ${label}`}
+        placeholder="±0"
+        disabled={disabled}
+        value={text}
+        onChange={(event) => {
+          const value = event.target.value;
+          if (!/^[+-]?[0-9]*$/.test(value)) return;
+          const points = value === "+" || value === "-" ? 0 : Number(value);
+          if (adjust(points)) setText(value);
+        }}
+      />
+      {unit}
+    </label>
+  );
+}
+
 export function Stepper({
   label,
   children,

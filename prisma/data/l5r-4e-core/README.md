@@ -16,11 +16,14 @@ See the [catalog data guide](../README.md) for conventions when adding sources a
 | `techniques.json`             | `Technique`           |  270 |
 | `spells.json`                 | `Spell`               |  216 |
 | `kihos.json`                     | `Kiho`           |   44 |
+| `tattoos.json`                | `Tattoo`              |   20 |
 | `katas.json`                  | `Kata`                |   17 |
 | `kata-schools.json`           | `KataSchool`          |   33 |
 | `character-traits.json`       | `CharacterTrait`      |  131 |
 
-The 100 school records comprise 59 basic schools, 9 advanced schools, and 32 alternate paths, including 5 Rank 1 ronin paths. The 20 Togashi tattoos are options on the Togashi Tattooed Order school (pp. 115–116).
+The 100 school records comprise 59 basic schools, 9 advanced schools, and 32 alternate paths, including 5 Rank 1 ronin paths. The [20 Togashi tattoos](tattoos.md) have a separate catalog (13 on p. 115, seven on p. 116). The school retains the exposure and activation rules and grants two choices at each of ranks 1, 3 and 5 (pp. 114–115). Those techniques represent the grants themselves.
+
+Mantis is always active. Ocean gives immediate recovery and replaces the ordinary active tattoo. The book does not specify whether Phoenix interrupts another tattoo. The sheet treats its automatic healing as instantaneous without interruption. Players track both limits in game time. Centipede has no printed distance unit, and its exhaustion applies whenever the effect ends.
 
 ## Sources and interpretation
 

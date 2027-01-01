@@ -26,37 +26,39 @@ export function TechniquePicker({ editor, rank }: { editor: Editor; rank: number
           « {t.name} » conservée au-dessus du rang actuel (Réputation {t.insightRank}).
         </p>
       ))}
-      <div className={`${styles.sectionActions} flex flex-wrap gap-2 empty:hidden`}>
-        {editor.additions.slice(-1).map(({ id }) => (
-          <button
-            type="button"
-            className={styles.actionButton}
-            key={id}
-            disabled={editor.pending}
-            onClick={() => editor.undoTechnique(id)}
-          >
-            Annuler l’acquisition de {editor.techniques?.learned.find((t) => t.id === id)?.name}
-          </button>
-        ))}
-        <AcquisitionPicker
-          title="Acquérir une nouvelle technique"
-          hint={`Rang de Réputation ${options[0]?.insightRank} · Choisissez une technique, puis enregistrez la fiche pour la conserver.`}
-          confirm="Acquérir la technique"
-          options={options}
-          pending={editor.pending}
-          acquire={(t) => editor.learnTechnique(t.id, t.insightRank)}
-          details={(t) => (
-            <>
-              <strong>
-                {t.schoolName} · Rang {t.schoolRank}
-              </strong>
-              {t.requirements && (
-                <span className="font-medium">Voie alternative · {t.requirements}</span>
-              )}
-            </>
-          )}
-        />
-      </div>
+      {editor.active && (
+        <div className={`${styles.sectionActions} flex flex-wrap gap-2 empty:hidden`}>
+          {editor.additions.slice(-1).map(({ id }) => (
+            <button
+              type="button"
+              className={styles.actionButton}
+              key={id}
+              disabled={editor.pending}
+              onClick={() => editor.undoTechnique(id)}
+            >
+              Annuler l’acquisition de {editor.techniques?.learned.find((t) => t.id === id)?.name}
+            </button>
+          ))}
+          <AcquisitionPicker
+            title="Acquérir une nouvelle technique"
+            hint={`Rang de Réputation ${options[0]?.insightRank} · Choisissez une technique, puis enregistrez la fiche pour la conserver.`}
+            confirm="Acquérir la technique"
+            options={options}
+            pending={editor.pending}
+            acquire={(t) => editor.learnTechnique(t.id, t.insightRank)}
+            details={(t) => (
+              <>
+                <strong>
+                  {t.schoolName} · Rang {t.schoolRank}
+                </strong>
+                {t.requirements && (
+                  <span className="font-medium">Voie alternative · {t.requirements}</span>
+                )}
+              </>
+            )}
+          />
+        </div>
+      )}
       <Dialog
         open={!!loss}
         onOpenChange={(value) => {
@@ -88,33 +90,36 @@ export function TechniquePicker({ editor, rank }: { editor: Editor; rank: number
                   ))}
                 </ul>
               )}
-              {loss.affected.length > loss.saved.length && (
+              {loss.pendingTattoos.map((k) => (
+                <p key={k.id}>{k.tattoo.name} (en cours d’acquisition)</p>
+              ))}
+              {(loss.affected.length > loss.saved.length || loss.pendingTattoos.length > 0) && (
                 <p>Les acquisitions non enregistrées de ces rangs seront annulées.</p>
               )}
-              {loss.saved.length > 0 && (
+              {loss.lostTattoos.map((k) => (
+                <p key={k.tattooId}>
+                  Tatouage du rang {k.schoolRank} · {k.tattoo.name}
+                </p>
+              ))}
+              {!!(loss.saved.length || loss.lostTattoos.length) && (
                 <p>
-                  {loss.saved.length === 1
-                    ? "Souhaitez-vous retirer la technique acquise ou la conserver avec un avertissement sur la fiche ?"
-                    : "Souhaitez-vous retirer les techniques acquises ou les conserver avec un avertissement sur la fiche ?"}
+                  Conserver les acquis des rangs perdus avec un avertissement sur la fiche ou les
+                  retirer ?
                 </p>
               )}
               <DialogFooter className="sm:flex-wrap">
                 <Button variant="outline" onClick={() => resolveLoss("cancel")}>
                   Annuler
                 </Button>
-                {loss.saved.length > 0 && (
+                {!!(loss.saved.length || loss.lostTattoos.length) && (
                   <Button variant="outline" onClick={() => resolveLoss("keep")}>
-                    {loss.saved.length === 1
-                      ? "Conserver la technique"
-                      : "Conserver les techniques"}
+                    Conserver les acquis
                   </Button>
                 )}
                 <Button variant="destructive" onClick={() => resolveLoss("drop")}>
-                  {!loss.saved.length
-                    ? "Confirmer la baisse"
-                    : loss.saved.length === 1
-                      ? "Retirer la technique"
-                      : "Retirer les techniques"}
+                  {loss.saved.length || loss.lostTattoos.length
+                    ? "Retirer les acquis"
+                    : "Confirmer la baisse"}
                 </Button>
               </DialogFooter>
             </>

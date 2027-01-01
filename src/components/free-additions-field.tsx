@@ -7,8 +7,8 @@ export function FreeAdditionsField(props: ComponentProps<"input">) {
       <span className="grid gap-1">
         Autoriser l’ajout libre de capacités
         <small className="font-normal">
-          Permet d’ajouter des sorts, des katas, des kiho et des techniques sans vérifier les
-          prérequis.
+          Permet d’ajouter des sorts, des katas, des tatouages, des kiho et des techniques sans
+          vérifier les prérequis.
         </small>
       </span>
     </label>

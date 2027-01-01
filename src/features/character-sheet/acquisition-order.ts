@@ -1,10 +1,7 @@
-type Ranked = { name: string } & (
-  { masteryLevel: number } | { schoolRank: number } | { rank: number | null }
-);
+type Ranked = { name: string; masteryLevel?: number; schoolRank?: number; rank?: number | null };
 
 function rankOf(item: Ranked) {
-  if ("masteryLevel" in item) return item.masteryLevel;
-  return "schoolRank" in item ? item.schoolRank : item.rank;
+  return item.masteryLevel ?? item.schoolRank ?? item.rank;
 }
 
 export function compareByRank(a: Ranked, b: Ranked) {
@@ -15,6 +12,7 @@ export function compareByRank(a: Ranked, b: Ranked) {
 
 export function rankHeading(item: Ranked, previous?: Ranked) {
   const rank = rankOf(item);
+  if (rank === undefined) return null;
   if (previous && rankOf(previous) === rank) return null;
   if (rank === null) return "Rang non renseigné";
   return "masteryLevel" in item ? `Maîtrise ${rank}` : `Rang ${rank}`;

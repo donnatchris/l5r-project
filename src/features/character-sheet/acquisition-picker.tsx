@@ -11,17 +11,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { SourceNote } from "@/features/character-builder/components/fields";
-import type { Source } from "@/rules-engine/creation/character-catalog";
-import { compareByRank, rankHeading } from "./acquisition-order";
-import styles from "./character-sheet.module.css";
 
-type Option = {
-  id: string;
-  name: string;
-  description: string;
-  source: Source;
-};
+import { CatalogList, type Option } from "../catalog/catalog-list";
+import styles from "./character-sheet.module.css";
 
 type RankedOption = Option & ({ masteryLevel: number } | { schoolRank: number });
 
@@ -70,31 +62,28 @@ export function AcquisitionPicker<T extends RankedOption>({
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{hint}</DialogDescription>
           </DialogHeader>
-          <div className="-m-1 grid gap-3 overflow-y-auto p-1">
-            {[...options].sort(compareByRank).map((option, index, sorted) => {
-              const reason = unavailable?.(option);
-              return (
-                <AcquisitionCard
-                  key={option.id}
-                  heading={rankHeading(option, sorted[index - 1])}
-                  option={option}
-                  details={details(option)}
-                  reason={reason}
-                >
-                  <input
-                    type="radio"
-                    name={group}
-                    value={option.id}
-                    checked={choice === option.id}
-                    disabled={!!reason}
-                    onChange={() => setChoice(option.id)}
-                    className="accent-primary"
-                  />
-                </AcquisitionCard>
-              );
-            })}
-          </div>
-          <DialogFooter>
+          <CatalogList
+            options={options}
+            details={details}
+            unavailable={unavailable}
+            control={(option) => (
+              <input
+                type="radio"
+                name={group}
+                value={option.id}
+                checked={choice === option.id}
+                disabled={!!unavailable?.(option)}
+                onChange={() => setChoice(option.id)}
+                className="size-4 shrink-0 accent-primary"
+              />
+            )}
+          />
+          <DialogFooter className="sm:flex-wrap sm:items-center">
+            {selected && (
+              <strong role="status" className="mr-auto min-w-0 wrap-anywhere">
+                {selected.name}
+              </strong>
+            )}
             <Button variant="outline" onClick={() => setOpen(false)}>
               Annuler
             </Button>
@@ -109,40 +98,6 @@ export function AcquisitionPicker<T extends RankedOption>({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
-  );
-}
-
-export function AcquisitionCard({
-  heading,
-  option,
-  details,
-  reason,
-  children,
-}: {
-  heading?: string | null;
-  option: Option;
-  details: ReactNode;
-  reason?: string;
-  children: ReactNode;
-}) {
-  return (
-    <>
-      {heading && (
-        <h3 className="flex items-center gap-3 font-serif text-lg font-semibold text-primary after:h-px after:flex-1 after:bg-border">
-          {heading}
-        </h3>
-      )}
-      <label className="grid cursor-pointer gap-2 rounded-lg border p-4 hover:border-primary has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-2 has-disabled:cursor-not-allowed has-disabled:border-border">
-        <span className="flex items-center gap-3 font-serif text-xl">
-          {children}
-          {option.name}
-        </span>
-        {details}
-        {reason && <span className="font-medium text-destructive">{reason}</span>}
-        <span className="leading-relaxed whitespace-pre-line">{option.description}</span>
-        <SourceNote source={option.source} />
-      </label>
     </>
   );
 }

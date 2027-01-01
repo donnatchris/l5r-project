@@ -31,3 +31,23 @@ export function canActivateSchoolTransition(
 ) {
   return currentInsightRank >= nextInsightRank && schoolSkillsComplete;
 }
+
+// The next school owns its entry rank, including a reserved transition
+// (Core Rulebook, pp. 151–152, Multiple Schools).
+export function schoolRankAt(
+  {
+    schoolRank,
+    insightRank,
+    until,
+  }: {
+    schoolRank: number | null;
+    insightRank: number | null;
+    until?: number | null;
+  },
+  currentInsightRank: number | undefined,
+) {
+  if (!schoolRank || !insightRank || until === null || currentInsightRank === undefined)
+    return null;
+  const last = Math.min(currentInsightRank, (until ?? Infinity) - 1);
+  return last < insightRank ? null : schoolRank + last - insightRank;
+}

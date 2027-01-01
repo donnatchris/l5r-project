@@ -1,7 +1,7 @@
 "use client";
 
-import { kihoDetails } from "./kiho-picker";
-import { BookOpen, Plus, ScrollText, Swords, TriangleAlert } from "lucide-react";
+import { kihoType } from "../catalog/kiho-details";
+import { Plus, TriangleAlert } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,33 +12,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ringLabels } from "@/features/character-builder/components/fields";
+
 import {
   freeCostSchema,
   suggestedFreeCost,
   type FreeKind,
 } from "@/rules-engine/progression/sheet-draft";
 import { freeCatalogAction } from "./actions";
-import { SpellChoices } from "./spell-choices";
-import { normalizeSearch } from "./spell-order";
-import { compareByRank, rankHeading } from "./acquisition-order";
-import { AcquisitionCard } from "./acquisition-picker";
+import { CatalogList } from "../catalog/catalog-list";
+import { kinds, tileClass } from "../catalog/categories";
 import styles from "./character-sheet.module.css";
 import type { FreeOption } from "./free-catalog";
 import type { useSheetEditor } from "./sheet-editor";
-
-const kinds = [
-  { kind: "spell", label: "Sort", icon: ScrollText, title: "Choisir un sort" },
-  { kind: "kiho", label: "Kiho", icon: BookOpen, title: "Choisir un kiho" },
-  { kind: "kata", label: "Kata", icon: Swords, title: "Choisir un kata" },
-  { kind: "technique", label: "Technique", icon: BookOpen, title: "Choisir une technique" },
-] as const;
-
-function details(item: Exclude<FreeOption, { kind: "spell" }>) {
-  if (item.kind === "kiho") return kihoDetails(item);
-  if (item.kind === "technique") return item.schoolName + (item.rank ? " · Rang " + item.rank : "");
-  return ringLabels[item.ring] + " · Maîtrise " + item.masteryLevel;
-}
 
 export function FreePicker({
   id,
@@ -56,7 +41,6 @@ export function FreePicker({
   const [options, setOptions] = useState<FreeOption[]>([]);
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [query, setQuery] = useState("");
   const [choice, setChoice] = useState("");
   const [customCost, setCustomCost] = useState<string>();
   function select(slug: string) {
@@ -66,7 +50,6 @@ export function FreePicker({
   async function choose(next: (typeof kinds)[number]) {
     setStep("catalog");
     setCategory(next);
-    setQuery("");
     select("");
     setOptions([]);
     setLoading(true);
@@ -86,14 +69,11 @@ export function FreePicker({
   );
   const selected = available.find((item) => item.slug === choice);
   const remainingXp = editor.preview?.remainingXp ?? 0;
-  const amount = customCost ?? (selected ? String(suggestedFreeCost(selected)) : "");
+  const amount =
+    customCost ??
+    (selected ? String(selected.kind === "tattoo" ? 0 : suggestedFreeCost(selected)) : "");
   const cost = freeCostSchema.safeParse(amount === "" ? undefined : Number(amount)).data;
   const affordable = cost !== undefined && cost <= remainingXp;
-  const search = normalizeSearch(query.trim());
-  const visible = available
-    .filter((item) => item.kind !== "spell")
-    .filter((item) => normalizeSearch(item.name + " " + details(item)).includes(search))
-    .sort(compareByRank);
   const close = () => setOpen(false);
   return (
     <>
@@ -124,51 +104,23 @@ export function FreePicker({
               <p role="status">Chargement…</p>
             ) : failed ? (
               <p role="alert">Catalogue indisponible. Revenez en arrière pour réessayer.</p>
-            ) : category.kind === "spell" ? (
-              <SpellChoices
-                options={available.filter((item) => item.kind === "spell")}
-                single
-                limit={1}
-                selected={choice ? [choice] : []}
-                onChange={([slug]) => select(slug)}
-              />
             ) : (
-              <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-3">
-                <input
-                  type="search"
-                  aria-label="Rechercher dans le catalogue"
-                  className="rounded-lg border p-2"
-                  placeholder={
-                    category.kind === "technique"
-                      ? "Nom, école ou rang"
-                      : "Nom, élément ou maîtrise"
-                  }
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-                <div className="-m-1 grid content-start gap-3 overflow-y-auto p-1">
-                  {!visible.length && (
-                    <p role="status">{search ? "Aucun résultat." : "Aucune entrée à ajouter."}</p>
-                  )}
-                  {visible.map((item, index) => (
-                    <AcquisitionCard
-                      key={item.id}
-                      heading={rankHeading(item, visible[index - 1])}
-                      option={item}
-                      details={<strong>{details(item)}</strong>}
-                    >
-                      <input
-                        type="radio"
-                        name={group}
-                        value={item.slug}
-                        checked={choice === item.slug}
-                        className="size-4 shrink-0 accent-primary"
-                        onChange={() => select(item.slug)}
-                      />
-                    </AcquisitionCard>
-                  ))}
-                </div>
-              </div>
+              <CatalogList
+                options={available.map((item) => ({
+                  ...item,
+                  subtitle: item.kind === "kiho" ? kihoType(item) : undefined,
+                }))}
+                control={(item) => (
+                  <input
+                    type="radio"
+                    name={group}
+                    value={item.slug}
+                    checked={choice === item.slug}
+                    className="size-4 shrink-0 accent-primary"
+                    onChange={() => select(item.slug)}
+                  />
+                )}
+              />
             )}
             <div className="grid gap-3">
               {selected && (
@@ -233,7 +185,7 @@ export function FreePicker({
                 <button
                   key={entry.kind}
                   type="button"
-                  className="flex cursor-pointer items-center justify-center gap-3 rounded-lg border p-5 font-serif text-xl hover:border-primary hover:bg-primary/5 focus-visible:ring-2 sm:flex-col"
+                  className={tileClass}
                   onClick={() => choose(entry)}
                 >
                   <entry.icon className="text-primary" aria-hidden />
@@ -255,10 +207,10 @@ export function FreePicker({
                 prérequis
               </DialogTitle>
               <DialogDescription className="mt-2 text-base leading-relaxed">
-                Vous pouvez ajouter des sorts, des katas, des kiho ou des techniques normalement
-                inaccessibles à votre personnage. Le rang, l’école et les autres prérequis ne sont
-                pas vérifiés. Le coût proposé est modifiable. Les XP seront déduits à
-                l’enregistrement de la fiche.
+                Vous pouvez ajouter des sorts, des katas, des tatouages, des kiho ou des techniques
+                normalement inaccessibles à votre personnage. Le rang, l’école et les autres
+                prérequis ne sont pas vérifiés. Le coût proposé est modifiable. Les XP seront
+                déduits à l’enregistrement de la fiche.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>

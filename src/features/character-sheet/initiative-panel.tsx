@@ -1,5 +1,5 @@
 import { Popover } from "@base-ui/react/popover";
-import { Dices, SlidersHorizontal } from "lucide-react";
+import { Dices } from "lucide-react";
 import { useRef, useState } from "react";
 import { cinzel } from "@/app/fonts";
 import { DiceRoller } from "@/components/dice-roller";
@@ -45,60 +45,28 @@ export function InitiativePanel(
   const notation = `${pool.rolled}g${pool.kept}${formatModifier(modifier)}`;
   return (
     <div className={styles.initiative}>
-      <label className="flex items-center gap-2 text-sm font-medium">
-        Initiative<span className="sr-only"> actuelle</span>
-        <span className={styles.printScore}>{draft ?? input.currentInitiative}</span>
-        <input
-          className={styles.initiativeScore}
-          type="text"
-          inputMode="numeric"
-          value={draft ?? input.currentInitiative ?? ""}
-          aria-invalid={!!error}
-          onChange={(event) => {
-            version.current++;
-            setError("");
-            setDraft(event.target.value);
-          }}
-          onBlur={(event) => {
-            if (draft !== null) void save(event.currentTarget.value.trim());
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              event.currentTarget.blur();
-            }
-          }}
-        />
-      </label>
-      <DiceRoller
-        onRoll={(total) => void save(String(total))}
-        pool={pool}
-        modifier={modifier}
-        voidScoreBonus={initiativeVoidBonus}
-        label="Initiative"
-        explodeTens
-        rerollOnes={false}
-        allowChoice
-        className={`${styles.roll} ${styles.initiativeRoll}`}
-      >
-        {notation}
-        <Dices size={17} aria-hidden="true" />
-      </DiceRoller>
       <Popover.Root>
         <Popover.Trigger
-          aria-label="Calcul et options d’initiative"
-          title="Calcul et options d’initiative"
-          className={styles.initiativeOptions}
+          className={`${styles.skillTrigger} text-sm font-medium`}
+          aria-label="Initiative · Calcul et options"
+          openOnHover
+          delay={180}
+          closeDelay={120}
         >
-          <SlidersHorizontal size={16} aria-hidden="true" />
-          {options.some(({ id }) => selected.includes(id)) && (
-            <span aria-label="Options actives">●</span>
-          )}
+          <span className={styles.skillLabel}>
+            {options.some(({ id }) => selected.includes(id)) && (
+              <span className={styles.activeInitiativeOption} aria-hidden="true">
+                ●
+              </span>
+            )}
+            <span>Initiative</span>
+          </span>
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Positioner
             className={styles.skillPositioner}
-            align="end"
+            side="top"
+            align="start"
             sideOffset={8}
             collisionPadding={12}
           >
@@ -131,6 +99,43 @@ export function InitiativePanel(
           </Popover.Positioner>
         </Popover.Portal>
       </Popover.Root>
+      <span className={styles.printScore}>{draft ?? input.currentInitiative}</span>
+      <input
+        aria-label="Initiative actuelle"
+        className={styles.initiativeScore}
+        type="text"
+        inputMode="numeric"
+        value={draft ?? input.currentInitiative ?? ""}
+        aria-invalid={!!error}
+        onChange={(event) => {
+          version.current++;
+          setError("");
+          setDraft(event.target.value);
+        }}
+        onBlur={(event) => {
+          if (draft !== null) void save(event.currentTarget.value.trim());
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+        }}
+      />
+      <DiceRoller
+        onRoll={(total) => void save(String(total))}
+        pool={pool}
+        modifier={modifier}
+        voidScoreBonus={initiativeVoidBonus}
+        label="Initiative"
+        explodeTens
+        rerollOnes={false}
+        allowChoice
+        className={`${styles.roll} ${styles.initiativeRoll}`}
+      >
+        {notation}
+        <Dices size={17} aria-hidden="true" />
+      </DiceRoller>
       {error && (
         <p role="alert" className="basis-full text-right text-sm text-red-700">
           {error}

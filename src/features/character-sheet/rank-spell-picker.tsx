@@ -1,5 +1,6 @@
 "use client";
 
+import { SheetHelp } from "./sheet-help";
 import { SpellChoices } from "./spell-choices";
 import { useState } from "react";
 import { TriangleAlert } from "lucide-react";
@@ -27,18 +28,22 @@ export function RankSpellPicker({ editor }: { editor: Editor }) {
         <div key={insightRank} className="mb-3">
           <p role="status" className={styles.spellChoiceAlert}>
             <TriangleAlert size={24} aria-hidden />
-            Rang de Réputation {insightRank} · {remaining}{" "}
-            {remaining === 1 ? "sort gratuit à choisir" : "sorts gratuits à choisir"}
+            <span>
+              <SheetHelp topic="insightRank">Rang de Réputation {insightRank}</SheetHelp> ·{" "}
+              {remaining} {remaining === 1 ? "sort gratuit à choisir" : "sorts gratuits à choisir"}
+            </span>
           </p>
-          <button
-            type="button"
-            className={styles.actionButton}
-            aria-haspopup="dialog"
-            disabled={editor.pending}
-            onClick={() => setSpellRank(insightRank)}
-          >
-            Choisir les sorts du rang {insightRank}
-          </button>
+          {editor.active && (
+            <button
+              type="button"
+              className={styles.actionButton}
+              aria-haspopup="dialog"
+              disabled={editor.pending}
+              onClick={() => setSpellRank(insightRank)}
+            >
+              Choisir les sorts du rang {insightRank}
+            </button>
+          )}
         </div>
       ))}
       {rankSpells.added.map((spell) => (
@@ -52,7 +57,9 @@ export function RankSpellPicker({ editor }: { editor: Editor }) {
           Retirer « {spell.name} » du brouillon
         </button>
       ))}
-      {active && <RankSpellDialog editor={editor} group={active} key={active.insightRank} />}
+      {editor.active && active && (
+        <RankSpellDialog editor={editor} group={active} key={active.insightRank} />
+      )}
     </div>
   );
 }
@@ -78,9 +85,9 @@ function RankSpellDialog({
         <DialogHeader className="pr-6">
           <DialogTitle>Sorts gratuits du rang {insightRank}</DialogTitle>
           <DialogDescription>
-            Rang d’école {schoolRank} · 0 XP. Choisissez jusqu’à {remaining}{" "}
-            {remaining === 1 ? "sort" : "sorts"}, puis enregistrez la fiche. Vous pouvez compléter
-            ce choix plus tard.
+            <SheetHelp topic="schoolRank">Rang d’école {schoolRank}</SheetHelp> · 0 XP. Choisissez
+            jusqu’à {remaining} {remaining === 1 ? "sort" : "sorts"}, puis enregistrez la fiche.
+            Vous pouvez compléter ce choix plus tard.
           </DialogDescription>
         </DialogHeader>
         <SpellChoices

@@ -1,3 +1,4 @@
+import { togashiId } from "@/rules-engine/tattoos";
 import { kihoRulesSchema } from "@/rules-engine/kihos";
 import { randomUUID } from "node:crypto";
 
@@ -31,13 +32,17 @@ import {
   schoolAffinitySchema,
 } from "@/rules-engine/spell-rules";
 import { rankSpellSchema } from "@/rules-engine/progression/rank-spells";
-import { learnedTechniqueSchema } from "@/rules-engine/progression/techniques";
+import {
+  withAutomaticTechniques,
+  learnedTechniqueSchema,
+} from "@/rules-engine/progression/techniques";
 import { loadTechniqueCatalog } from "@/features/character-sheet/technique-catalog";
 import {
   currentTraining,
   pendingSchoolTransition,
 } from "@/features/character-progression/school-service";
 import {
+  loadTattooCatalog,
   loadCreationCatalog,
   loadOriginCatalog,
   source as printedSourceReference,
@@ -297,7 +302,7 @@ export async function readCharacter(
       currentInitiative: true,
       updatedAt: true,
       finalizedAt: true,
-      affiliation: { select: { name: true, slug: true } },
+      affiliation: { select: { name: true, slug: true, motto: true } },
       familyProfile: { select: { slug: true, family: { select: { name: true } } } },
       schoolSteps: {
         orderBy: { position: "desc" },
@@ -308,7 +313,11 @@ export async function readCharacter(
         },
       },
       initialSchool: { select: sheetSchoolFields },
-      skills: { select: { skill: { select: { ...paginatedEntryFields, usualAttributes: true } } } },
+      skills: {
+        select: {
+          skill: { select: { ...paginatedEntryFields, category: true, usualAttributes: true } },
+        },
+      },
       traitSelections: {
         select: {
           choices: true,
@@ -343,6 +352,9 @@ export async function readCharacter(
         },
       },
       spellSlotUses: { select: { ring: true, position: true }, orderBy: { position: "asc" } },
+      tattoos: {
+        select: { tattooId: true, schoolRank: true, origin: true, active: true, used: true },
+      },
       kihos: {
         select: {
           origin: true,
@@ -375,6 +387,7 @@ export async function readCharacter(
     experienceEntries,
     spells,
     spellSlotUses,
+    tattoos,
     kihos,
     katas,
     resources,
@@ -388,6 +401,7 @@ export async function readCharacter(
     skills.map(({ skill }) => skill),
     (entry) => ({
       ...paginatedReference(entry),
+      category: entry.category,
       usualAttributes: entry.usualAttributes,
     }),
   );
@@ -427,9 +441,10 @@ export async function readCharacter(
           ).filter((t) => !freeTechniqueIds.includes(t.id))
         : [],
   };
+  // Materialize implicit grants on older sheets so a later rank loss can retain them.
+  techniqueTraining.learned = withAutomaticTechniques(techniqueTraining, current?.insightRank ?? 1);
   const schoolStep = schoolSteps[0];
-  const changedSchool = schoolStep?.school;
-  const activeSchool = changedSchool ?? initialSchool;
+  const activeSchool = schoolStep?.school ?? initialSchool;
   const isShugenja = activeSchool?.types.includes("SHUGENJA");
   function affinityFor(activeSchool: typeof initialSchool | undefined) {
     const affinityChoice = getSchoolAffinityChoice(activeSchool?.slug);
@@ -584,6 +599,24 @@ export async function readCharacter(
     ...identity,
     techniqueTraining,
     kihos: kihos.map(({ kiho }) => ({ ...kiho, ...paginatedReference(kiho) })),
+    tattooTraining: {
+      known: tattoos,
+      catalog:
+        tattoos.length || steps.some((s) => s.school.id === togashiId)
+          ? await loadTattooCatalog(db)
+          : [],
+      steps: steps.flatMap(({ school, schoolRank, insightRank }, i) =>
+        school.id === togashiId
+          ? [
+              {
+                schoolRank,
+                insightRank,
+                until: i ? steps[i - 1].insightRank : pending?.nextInsightRank,
+              },
+            ]
+          : [],
+      ),
+    },
     kihoTraining: {
       optional: character.allowOptionalKihos,
       friend: selectedEffects.kihoRate,
@@ -625,7 +658,13 @@ export async function readCharacter(
     kataIds: katas.map(({ kata }) => kata.id),
     traitSlugs: activeTraits.map(({ trait }) => trait.slug),
     betrothed: selectedEffects.betrothed,
-    currentSchool: changedSchool?.name,
+    schoolHistory: steps.map(({ school, schoolRank, insightRank }, index) => ({
+      id: school.id,
+      name: school.name,
+      schoolRank,
+      insightRank,
+      until: index ? steps[index - 1].insightRank : pending?.nextInsightRank,
+    })),
     kataTraining:
       initialSchool?.types.includes("BUSHI") && activeSchool?.id === initialSchool.id
         ? {
@@ -704,6 +743,7 @@ export async function readCharacter(
       techniques: [...new Set([...summary.techniques, ...techniqueRows.map(({ name }) => name)])],
       skills: visibleSkills.map((skill) => ({
         ...skill,
+        category: skillReferences.get(skill.name)?.category ?? null,
         rolls: getSkillBaseRolls(
           skillReferences.get(skill.name)?.usualAttributes ?? [],
           effectiveAttributes,
@@ -871,6 +911,15 @@ async function writeFinalizedCharacter(
   await tx.characterSkillEmphasis.createMany({ data: newEmphases });
   await tx.characterAttributePurchase.createMany({ data: newAttributes });
   await tx.characterTraitSelection.createMany({ data: newTraits });
+  if (result.tattoos.added.length)
+    await tx.characterTattoo.createMany({
+      data: result.tattoos.added.map(({ id, schoolRank }) => ({
+        characterId,
+        tattooId: id,
+        origin: "SCHOOL",
+        schoolRank,
+      })),
+    });
   if (newKihos.length) await tx.characterKiho.createMany({ data: newKihos });
   await tx.characterKata.createMany({ data: newKatas });
 

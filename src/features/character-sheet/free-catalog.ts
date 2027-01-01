@@ -32,6 +32,17 @@ export async function freeCatalog(db: Prisma.TransactionClient, kind: FreeKind, 
     const rows = await db.spell.findMany({ ...query, select: { ...printed, rings: true } });
     return rows.map((row) => ({ ...printedOption(row), kind }));
   }
+  if (kind === "tattoo") {
+    const rows = await db.tattoo.findMany({
+      ...query,
+      select: { ...identity, sourcePage: true, sourcebook: printed.sourcebook },
+    });
+    return rows.map(({ sourcebook, sourcePage, ...entry }) => ({
+      ...entry,
+      kind,
+      source: { sourcebook: sourcebook.name, page: sourcePage },
+    }));
+  }
   if (kind === "kiho") {
     const rows = await db.kiho.findMany({
       ...query,

@@ -81,3 +81,17 @@ export function getHealth(
 export function nightRecovery(stamina: number, insightRank: number, traits: readonly string[]) {
   return (stamina + (traits.includes("quick-healer") ? 2 : 0)) * 2 + insightRank;
 }
+
+// Core Rulebook p. 116. Down begins after the Crippled track is full.
+export function phoenixThreshold(
+  earth: number,
+  multiplier: TWoundMultiplier,
+  wounds: number,
+  traits: string[],
+  voidPoints: number | null,
+) {
+  return (
+    (voidPoints ?? 0) > 0 &&
+    wounds > getHealth(earth, multiplier, wounds, traits).levels[5].threshold
+  );
+}
