@@ -76,6 +76,10 @@
   line-height: 1.45;
 }
 
+.page > .creationReminder {
+  padding-inline: var(--inset);
+}
+
 .creationReminder svg {
   flex: none;
 }
@@ -1553,6 +1557,18 @@
   display: none;
 }
 
+.writeInRows {
+  display: none;
+}
+
+@page characterSheet:first {
+  margin-top: 11mm;
+
+  @top-left {
+    content: none;
+  }
+}
+
 @page characterSheet {
   size: A4;
   margin: 18mm 10mm 12mm;
@@ -1572,6 +1588,7 @@
 
   :global(body):has(.page) > :global(header),
   .toolbar,
+  .page > .creationReminder,
   .sectionActions,
   .nameInput {
     display: none;
@@ -1598,31 +1615,56 @@
 
   .identityContent {
     max-width: none;
+    gap: 3mm;
   }
 
   .clanSeal {
     width: 8mm;
     font-size: 11pt;
+    background: white;
+    border: 1pt solid var(--clan-ink);
+    box-shadow: none;
   }
 
   .identityText {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    column-gap: 4mm;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 1mm 4mm;
+    line-height: 1.2;
   }
 
   .identity h1 {
+    order: -1;
+    flex-basis: 100%;
     margin: 0;
-    font-size: 19pt;
+    font-size: 27pt;
   }
 
+  .clan,
   .lineage {
-    grid-area: 1 / 2 / 3 / 3;
-    justify-content: flex-end;
+    align-items: baseline;
     margin: 0;
-    gap: 1mm 5mm;
-    font-size: 10pt;
+    gap: 1mm 3mm;
+    font-size: 9pt;
+  }
+
+  .clan,
+  .lineage dt {
+    font-size: 8pt;
+    letter-spacing: 0.05em;
+  }
+
+  .clan .insightRank {
+    padding: 0;
+    font-size: inherit;
+  }
+
+  .lineage > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1.5mm;
   }
 
   .stats {
@@ -1686,14 +1728,47 @@
   }
 
   .skillTable {
-    --skill-line: 1.4rem;
+    --skill-line: 11pt;
+    line-height: var(--skill-line);
+  }
+
+  .skillTable thead th {
+    font-size: 8pt;
+    letter-spacing: 0.05em;
+    padding: 0.8mm 1.5mm;
+  }
+
+  .skillTable tbody tr {
+    font-size: 9pt;
+    border-color: #aaa;
+  }
+
+  .skillTable tbody :is(th, td) {
+    padding: 0.3mm 1.5mm;
+  }
+
+  .skillTable .skillNumber {
+    min-width: 13mm;
+  }
+
+  .skillTable .skillAttribute {
+    min-width: 23mm;
+  }
+
+  .writeInRows {
+    display: table-row-group;
+    break-inside: avoid;
+  }
+
+  .writeInRows td {
+    height: 6mm;
+    border-inline: 0.5pt solid #bbb;
   }
 
   .skillTable .roll {
     min-height: var(--skill-line);
   }
 
-  .skillTable thead th,
   .ledger > li {
     padding-block: 0.3rem;
   }
@@ -1817,7 +1892,6 @@
     background: transparent;
   }
 
-  .skills:not(:has(.skillTable)),
   .traitsBlock:not(:has(.referenceLedger)),
   .trainingColumns:not(:has(.referenceLedger)),
   :is(.traitColumns, .trainingColumns) > .ledgerSection:not(:has(.referenceLedger)),

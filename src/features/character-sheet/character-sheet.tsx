@@ -5,6 +5,7 @@ import { skillCategories } from "@/features/skill-categories";
 import { InitiativePanel } from "./initiative-panel";
 import { CombatReferences } from "./combat-reference";
 import { HealthPanel, SheetSettings } from "./health-panel";
+import { remainingCreationChoices } from "./creation-reminder";
 import { compareSpells } from "./spell-order";
 import { Popover } from "@base-ui/react/popover";
 import {
@@ -21,6 +22,7 @@ import {
 	Flame,
 	GraduationCap,
 	Mountain,
+	TriangleAlert,
 	Waves,
 	Wind,
 } from "lucide-react";
@@ -258,6 +260,13 @@ export function CharacterSheet({
 	}
 	const hasEquipment = equipment.length > 0 || resources.length > 0;
 
+	const missingChoices = !editor.active && remainingCreationChoices({
+		startingSpells: character.startingSpells,
+		kihos: editor.kihos?.groups,
+		tattooSteps: base.tattoos?.steps,
+		tattoos: editor.tattoos?.groups,
+	});
+
 	const sheet = (
 		<main className={styles.page} style={{ "--clan-accent": accent } as CSSProperties}>
 			{afterCreation && <SheetCreationDialog />}
@@ -303,6 +312,16 @@ export function CharacterSheet({
 					<SheetEditToolbar editor={editor} />
 				</div>
 			</div>
+
+			{missingChoices && (
+				<div className={styles.creationReminder} role="status">
+					<TriangleAlert size={22} aria-hidden="true" />
+					<div>
+						<strong>Création à terminer</strong>
+						<p>Il vous reste à choisir {missingChoices} de départ. Cliquez sur « Modifier » pour continuer.</p>
+					</div>
+				</div>
+			)}
 
 			<article className={styles.sheet} aria-labelledby="character-name">
 				<style>{`@page characterSheet {
@@ -475,6 +494,9 @@ export function CharacterSheet({
 							<h2 id="sheet-skills" className={cinzel.className}>
 								<SheetHelp topic="skills">Compétences</SheetHelp>
 							</h2>
+							{!summary.skills.length && (
+								<p className={`${styles.muted} print:hidden`}>Aucune compétence acquise.</p>
+							)}
 							<SkillTable
 								skills={summary.skills}
 								effectiveAttributes={effectiveAttributes}
@@ -763,10 +785,13 @@ function SkillTable({
 	stepFor: StepFor;
 	editor: ReturnType<typeof useSheetEditor>;
 }) {
-	if (!skills.length) return <p className={styles.muted}>Aucune compétence acquise.</p>;
-
 	return (
-		<div className={styles.skillScroll} tabIndex={0} role="region" aria-labelledby="sheet-skills">
+		<div
+			className={skills.length ? styles.skillScroll : `${styles.skillScroll} hidden print:block`}
+			tabIndex={0}
+			role="region"
+			aria-labelledby="sheet-skills"
+		>
 			<table className={styles.skillTable} aria-labelledby="sheet-skills">
 				<thead>
 					<tr>
@@ -895,6 +920,13 @@ function SkillTable({
 							</tr>
 						),
 					)}
+				</tbody>
+				<tbody className={styles.writeInRows} aria-hidden="true">
+					{Array.from({ length: 4 }, (_, index) => (
+						<tr key={index}>
+							<td /><td /><td /><td /><td /><td />
+						</tr>
+					))}
 				</tbody>
 			</table>
 		</div>

@@ -132,18 +132,50 @@ export function CharacterForm({
   const navigation = useRef<HTMLElement>(null);
   const ronin = isTrueRonin(draft.path);
   const steps = [
-    { label: "Clan", title: "Choisissez votre clan", selection: origin.affiliation?.name },
+    {
+      label: "Clan",
+      title: "Choisissez votre origine",
+      description:
+        "Un clan réunit des familles de samurai qui servent un même seigneur. Vous pouvez aussi rejoindre les Familles Impériales ou la Confrérie de Shinsei, ou jouer un rônin, un samurai sans maître.",
+      selection:
+        draft.path === "RONIN_WITHOUT_SCHOOL"
+          ? "Rônin sans école"
+          : draft.path === "RONIN_PATH"
+            ? "Rônin avec voie de rang 1"
+            : origin.affiliation?.name,
+    },
     {
       label: "Famille",
       title: ronin ? "Sans famille" : "Choisissez votre famille",
+      description: ronin
+        ? "Votre rônin n’a jamais prêté allégeance à un clan. Vous ne choisissez donc pas de famille et ne recevez aucun bonus familial."
+        : origin.affiliation?.kind === "MONASTIC_BROTHERHOOD"
+          ? "Dans la Confrérie de Shinsei, l’ordre monastique tient lieu de famille. Choisissez celui dont votre moine suit les enseignements."
+          : draft.path === "CLAN_RONIN"
+            ? "Choisissez la famille de votre rônin avant son bannissement. Il conserve son bonus familial même s’il ne porte plus son nom."
+            : "Votre famille vous transmet ses traditions et vous accorde un bonus à un trait. Indiquez l’année de campagne pour voir aussi les familles propres à cette époque.",
       selection: ronin ? "Sans famille" : origin.family?.name,
     },
     {
       label: "École",
       title: ronin ? "Formation de rônin" : "Choisissez votre école",
+      description:
+        draft.path === "RONIN_WITHOUT_SCHOOL"
+          ? "Vous avez choisi l’option 1, sans école (+25 XP). Choisissez une armure d’ashigaru ou une armure légère. Pour changer de parcours, revenez à l’étape « Clan »."
+          : draft.path === "RONIN_PATH"
+            ? "Vous avez choisi l’option 2, avec une voie de rang 1 (+10 XP). Choisissez le groupe de rônin qui vous a enseigné votre première technique en sélectionnant sa voie."
+            : draft.path === "CLAN_RONIN"
+              ? "Choisissez l’école qui a formé votre rônin avant son bannissement. Il en garde les enseignements, mais ne peut plus y progresser."
+              : "L’école où votre personnage a étudié détermine ses compétences de départ et sa première technique. Choisissez la formation qui correspond au rôle que vous souhaitez jouer.",
       selection: draft.path === "RONIN_WITHOUT_SCHOOL" ? "Sans école" : origin.school?.name,
     },
-    { label: "Nom et XP", title: "Nom, expérience et héroïsme", selection: draft.name.trim() },
+    {
+      label: "Nom et XP",
+      title: "Nom, expérience et héroïsme",
+      description:
+        "Donnez un nom à votre personnage et reprenez les valeurs fixées par votre meneur de jeu. Les points d’expérience (XP) servent à améliorer le personnage et l’héroïsme détermine combien de blessures il peut encaisser.",
+      selection: draft.name.trim(),
+    },
   ];
   const canAdvance =
     step === 1 ? !!origin.affiliation : step === 2 ? ronin || !!origin.family : !!catalog;
@@ -217,7 +249,10 @@ export function CharacterForm({
           ))}
         </nav>
         <fieldset className={styles.fields} disabled={submitting} key={step}>
-          <h2 className="font-serif">{steps[step - 1].title}</h2>
+          <header className={styles.stepIntro}>
+            <h2 className="font-serif">{steps[step - 1].title}</h2>
+            <p>{steps[step - 1].description}</p>
+          </header>
           {step < 4 && <OriginFields catalog={origins} draft={draft} step={step} />}
           {step === 3 && (
             <>

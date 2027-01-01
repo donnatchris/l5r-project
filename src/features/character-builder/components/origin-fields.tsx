@@ -74,10 +74,9 @@ export function OriginFields({
 
   if (step === 1) {
     const affiliations = catalog.affiliations
-      .filter(({ slug, kind }) =>
-        ronin
-          ? slug === "ronin"
-          : slug !== "ronin" && (draft.path !== "CLAN_RONIN" || clanKinds.has(kind)),
+      .filter(
+        ({ slug, kind }) =>
+          slug !== "ronin" && (draft.path !== "CLAN_RONIN" || clanKinds.has(kind)),
       )
       .sort((a, b) => Number(b.kind === "MAJOR_CLAN") - Number(a.kind === "MAJOR_CLAN"));
     return (
@@ -88,25 +87,60 @@ export function OriginFields({
           value={draft.path}
           onChange={(path) => changeOrigin({ path })}
           options={[
-            { id: "STANDARD", name: "Personnage affilié" },
-            { id: "CLAN_RONIN", name: "Rônin de clan" },
-            { id: "RONIN_WITHOUT_SCHOOL", name: "Rônin sans école" },
-            { id: "RONIN_PATH", name: "Rônin avec voie de rang 1" },
+            {
+              id: "STANDARD",
+              name: "Personnage affilié",
+              description:
+                "Vous servez un clan, la lignée impériale ou la Confrérie de Shinsei.\nVotre affiliation détermine les familles ou les ordres et les écoles accessibles.",
+            },
+            {
+              id: "CLAN_RONIN",
+              name: "Rônin de clan",
+              description:
+                "Votre clan vous a banni. Vous ne pouvez plus porter le nom de votre famille.\nVous gardez le bonus familial et votre formation, mais ne progressez plus dans votre école.",
+            },
+            {
+              id: "RONIN_WITHOUT_SCHOOL",
+              name: "Option 1 · Rônin sans école",
+              description:
+                "Vous avez grandi sans clan et appris à vous débrouiller sans maître.\nVous débutez sans bonus familial ni technique d’école, avec 25 XP supplémentaires et 3,5 en Honneur.",
+            },
+            {
+              id: "RONIN_PATH",
+              name: "Option 2 · Rônin avec voie de rang 1",
+              description:
+                "Vous avez grandi sans clan, mais un groupe de rônin vous a enseigné sa technique.\nVous débutez sans bonus familial, avec une voie de rang 1 et 10 XP supplémentaires.",
+            },
           ]}
         />
-        <ChoiceCards
-          label="Clan ou affiliation"
-          options={affiliations.map((clan) => ({ ...clan, color: clanColor(clan) }))}
-          value={draft.affiliationId}
-          onChange={(affiliationId) => changeOrigin({ affiliationId })}
-        />
+        <p className="text-sm">
+          Les trois parcours de rônin incluent automatiquement le Désavantage social. Pour apprendre
+          de nouvelles techniques en gagnant des rangs de Réputation, vous devrez trouver des voies
+          de rônin de rang supérieur.
+        </p>
+        {ronin ? (
+          origin.affiliation ? (
+            <p role="status">
+              {draft.path === "RONIN_WITHOUT_SCHOOL"
+                ? "Option 1 sélectionnée. À l’étape « École », vous choisirez votre armure. Pour apprendre une voie dès la création, sélectionnez l’option 2 ci-dessus."
+                : "Option 2 sélectionnée. Vous choisirez votre voie de rang 1 à l’étape « École »."}
+            </p>
+          ) : (
+            <p role="alert">L’affiliation des rônin manque au catalogue.</p>
+          )
+        ) : (
+          <ChoiceCards
+            label="Clan ou affiliation"
+            options={affiliations.map((clan) => ({ ...clan, color: clanColor(clan) }))}
+            value={draft.affiliationId}
+            onChange={(affiliationId) => changeOrigin({ affiliationId })}
+          />
+        )}
       </>
     );
   }
   if (step === 2)
-    return ronin ? (
-      <p>Ce parcours de rônin ne comporte pas de famille.</p>
-    ) : (
+    return ronin ? null : (
       <>
         <label className="grid max-w-64 gap-1.5 text-sm">
           Année de campagne (facultative)
@@ -151,9 +185,7 @@ export function OriginFields({
           <SourceNote source={catalog.differentSchool.source} />
         </p>
       )}
-      {draft.path === "RONIN_WITHOUT_SCHOOL" ? (
-        <p>Ce parcours de rônin ne comporte pas d’école.</p>
-      ) : (
+      {draft.path !== "RONIN_WITHOUT_SCHOOL" && (
         <ChoiceCards
           label={ronin ? "Voie de rônin" : "École initiale"}
           options={eligibleSchools(catalog, draft).map((school) => ({

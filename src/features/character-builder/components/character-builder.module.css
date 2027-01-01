@@ -194,7 +194,13 @@
   min-width: 0;
   padding: var(--gutter);
 }
-.fields > h2 {
+.stepIntro p {
+  max-width: 75ch;
+  margin-top: 0.5rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.stepIntro h2 {
   font-size: clamp(1.6rem, 3vw, 2.2rem);
   line-height: 1.2;
 }
