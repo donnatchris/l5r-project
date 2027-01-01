@@ -15,13 +15,24 @@ import {
   Coins,
   Flower2,
   Shuffle,
+  ChevronDown,
+  Layers,
+  CircleHelp,
 } from "lucide-react";
 import { SourceNote, ringLabels } from "@/features/character-builder/components/fields";
+import type { Technique } from "@/generated/prisma/client";
 import type { Source } from "@/rules-engine/creation/character-catalog";
 import { cn } from "@/lib/utils";
 import { rankHeading } from "../character-sheet/acquisition-order";
 
-import { catalogDetails, filterCatalog, subtypes, type Searchable } from "./catalog-order";
+import {
+  catalogRanks,
+  type CatalogFilter,
+  catalogDetails,
+  filterCatalog,
+  subtypes,
+  type Searchable,
+} from "./catalog-order";
 
 const all = { key: "ALL", icon: ScrollText, label: "Tous" } as const;
 const elements = [
@@ -41,9 +52,26 @@ const traitTypes = [
   { key: "VARIES", icon: Shuffle },
 ] as const;
 
-type TabKey = "ALL" | (typeof elements)[number]["key"] | (typeof traitTypes)[number]["key"];
+type TabKey = "ALL" | CatalogFilter;
 
-export type Option = Searchable & { id: string; description?: string | null; source?: Source };
+type SchoolTechnique = Pick<Technique, "id" | "rank" | "name" | "description" | "sourcePage"> & {
+  sourcebook: { name: string } | null;
+};
+
+type CatalogEntry = Searchable & {
+  id: string;
+  description?: string | null;
+  source?: Source;
+  schoolTechniques?: SchoolTechnique[];
+};
+
+type ClanSchool = CatalogEntry & {
+  historical: boolean;
+  context: string | null;
+  contextSource?: Source;
+};
+
+export type Option = CatalogEntry & { clanSchools?: ClanSchool[] };
 
 export function CatalogList<T extends Option>({
   options,
@@ -62,11 +90,18 @@ export function CatalogList<T extends Option>({
 }) {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<TabKey>("ALL");
+  const ranks = control || showElements ? [] : catalogRanks(options);
   const tabs = showElements
     ? elements.map((item) => ({ ...item, label: ringLabels[item.key] }))
-    : traitTypes
-        .filter(({ key }) => options.some((option) => option.subtype === key))
-        .map((item) => ({ ...item, label: subtypes[item.key] }));
+    : ranks.length
+      ? ranks.map((rank) => ({
+          key: rank ?? ("UNRANKED" as const),
+          label: rank == null ? "Non précisé" : `Rang ${rank}`,
+          icon: rank == null ? CircleHelp : Layers,
+        }))
+      : traitTypes
+          .filter(({ key }) => options.some((option) => option.subtype === key))
+          .map((item) => ({ ...item, label: subtypes[item.key] }));
   const active = tabs.some(({ key }) => key === selected) ? selected : "ALL";
   const visible = filterCatalog(options, search, active === "ALL" ? undefined : active);
   const input = (
@@ -91,7 +126,7 @@ export function CatalogList<T extends Option>({
           {search.trim()
             ? "Aucun résultat pour cette recherche."
             : active !== "ALL"
-              ? "Aucune entrée pour cet élément."
+              ? "Aucune entrée pour ce filtre."
               : "Aucune entrée disponible."}
         </p>
       )}
@@ -99,7 +134,9 @@ export function CatalogList<T extends Option>({
         <AcquisitionCard
           key={option.id}
           option={option}
-          heading={rankHeading(option, visible[index - 1])}
+          heading={
+            ranks.length && active !== "ALL" ? null : rankHeading(option, visible[index - 1])
+          }
           details={details?.(option)}
           actions={actions?.(option)}
           reason={unavailable?.(option)}
@@ -129,7 +166,7 @@ export function CatalogList<T extends Option>({
     >
       <div data-catalog-filters={control ? undefined : ""} className={filtersClass}>
         <Tabs.List
-          aria-label={showElements ? "Élément" : "Type"}
+          aria-label={showElements ? "Élément" : ranks.length ? "Rang" : "Type"}
           className={cn("border-b", showElements ? "grid grid-cols-6" : "flex flex-wrap")}
         >
           {filters.map(({ key, icon: Icon, label }) => (
@@ -174,7 +211,6 @@ function AcquisitionCard({
   children?: ReactNode;
 }) {
   const summary = details == null ? catalogDetails(option) : "";
-  const facts = Object.entries(option.facts ?? {}).filter(([, value]) => value);
   const Container = children ? "label" : "article";
   return (
     <>
@@ -196,19 +232,9 @@ function AcquisitionCard({
           {option.name}
         </span>
         {details ?? (summary && <strong>{summary}</strong>)}
-        {facts.length > 0 && (
-          <dl className="flex flex-wrap gap-x-8 gap-y-2 border-y py-3">
-            {facts.map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-sm text-muted-foreground">{label}</dt>
-                <dd className="font-medium">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {reason && <span className="font-medium text-destructive">{reason}</span>}
-        {option.description && (
-          <span className="leading-relaxed whitespace-pre-line">{option.description}</span>
+        <EntryDetails option={option} reason={reason} />
+        {option.clanSchools && option.clanSchools.length > 0 && (
+          <ClanSchools schools={option.clanSchools} />
         )}
         {actions ? (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
@@ -220,5 +246,97 @@ function AcquisitionCard({
         )}
       </Container>
     </>
+  );
+}
+
+function SchoolTechniques({ techniques }: { techniques: SchoolTechnique[] }) {
+  return (
+    <section className="grid gap-2">
+      <h3 className="font-serif text-lg font-semibold">Techniques</h3>
+      <div className="divide-y rounded-lg border">
+        {techniques.map(({ id, rank, name, description, sourcebook, sourcePage }) => (
+          <details key={id} className="group">
+            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-md px-3 py-2.5 hover:bg-primary/5 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+              <span className="shrink-0 text-sm font-medium text-primary">
+                {rank == null ? "Rang non précisé" : `Rang ${rank}`}
+              </span>
+              <span className="font-medium">{name}</span>
+              <ChevronDown aria-hidden className="ml-auto size-4 shrink-0 group-open:rotate-180" />
+            </summary>
+            <div className="grid gap-2 px-3 pb-3">
+              <p className="leading-relaxed whitespace-pre-line">{description}</p>
+              {sourcebook && sourcePage != null ? (
+                <SourceNote source={{ sourcebook: sourcebook.name, page: sourcePage }} />
+              ) : (
+                sourcebook && <small className="text-muted-foreground">{sourcebook.name}</small>
+              )}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function EntryDetails({ option, reason }: { option: CatalogEntry; reason?: string }) {
+  const facts = Object.entries(option.facts ?? {}).filter(([, value]) => value);
+  return (
+    <>
+      {" "}
+      {facts.length > 0 && (
+        <dl className="flex flex-wrap gap-x-8 gap-y-2 border-y py-3">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="font-medium">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {reason && <span className="font-medium text-destructive">{reason}</span>}
+      {option.description && (
+        <span className="leading-relaxed whitespace-pre-line">{option.description}</span>
+      )}
+      {option.schoolTechniques && option.schoolTechniques.length > 0 && (
+        <SchoolTechniques techniques={option.schoolTechniques} />
+      )}
+    </>
+  );
+}
+
+function ClanSchools({ schools }: { schools: ClanSchool[] }) {
+  return (
+    <section className="grid gap-2">
+      <h3 className="font-serif text-lg font-semibold">Écoles</h3>
+      <div className="divide-y rounded-lg border">
+        {schools.map((school) => (
+          <details key={school.id} className="group/school">
+            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-md px-3 py-2.5 hover:bg-primary/5 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+              <span className="grid">
+                <span className="font-medium">{school.name}</span>
+                <span className="text-sm text-muted-foreground">
+                  {school.subtitle}
+                  {school.historical && " · Accès historique"}
+                </span>
+              </span>
+              <ChevronDown
+                aria-hidden
+                className="ml-auto size-4 shrink-0 group-open/school:rotate-180"
+              />
+            </summary>
+            <div className="grid gap-2 px-3 pb-3">
+              {school.context && (
+                <div className="rounded-md bg-muted p-3 text-sm">
+                  <p>{school.context}</p>
+                  {school.contextSource && <SourceNote source={school.contextSource} />}
+                </div>
+              )}
+              <EntryDetails option={school} />
+              {school.source && <SourceNote source={school.source} />}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }

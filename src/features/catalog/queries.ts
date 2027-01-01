@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { skillCategories } from "../skill-categories";
 import { prisma } from "@/lib/prisma";
 import { source } from "../character-builder/catalog-service";
@@ -39,6 +40,37 @@ function join(...parts: (string | null | undefined)[]) {
   return parts.filter(Boolean).join(" · ");
 }
 
+const schoolSelect = {
+  ...printed,
+  category: true,
+  types: true,
+  bonus: true,
+  startingHonor: true,
+  special: true,
+  affiliations: { select: { affiliation: name } },
+  techniques: {
+    select: { ...entry, rank: true, sourcebook: name, sourcePage: true },
+    orderBy: [{ rank: "asc" }, { name: "asc" }],
+  },
+} satisfies Prisma.SchoolSelect;
+
+function schoolOption(r: Prisma.SchoolGetPayload<{ select: typeof schoolSelect }>) {
+  return {
+    id: r.id,
+    name: r.name,
+    source: source(r),
+    subtitle: schoolCategories[r.category],
+    facts: {
+      "Type d’école": r.types.map((t) => schoolTypes[t]).join(", "),
+      Affiliation: r.affiliations.map((a) => a.affiliation.name).join(", "),
+      "Bonus de trait": r.bonus && "+1 " + attributeLabels[r.bonus],
+      "Honneur initial": r.startingHonor?.toFixed(1).replace(".", ","),
+    },
+    description: [r.description, r.special].filter(Boolean).join("\n\n"),
+    schoolTechniques: r.techniques,
+  };
+}
+
 export async function loadCategory(category: Category): Promise<Option[]> {
   switch (category.slug) {
     case "clans": {
@@ -49,6 +81,16 @@ export async function loadCategory(category: Category): Promise<Option[]> {
           summary: true,
           motto: true,
           familyProfiles: { select: { family: name } },
+          schoolLinks: {
+            select: {
+              kind: true,
+              context: true,
+              sourcebook: name,
+              sourcePage: true,
+              school: { select: schoolSelect },
+            },
+            orderBy: { school: { name: "asc" } },
+          },
         },
       });
       return rows.map((r) => ({
@@ -56,6 +98,15 @@ export async function loadCategory(category: Category): Promise<Option[]> {
         name: r.name,
         subtitle: affiliations[r.kind],
         facts: { Devise: r.motto },
+        clanSchools: r.schoolLinks.map((link) => ({
+          ...schoolOption(link.school),
+          historical: link.kind === "HISTORICAL_REUSE",
+          context: link.context,
+          contextSource:
+            link.sourcebook && link.sourcePage != null
+              ? { sourcebook: link.sourcebook.name, page: link.sourcePage }
+              : undefined,
+        })),
         description: [
           r.description || r.summary,
           r.familyProfiles.length
@@ -98,37 +149,8 @@ export async function loadCategory(category: Category): Promise<Option[]> {
       );
     }
     case "ecoles": {
-      const rows = await prisma.school.findMany({
-        select: {
-          ...printed,
-          category: true,
-          types: true,
-          bonus: true,
-          startingHonor: true,
-          special: true,
-          affiliations: { select: { affiliation: name } },
-          techniques: { select: { name: true }, orderBy: { rank: "asc" } },
-        },
-      });
-      return rows.map((r) => ({
-        id: r.id,
-        name: r.name,
-        source: source(r),
-        subtitle: schoolCategories[r.category],
-        facts: {
-          "Type d’école": r.types.map((t) => schoolTypes[t]).join(", "),
-          Affiliation: r.affiliations.map((a) => a.affiliation.name).join(", "),
-          "Bonus de trait": r.bonus && "+1 " + attributeLabels[r.bonus],
-          "Honneur initial": r.startingHonor?.toFixed(1).replace(".", ","),
-        },
-        description: [
-          r.description,
-          r.special,
-          r.techniques.length ? "Techniques — " + r.techniques.map((t) => t.name).join(", ") : null,
-        ]
-          .filter(Boolean)
-          .join("\n\n"),
-      }));
+      const rows = await prisma.school.findMany({ select: schoolSelect });
+      return rows.map(schoolOption);
     }
     case "competences": {
       const rows = await prisma.skill.findMany({

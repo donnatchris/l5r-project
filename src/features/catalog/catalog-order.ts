@@ -46,16 +46,32 @@ export function catalogDetails(item: Searchable) {
     .join(" · ");
 }
 
+export function catalogRanks(options: Searchable[]) {
+  const ranks = new Set(options.map(({ rank }) => rank));
+  return [...ranks]
+    .filter((rank) => rank !== undefined)
+    .sort((a, b) => (a ?? Infinity) - (b ?? Infinity));
+}
+
+export type CatalogFilter = Ring | CharacterTraitSubtype | number | "UNRANKED";
+
+function matchesTab(item: Searchable, tab?: CatalogFilter) {
+  if (tab === undefined) return true;
+  if (typeof tab === "number") return item.rank === tab;
+  if (tab === "UNRANKED") return item.rank === null;
+  return item.subtype === tab || elementsOf(item).some((ring) => ring === tab);
+}
+
 export function filterCatalog<T extends Searchable>(
   options: T[],
   query: string,
-  tab?: Ring | CharacterTraitSubtype,
+  tab?: CatalogFilter,
 ) {
   const search = normalizeSearch(query.trim());
   return options
     .filter(
       (item) =>
-        (!tab || item.subtype === tab || elementsOf(item).some((ring) => ring === tab)) &&
+        matchesTab(item, tab) &&
         (!search ||
           normalizeSearch(item.name + " " + catalogDetails(item)).includes(search) ||
           Object.entries(item.facts ?? {}).some(

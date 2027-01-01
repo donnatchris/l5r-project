@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { filterCatalog } from "./catalog-order";
+import { catalogRanks, filterCatalog } from "./catalog-order";
 
 test("la recherche porte sur les caractéristiques renseignées et les devises", () => {
   const school = {
@@ -32,4 +32,18 @@ test("les onglets de type se combinent avec la recherche des avantages et désav
   assert.deepEqual(filterCatalog(options, "memoire", "SOCIAL"), []);
   assert.deepEqual(filterCatalog(options, "", "VARIES"), [options[3]]);
   assert.equal(filterCatalog(options, "").length, options.length);
+});
+
+test("les rangs des techniques sont triés et se combinent avec la recherche par école", () => {
+  const techniques = [
+    { name: "A", rank: null },
+    { name: "B", rank: 2, schoolName: "École Hida" },
+    { name: "C", rank: 1, schoolName: "École Hida" },
+    { name: "D", rank: 2, schoolName: "École Mirumoto" },
+  ];
+  assert.deepEqual(catalogRanks(techniques), [1, 2, null]);
+  assert.deepEqual(catalogRanks([{ name: "Sort", masteryLevel: 1 }]), []);
+  assert.deepEqual(filterCatalog(techniques, "ecole hida", 2), [techniques[1]]);
+  assert.deepEqual(filterCatalog(techniques, "", "UNRANKED"), [techniques[0]]);
+  assert.equal(filterCatalog(techniques, "").length, techniques.length);
 });
