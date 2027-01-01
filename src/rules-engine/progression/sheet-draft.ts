@@ -1,4 +1,9 @@
 import {
+  planCampaignTraits,
+  traitAcquisitionSchema,
+  type CampaignOptions,
+} from "./trait-acquisition";
+import {
   planTattoos,
   tattooChoiceSchema,
   tattooActionSchema,
@@ -70,6 +75,7 @@ export const sheetDraftSchema = z.strictObject({
   social: z.partialRecord(socialScoreSchema, z.int().min(0).max(100)),
   attributes: z.partialRecord(z.enum(Attribute), z.int().min(2).max(10)),
   skills: z.record(key, z.int().min(0).max(10)),
+  acquisitions: z.array(traitAcquisitionSchema).max(50).optional(),
   freeAdditions: z.array(freeAdditionSchema).max(150).optional(),
   tattoos: z.array(tattooChoiceSchema).max(6).optional(),
   removeTattoos: z.array(key).max(6).optional(),
@@ -133,6 +139,7 @@ export type SheetDraftBase = {
   remainingXp: number;
   spentXp: number | null;
   traits: Parameters<typeof getAttributeRankCost>[2];
+  campaign?: CampaignOptions;
   tattoos?: TattooTraining;
   kihos?: KihoTraining;
   rankSpells?: RankSpellTraining;
@@ -321,6 +328,7 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
     return { error: "Cet élément est déjà sélectionné." } as const;
   }
   const dirty =
+    Boolean(draft.acquisitions?.length) ||
     free.length > 0 ||
     nameChange !== undefined ||
     notesChange !== undefined ||
@@ -385,9 +393,12 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
     free.filter((f) => f.kind === "kiho").map((f) => f.id),
   );
   if (kihos.error) return { error: kihos.error } as const;
-  const remainingXp = beforeKihos - kihos.cost;
-  if (kihos.cost && remainingXp < 0) return { error: "XP insuffisants pour ces kiho." } as const;
-  const spentXp = base.spentXp === null ? null : base.spentXp + spent + kihos.cost;
+  const afterKihos = beforeKihos - kihos.cost;
+  if (kihos.cost && afterKihos < 0) return { error: "XP insuffisants pour ces kiho." } as const;
+  const campaign = planCampaignTraits(base.campaign, draft.acquisitions ?? [], social, afterKihos);
+  if (campaign.error !== undefined) return { error: campaign.error } as const;
+  const remainingXp = afterKihos - campaign.cost;
+  const spentXp = base.spentXp === null ? null : base.spentXp + spent + kihos.cost + campaign.cost;
   const rankSpells = planRankSpells(
     base.rankSpells,
     insight?.insightRank ?? 1,
@@ -400,6 +411,7 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
   return {
     tattoos,
     tattooUpdates,
+    campaign,
     kihos,
     rankSpells,
     techniques,

@@ -384,7 +384,7 @@ test("un ajout libre ne peut pas être sélectionné deux fois", () => {
   );
 });
 
-test("Les kiho gratuits, achats et ajouts libres partagent le même contrôle du budget et des doublons", () => {
+function kihoSheet(): SheetDraftBase {
   const option = {
     id: "air",
     slug: "air",
@@ -402,7 +402,7 @@ test("Les kiho gratuits, achats et ajouts libres partagent le même contrôle du
     types: ["MONK" as const],
     kihoRules: { starting: 3, perAdditionalSchoolRank: 2, sourcePage: 231 },
   };
-  const sheet: SheetDraftBase = {
+  return {
     ...base,
     kihos: {
       known: [],
@@ -412,6 +412,10 @@ test("Les kiho gratuits, achats et ajouts libres partagent le même contrôle du
       steps: [{ school, insightRank: 1, schoolRank: 1 }],
     },
   };
+}
+
+test("Les kiho gratuits, achats et ajouts libres partagent le même contrôle du budget et des doublons", () => {
+  const sheet = kihoSheet();
   const buy = { ...emptySheetDraft, kihos: [{ id: "air" }] };
   assert.match(previewSheetDraft(sheet, buy).error ?? "", /XP insuffisants/);
   const paid = previewSheetDraft(sheet, { ...buy, xp: 2 });
@@ -426,7 +430,7 @@ test("Les kiho gratuits, achats et ajouts libres partagent le même contrôle du
   assert.equal(learned.dirty, true);
   assert.equal(learned.kihos.groups[0].remaining, 2);
   const freeAdditions = [
-    { kind: "kiho" as const, id: "air", slug: "air", name: option.name, cost: 0 },
+    { kind: "kiho" as const, id: "air", slug: "air", name: "Poing de l’Air", cost: 0 },
   ];
   assert(previewSheetDraft(sheet, { ...grant, freeAdditions }).error);
   const free = previewSheetDraft(sheet, { ...emptySheetDraft, freeAdditions });
@@ -448,4 +452,71 @@ test("l’Honneur se modifie manuellement en points entre 0 et 100", () => {
       false,
     );
   }
+});
+
+test("avantages et désavantages se cumulent dans le brouillon et se retirent sans perdre les autres modifications", () => {
+  const trait = {
+    id: "a",
+    slug: "a",
+    name: "Avantage",
+    description: "",
+    kind: "ADVANTAGE",
+    subtype: "SOCIAL",
+    basePoints: 3,
+    source: { sourcebook: "Livre de base", page: 146 },
+  } as const;
+  const sheet: SheetDraftBase = {
+    ...base,
+    campaign: {
+      context: { ownedTraits: [], affiliationSlugs: [], choiceAffiliationSlugs: [] },
+      traits: [trait, { ...trait, id: "d", slug: "d", name: "Désavantage", kind: "DISADVANTAGE" }],
+      schools: [],
+    },
+  };
+  const purchase = {
+    traitId: "a",
+    mode: "PURCHASE",
+    note: "Accord en campagne",
+    gmApproved: true,
+    choices: {},
+  } as const;
+  const grant = { ...purchase, traitId: "d", mode: "GRANT" } as const;
+  const draft = sheetDraftSchema.parse({
+    ...emptySheetDraft,
+    xp: 2,
+    notes: "En cours",
+    acquisitions: [purchase, grant],
+  });
+  const result = previewSheetDraft(sheet, draft);
+  assert.equal(result.error, undefined);
+  assert.equal(result.remainingXp, 0);
+  assert.equal(result.spentXp, 8);
+  assert.deepEqual(
+    result.campaign.entries.map((entry) => entry.cost),
+    [3, 0],
+  );
+  const combined = { ...sheet, kihos: kihoSheet().kihos };
+  const both = { ...draft, kihos: [{ id: "air" }], xp: 5 };
+  const purchases = previewSheetDraft(combined, both);
+  assert.equal(purchases.error, undefined);
+  assert.equal(purchases.remainingXp, 0);
+  assert.equal(purchases.spentXp, 11);
+  assert.equal(purchases.kihos.added.length, 1);
+  assert.equal(purchases.campaign.entries.length, 2);
+  assert.match(previewSheetDraft(combined, { ...both, xp: 4 }).error ?? "", /budget/);
+
+  const removed = previewSheetDraft(sheet, { ...draft, acquisitions: [grant] });
+  assert.equal(removed.remainingXp, 3);
+  assert.equal(removed.notesChange, "En cours");
+  assert.equal(previewSheetDraft(sheet, { ...emptySheetDraft, acquisitions: [grant] }).dirty, true);
+  assert.match(previewSheetDraft(sheet, { ...draft, xp: 1 }).error ?? "", /budget/);
+  assert.match(
+    previewSheetDraft(sheet, { ...draft, acquisitions: [{ ...purchase, gmApproved: false }] })
+      .error ?? "",
+    /accord/,
+  );
+  assert.equal(
+    sheetDraftSchema.safeParse({ ...draft, acquisitions: [{ ...purchase, cost: 0 }] }).success,
+    false,
+  );
 });

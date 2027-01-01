@@ -172,9 +172,8 @@ const paginatedEntryFields = {
 } as const;
 
 const sheetSchoolFields = {
-  id: true,
+  ...paginatedEntryFields,
   slug: true,
-  name: true,
   types: true,
   additionalOptions: true,
   affinityDeficiency: true,
@@ -302,8 +301,18 @@ export async function readCharacter(
       currentInitiative: true,
       updatedAt: true,
       finalizedAt: true,
-      affiliation: { select: { name: true, slug: true, motto: true } },
-      familyProfile: { select: { slug: true, family: { select: { name: true } } } },
+      affiliation: {
+        select: { name: true, slug: true, motto: true, description: true, summary: true },
+      },
+      familyProfile: {
+        select: {
+          slug: true,
+          family: { select: { name: true } },
+          description: true,
+          sourcePage: true,
+          sourcebook: { select: { name: true } },
+        },
+      },
       schoolSteps: {
         orderBy: { position: "desc" },
         select: {
@@ -661,6 +670,7 @@ export async function readCharacter(
     schoolHistory: steps.map(({ school, schoolRank, insightRank }, index) => ({
       id: school.id,
       name: school.name,
+      reference: paginatedReference(school),
       schoolRank,
       insightRank,
       until: index ? steps[index - 1].insightRank : pending?.nextInsightRank,

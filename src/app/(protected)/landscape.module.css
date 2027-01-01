@@ -1,0 +1,40 @@
+.landscape {
+  isolation: isolate;
+  flex: 1;
+  --background: #0c1923;
+  --card: #10202cf5;
+  --border: #dfc3954a;
+  --input: #718593;
+  --muted: #233948;
+  --primary: #ffda95;
+  --muted-foreground: #ccd5da;
+  color: #fff5e3;
+  background: var(--background);
+}
+
+.landscape::before {
+  content: "";
+  position: fixed;
+  inset: 4.35rem 0 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, #05101c0a, #0514224a 30%, #06111eb3 100%),
+    radial-gradient(ellipse at 50% 35%, #04162280 8%, transparent 65%),
+    url("/catalogue.webp") center top / cover no-repeat;
+}
+
+.landscape h1 {
+  font-family: var(--font-serif);
+  text-shadow:
+    0 2px 6px #030e19,
+    0 0 24px #051523;
+}
+
+@media (max-width: 42rem) {
+  .landscape::before {
+    background:
+      linear-gradient(#071c281a, #071c2859 10rem, var(--background) 26rem),
+      url("/catalogue.webp") right top / auto 26rem no-repeat;
+  }
+}

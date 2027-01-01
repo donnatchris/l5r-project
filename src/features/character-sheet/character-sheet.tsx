@@ -3,6 +3,7 @@
 import { SheetHelp, SheetPopover } from "./sheet-help";
 import { skillCategories } from "@/features/skill-categories";
 import { InitiativePanel } from "./initiative-panel";
+import { CombatReferences } from "./combat-reference";
 import { HealthPanel, SheetSettings } from "./health-panel";
 import { compareSpells } from "./spell-order";
 import { Popover } from "@base-ui/react/popover";
@@ -20,12 +21,12 @@ import {
 	Flame,
 	GraduationCap,
 	Mountain,
-	Plus,
 	Waves,
 	Wind,
 } from "lucide-react";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
+import { MenuLink } from "@/components/menu-link";
 import { cinzel } from "@/app/fonts";
 import { DiceRoller, SpendVoidContext, type DiceRollCost } from "@/components/dice-roller";
 import { getRankPool, getSkillDiceOptions } from "@/rules-engine/dice";
@@ -61,6 +62,7 @@ import { StartingSpellPicker } from "./starting-spell-picker";
 import { FreePicker } from "./free-picker";
 import { TattooList } from "./tattoo-picker";
 import { phoenixThreshold, defaultWoundMultiplier, woundMultiplierSchema } from "@/rules-engine/wounds";
+import { TraitPicker } from "./trait-picker";
 import { KihoPicker, kihoDetails } from "./kiho-picker";
 import { KataPicker } from "./kata-picker";
 import { TechniquePicker } from "./technique-picker";
@@ -260,6 +262,7 @@ export function CharacterSheet({
 		<main className={styles.page} style={{ "--clan-accent": accent } as CSSProperties}>
 			{afterCreation && <SheetCreationDialog />}
 			<div className={styles.toolbar}>
+				<MenuLink />
 				<SheetLink href="/personnages" className={styles.backLink} title="Mes personnages">
 					<ArrowLeft size={16} aria-hidden="true" />
 					<span className={styles.toolbarText}>Mes personnages</span>
@@ -318,7 +321,14 @@ export function CharacterSheet({
 						)}
 						<div className={styles.identityText}>
 							<div className={styles.clan}>
-								<p className={styles.affiliation}>{affiliation?.name ?? "Sans affiliation"}</p>
+								<p className={styles.affiliation}>
+									{affiliation ? (
+										<IdentityName
+											name={affiliation.name}
+											description={affiliation.description?.trim() || affiliation.summary}
+										/>
+									) : "Sans affiliation"}
+								</p>
 								{summary && <p className={styles.insightRank}><SheetHelp topic="insightRank">Rang {summary.insightRank}</SheetHelp></p>}
 							</div>
 							<h1
@@ -349,7 +359,13 @@ export function CharacterSheet({
 									{familyProfile && (
 										<div>
 											<dt>Famille</dt>
-											<dd>{familyProfile.family.name}</dd>
+											<dd>
+												<IdentityName
+													name={familyProfile.family.name}
+													description={familyProfile.description}
+													source={{ sourcebook: familyProfile.sourcebook.name, page: familyProfile.sourcePage }}
+												/>
+											</dd>
 										</div>
 									)}
 									{schoolHistory.length > 0 && (
@@ -357,7 +373,7 @@ export function CharacterSheet({
 											<dt>{schoolHistory.length > 1 ? "Écoles" : "École"}</dt>
 											{schoolHistory.map((school, index) => (
 												<dd key={school.id} className={styles.schoolLine}>
-													<span>{school.name}</span>
+													<IdentityName name={school.name} {...school.reference} />
 													<SheetHelp topic="schoolRank">
 														Rang {schoolRankAt(school, summary?.insightRank) ?? "inconnu"}
 													</SheetHelp>
@@ -457,7 +473,7 @@ export function CharacterSheet({
 					{summary && (
 						<section className={styles.skills} aria-labelledby="sheet-skills">
 							<h2 id="sheet-skills" className={cinzel.className}>
-								Compétences
+								<SheetHelp topic="skills">Compétences</SheetHelp>
 							</h2>
 							<SkillTable
 								skills={summary.skills}
@@ -481,7 +497,10 @@ export function CharacterSheet({
 					{summary && (
 						<section aria-labelledby="sheet-combat" className={styles.combat}>
 							<div className={styles.combatHeading}>
-								<h2 id="sheet-combat" className={cinzel.className}>Combat</h2>
+								<h2 id="sheet-combat" className={cinzel.className}>
+									<SheetHelp topic="combat">Combat</SheetHelp>
+								</h2>
+								<CombatReferences />
 								{(effectiveAttributes.REFLEXES ?? 0) > 0 ? (
 									<InitiativePanel
 										id={id}
@@ -517,14 +536,14 @@ export function CharacterSheet({
 
 					<div className={styles.traitsBlock}>
 						<div className={styles.traitColumns}>
-							<LedgerSection title="Avantages">
+							<LedgerSection title={<SheetHelp topic="advantage">Avantages</SheetHelp>}>
 								{advantages.length ? (
 									<EntryList entries={advantages} />
 								) : (
 									<p className={styles.muted}>Aucun avantage acquis.</p>
 								)}
 							</LedgerSection>
-							<LedgerSection title="Désavantages">
+							<LedgerSection title={<SheetHelp topic="disadvantage">Désavantages</SheetHelp>}>
 								{disadvantages.length ? (
 									<EntryList entries={disadvantages} />
 								) : (
@@ -539,17 +558,7 @@ export function CharacterSheet({
 						</div>
 						{editor.active && (
 							<div className={styles.sectionActions}>
-								<SheetLink
-									href={`/personnages/${id}/progression`}
-									className={styles.actionButton}
-									aria-disabled={editor.pending || undefined}
-									onClick={(event) => {
-										if (editor.pending) event.preventDefault();
-									}}
-								>
-									<Plus size={16} aria-hidden="true" />
-									Ajouter un avantage ou un désavantage
-								</SheetLink>
+								<TraitPicker id={id} editor={editor} />
 							</div>
 						)}
 					</div>
@@ -565,7 +574,7 @@ export function CharacterSheet({
 						</div>
 					)}
 					<div className={styles.trainingColumns}>
-						<LedgerSection title="Techniques">
+						<LedgerSection title={<SheetHelp topic="technique">Techniques</SheetHelp>}>
 							{techniques.length ? (
 								<EntryList entries={techniques} />
 							) : (
@@ -573,7 +582,7 @@ export function CharacterSheet({
 							)}
 							<TechniquePicker editor={editor} rank={summary?.insightRank ?? 1} />
 						</LedgerSection>
-						<LedgerSection title="Katas">
+						<LedgerSection title={<SheetHelp topic="kata">Katas</SheetHelp>}>
 							{katas.length ? (
 								<EntryList entries={katas} />
 							) : (
@@ -594,7 +603,7 @@ export function CharacterSheet({
 							)} />
 						</LedgerSection>
 					)}
-					<LedgerSection title="Kiho">
+					<LedgerSection title={<SheetHelp topic="kiho">Kiho</SheetHelp>}>
 						{character.kihos.length ? (
 							<EntryList entries={character.kihos.map(k => ({ name: k.name, variant: kihoDetails(k), reference: k }))} />
 						) : <p className={styles.muted}>Aucun kiho acquis.</p>}
@@ -761,7 +770,7 @@ function SkillTable({
 			<table className={styles.skillTable} aria-labelledby="sheet-skills">
 				<thead>
 					<tr>
-						<th scope="col">Compétence</th>
+						<th scope="col"><SheetHelp topic="skills">Compétence</SheetHelp></th>
 						<th scope="col" className={styles.skillNumber}>
 							Rang
 						</th>
@@ -927,7 +936,7 @@ function RingPanel({
 	return (
 		<section className={styles.rings} aria-labelledby="sheet-rings">
 			<h2 id="sheet-rings" className={cinzel.className}>
-				Anneaux et traits
+				<SheetHelp topic="rings">Anneaux et Traits</SheetHelp>
 			</h2>
 			<dl className={styles.ringGrid}>
 				{ringDisplay.map(({ key, icon: Icon, color }) => (
@@ -993,7 +1002,7 @@ function RingPanel({
 }
 
 function LedgerSection({ title, children, className = "" }: {
-	title: string;
+	title: ReactNode;
 	children: ReactNode;
 	className?: string;
 }) {
@@ -1055,7 +1064,7 @@ function SpellSection({
 	const hasUnclassified = unclassified.length > 0 || unresolvedSpells.length > 0;
 
 	return (
-		<LedgerSection title="Sorts" className={styles.spellSummary}>
+		<LedgerSection title={<SheetHelp topic="spell">Sorts</SheetHelp>} className={styles.spellSummary}>
 			{children}
 			<ResetSpellSlots id={id} disabled={disabled || !spellSlotUses.length} />
 			<dl className={styles.spellAffinities}>
@@ -1287,6 +1296,20 @@ function EntrySource({ source }: Pick<CharacterEntryReference, "source">) {
 			{source.sourcebook}, p. {source.page}
 			{source.endPage && source.endPage !== source.page ? `–${source.endPage}` : ""}
 		</small>
+	);
+}
+
+function IdentityName({ name, description, source }: {
+	name: string;
+	description: string | null;
+	source?: CharacterEntryReference["source"];
+}) {
+	if (!description?.trim()) return <span>{name}</span>;
+	return (
+		<SheetPopover title={name} label={<span className={styles.helpLabel}>{name}</span>}>
+			<Popover.Description>{description.trim()}</Popover.Description>
+			<EntrySource source={source} />
+		</SheetPopover>
 	);
 }
 

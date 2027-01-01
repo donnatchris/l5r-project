@@ -1,26 +1,29 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { categories } from "@/features/catalog/categories";
 import { AdminCatalog } from "@/features/catalog/admin-catalog";
 import { CatalogList } from "@/features/catalog/catalog-list";
 import { loadCategory } from "@/features/catalog/queries";
-import { auth } from "@/lib/auth";
+import { MenuLink } from "@/components/menu-link";
+import { requireSession } from "@/lib/require-session";
 
 type Props = { params: Promise<{ category: string }> };
 
 export default function CategoryPage({ params }: Props) {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-8">
-      <Link
-        href="/catalogue"
-        className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
-      >
-        <ArrowLeft size={16} aria-hidden />
-        Catalogue
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3 text-shadow-black text-shadow-md">
+        <MenuLink />
+        <Link
+          href="/catalogue"
+          className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+        >
+          <ArrowLeft size={16} aria-hidden />
+          Catalogue
+        </Link>
+      </div>
       <Suspense fallback={<p role="status">Chargement du catalogue…</p>}>
         <CategoryContent params={params} />
       </Suspense>
@@ -32,8 +35,7 @@ async function CategoryContent({ params }: Props) {
   const { category: slug } = await params;
   const category = categories.find((c) => c.slug === slug);
   if (!category) notFound();
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  const session = await requireSession();
   const options = await loadCategory(category).catch((error) => {
     console.error("Catalogue", slug, error);
     return null;

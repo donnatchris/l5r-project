@@ -141,3 +141,53 @@ export function evaluateTraitAcquisition(
 
   return { issues, cost, awarded: 0, effects };
 }
+
+export type CampaignOptions = {
+  traits: CampaignTrait[];
+  context: Omit<AcquisitionContext, "availableXp">;
+  schools: { id: string; name: string }[];
+};
+
+export function planCampaignTraits(
+  options: CampaignOptions | undefined,
+  choices: TraitAcquisition[],
+  social: { honor: number | null; status: number | null },
+  availableXp: number,
+) {
+  const entries: { trait: CampaignTrait; acquisition: TraitAcquisition; cost: number }[] = [];
+  const ownedTraits = [...(options?.context.ownedTraits ?? [])];
+  let status = social.status;
+  let transition = false;
+  let cost = 0;
+  for (const acquisition of choices) {
+    const trait = options?.traits.find((t) => t.id === acquisition.traitId);
+    if (!trait || !options) return { error: "Cette option est indisponible." } as const;
+    if (trait.effects?.some((effect) => effect.kind === "SCHOOL_TRANSITION")) {
+      if (transition || !options.schools.some((s) => s.id === acquisition.schoolId))
+        return { error: "Choisissez une nouvelle école disponible." } as const;
+      transition = true;
+    }
+    const result = evaluateTraitAcquisition(trait, acquisition, {
+      ...options.context,
+      ownedTraits,
+      availableXp: availableXp - cost,
+      honorRank: social.honor === null ? undefined : Math.floor(social.honor / 10),
+      statusRank: status === null ? undefined : Math.floor(status / 10),
+    });
+    if (result.issues.length) return { error: result.issues.join(" ") } as const;
+    entries.push({ trait, acquisition, cost: result.cost });
+    cost += result.cost;
+    if (status !== null) status += result.effects.statusDelta * 10;
+    ownedTraits.push({ ...trait, choices: acquisition.choices });
+  }
+  const { betrothed } = traitEffectsOf(
+    ownedTraits.map((trait) => ({ trait, choices: trait.choices })),
+  );
+  return {
+    entries,
+    cost,
+    transition,
+    betrothed,
+    statusRank: status === null ? undefined : Math.floor(status / 10),
+  };
+}

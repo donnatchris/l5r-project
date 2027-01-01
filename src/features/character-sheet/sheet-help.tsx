@@ -111,6 +111,51 @@ const topics = {
     description:
       "Les points de Vide permettent au personnage de puiser dans ses ressources intérieures pour dépasser ses limites.",
   },
+  rings: {
+    title: "Anneaux et Traits",
+    description:
+      "L’Air, la Terre, le Feu et l’Eau associent chacun un Trait physique et un Trait mental. Le rang de chaque Anneau est égal au plus faible des deux rangs de Trait.",
+  },
+  skills: {
+    title: "Compétences",
+    description:
+      "Une compétence mesure votre entraînement dans un domaine, du rang 1 au rang 10. La fiche indique le Trait habituel, mais le MJ peut en choisir un autre selon la situation.",
+  },
+  combat: {
+    title: "Combat",
+    description:
+      "Un round de combat dure de 3 à 10 secondes. Chaque participant joue normalement un tour par round.",
+  },
+  technique: {
+    title: "Techniques d’école",
+    description:
+      "À la création, vous apprenez la technique de rang 1 de votre école. Dans la plupart des écoles de bushi et de courtisans, chaque nouveau rang d’école donne accès à une nouvelle technique.",
+  },
+  advantage: {
+    title: "Avantages",
+    description:
+      "Un avantage représente un atout de votre personnage, comme un talent, un allié ou une possession. À la création, vous le payez avec vos XP.",
+  },
+  disadvantage: {
+    title: "Désavantages",
+    description:
+      "Un désavantage impose une contrainte à votre personnage. À la création, il vous rapporte des XP supplémentaires à dépenser.",
+  },
+  spell: {
+    title: "Sorts de shugenja",
+    description:
+      "Votre école détermine vos sorts de départ. À chaque nouveau rang d’école de shugenja, vous apprenez normalement 3 sorts gratuits que vous pouvez lancer à ce rang.",
+  },
+  kata: {
+    title: "Katas",
+    description:
+      "Un kata est un enchaînement de postures et de mouvements de combat. Un bushi peut l’apprendre si son école y a accès et si son Anneau atteint le niveau de maîtrise requis.",
+  },
+  kiho: {
+    title: "Kihō",
+    description:
+      "Au rang d’école 1, un moine de la Confrérie choisit 3 kihō gratuits et peut en acheter 1 de plus avec ses XP.",
+  },
   honor: {
     title: "Honneur (Honor)",
     description:
@@ -274,6 +319,277 @@ export function SheetHelp({
           </p>
         </>
       )}
+      {topic === "rings" && (
+        <>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Les cinq Anneaux</h3>
+          <ul className="space-y-1">
+            {(["AIR", "EARTH", "FIRE", "WATER"] as const).map((key) => (
+              <li key={key}>
+                <strong>{topics[key].title}</strong> · {topics[key].traits}
+              </li>
+            ))}
+            <li>
+              <strong>Vide</strong> · Sans Trait associé, il détermine votre réserve maximale
+              de points de Vide.
+            </li>
+          </ul>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Comment augmenter un Anneau ?</h3>
+          <p>
+            Avec <strong>Réflexes 3 et Intuition 2</strong>, votre Air vaut 2. Augmenter vos
+            Réflexes seuls ne change rien à votre Air. En passant votre Intuition à 3, vous
+            faites aussi passer votre Air à 3, sans coût supplémentaire.
+          </p>
+          <p>
+            <strong>Trait.</strong> Le coût normal est de 4 × le nouveau rang en XP. Dans cet
+            exemple, passer de 2 à 3 en Intuition coûte <strong>12 XP</strong>.
+          </p>
+          <p>
+            <strong>Vide.</strong> Il augmente directement pour 6 × le nouveau rang en XP.
+            Passer de 2 à 3 coûte donc <strong>18 XP</strong>.
+          </p>
+          <p className="mt-3 border-t pt-2 text-xs">Livre de base, 4e édition, p. 76–78 et 103.</p>
+        </>
+      )}
+      {topic === "skills" && (
+        <>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Lire un jet de compétence</h3>
+          <p>
+            Lancez autant de dés que la somme des rangs de la compétence et du Trait. Gardez
+            autant de dés que le rang du Trait. Leur total doit atteindre ou dépasser le niveau
+            de difficulté (ND).
+          </p>
+          <p>
+            Avec <strong>Kenjutsu 3 et Agilité 2</strong>, votre jet est de <strong>5g2</strong>.
+            Lancez 5 dés et gardez-en 2.
+          </p>
+          <p>
+            <strong>Sans formation</strong>, si le jet est permis, utilisez le Trait seul.
+            Les 10 n’explosent pas et aucune Augmentation, même gratuite, ne s’applique.
+          </p>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Progression et spécialisations</h3>
+          <p>
+            Chaque rang coûte normalement autant d’XP que le rang atteint. Passer du rang 2
+            au rang 3 coûte donc <strong>3 XP</strong>.
+          </p>
+          <p>
+            Une spécialisation coûte <strong>2 XP</strong>. Si elle s’applique, vous pouvez
+            relancer une fois les dés qui affichent 1. Par exemple, la spécialisation Katana
+            s’applique aux jets de Kenjutsu effectués avec cette arme.
+          </p>
+          <p>
+            Les capacités de maîtrise se débloquent le plus souvent aux rangs 3, 5 et 7.
+            Au rang 10, vous gagnez une Augmentation gratuite à chaque jet de cette compétence.
+          </p>
+          <p className="mt-3 border-t pt-2 text-xs">
+            Livre de base, 4e édition, p. 79–80, 104 et 133.
+          </p>
+        </>
+      )}
+      {topic === "combat" && (
+        <>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Déroulement du round</h3>
+          <p>
+            <strong>Posture.</strong> Choisissez votre posture juste avant le jet d’Initiative.
+            À chaque round suivant, vous pouvez en changer au début de votre tour, avant toute action.
+          </p>
+          <p>
+            <strong>Initiative.</strong> À votre entrée en combat, lancez autant de dés que vos
+            Réflexes + votre rang de Réputation et gardez autant de dés que vos Réflexes.
+            Conservez ce score pour les rounds suivants, sauf modificateur.
+          </p>
+          <p>
+            <strong>Tours.</strong> Agissez par Initiative décroissante. À votre tour, vous
+            disposez normalement de <strong>1 action complexe ou 2 actions simples</strong>,
+            plus les actions gratuites. Une attaque coûte normalement une action complexe.
+          </p>
+          <p>
+            <strong>Réactions.</strong> Après le dernier tour, résolvez simultanément les effets
+            de fin de round.
+          </p>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Attaque et dégâts</h3>
+          <p>
+            Vous touchez si votre jet d’attaque atteint ou dépasse le ND d’armure adverse.
+            Le <strong>ND d’armure de base vaut 5 + 5 × Réflexes</strong>. Appliquez ensuite
+            les modificateurs applicables, notamment ceux de votre armure.
+          </p>
+          <p>
+            En mêlée, ajoutez votre Force au nombre de dés lancés pour les dégâts de l’arme.
+            Par exemple, avec une Force de 3 et un katana à 3g2, lancez <strong>6g2</strong>.
+            Soustrayez la Réduction de la cible avant de compter ses blessures.
+          </p>
+          <p className="mt-3 border-t pt-2 text-xs">Livre de base, 4e édition, p. 81–85 et 198.</p>
+        </>
+      )}
+      {topic === "technique" && (
+        <>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Quand apprendre la suivante ?</h3>
+          <p>
+            Votre <strong>rang de Réputation</strong> mesure votre progression générale.
+            Votre <strong>rang d’école</strong> mesure votre progression dans une école précise.
+            Ces rangs peuvent différer si vous changez d’école.
+          </p>
+          <p>
+            Par exemple, à <strong>150 points de Réputation</strong>, vous passez au rang 2.
+            Si vous poursuivez votre formation dans la même école de bushi, vous pouvez alors
+            apprendre sa technique de rang 2.
+          </p>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Voies alternatives</h3>
+          <p>
+            Si vous remplissez les prérequis d’une voie, sa technique <strong>remplace</strong>{" "}
+            celle du rang indiqué. Au rang suivant, vous reprenez la progression de votre école
+            en sautant la technique remplacée.
+          </p>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Shugenja et moines de la Confrérie</h3>
+          <p>
+            Ces écoles enseignent généralement une seule technique à la création. Aux rangs
+            suivants, les shugenja apprennent normalement 3 sorts et les moines de la Confrérie
+            2 kihō. Leur première voie alternative ne leur accorde qu’un sort ou un kihō en plus
+            de sa technique. Les voies suivantes n’en accordent aucun.
+          </p>
+          <p className="mt-3 border-t pt-2 text-xs">
+            Livre de base, 4e édition, p. 104–105, 231 et 245–246.
+          </p>
+        </>
+      )}
+      {topic === "advantage" && (
+        <>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Coût en XP</h3>
+          <p>
+            Chaque avantage indique son coût et ses conditions. Le prix peut varier selon le
+            rang choisi, votre clan ou votre école.
+          </p>
+          <p>
+            Par exemple, <strong>Vertueux</strong> coûte <strong>3 XP</strong> et augmente
+            votre Honneur de départ d’un rang au-delà de celui accordé par votre école.
+          </p>
+          <h3 className="mt-3 border-t pt-2 font-semibold">En campagne</h3>
+          <p>
+            L’acquisition dépend de la nature de l’avantage et de l’accord du MJ. Pour obtenir
+            <strong> Alliés</strong>, par exemple, votre personnage doit avoir noué les relations
+            correspondantes en jeu.
+          </p>
+          <p className="mt-3 border-t pt-2 text-xs">Livre de base, 4e édition, p. 145–146 et 155.</p>
+        </>
+      )}
+      {topic === "disadvantage" && (
+        <>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Plafond à la création</h3>
+          <p>
+            Le livre de base limite le gain total à <strong>10 XP</strong>. Votre campagne
+            peut fixer un autre plafond. Vous pouvez choisir des désavantages au-delà de cette
+            limite et leurs effets s’appliquent tous.
+          </p>
+          <p>
+            Par exemple, avec le plafond de base, si vos désavantages valent déjà 8 XP et que
+            vous en ajoutez un de 4 XP, vous gagnez encore <strong>2 XP</strong>, pour un total
+            de <strong>10 XP</strong>.
+          </p>
+          <h3 className="mt-3 border-t pt-2 font-semibold">En campagne</h3>
+          <p>
+            Un événement en jeu peut entraîner un nouveau désavantage. Avec l’accord du MJ,
+            ajoutez-le à la fiche et précisez les circonstances. Cet ajout ne rapporte aucun XP.
+          </p>
+          <p className="mt-3 border-t pt-2 text-xs">Livre de base, 4e édition, p. 145–146 et 156.</p>
+        </>
+      )}
+      {topic === "spell" && (
+        <>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Maîtrise maximale</h3>
+          <p>
+            Votre rang d’école fixe la maîtrise maximale des sorts que vous pouvez lancer.
+            Appliquez <strong>+1 en cas d’affinité</strong> ou <strong>−1 en cas de faiblesse</strong>{" "}
+            dans l’élément du sort. Au rang 1, vous pouvez donc atteindre la maîtrise 2 dans
+            votre élément d’affinité. Un rang effectif de 0 empêche tout lancer dans cet élément.
+          </p>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Lancer un sort</h3>
+          <p>
+            Lancez autant de dés que la somme de votre Anneau et de votre rang d’école effectif.
+            Gardez autant de dés que votre Anneau. Le <strong>ND vaut 5 + 5 × la maîtrise</strong>.
+          </p>
+          <p>
+            Avec Feu 3 et un rang d’école effectif de 2, lancez <strong>5g3 contre un ND de 15</strong>{" "}
+            pour un sort de Feu de maîtrise 2. Il demande normalement 2 actions complexes, une
+            par niveau de maîtrise.
+          </p>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Emplacements quotidiens</h3>
+          <p>
+            Chaque Anneau donne autant d’emplacements que son rang dans son élément. Le Vide
+            fournit une réserve utilisable pour tous les éléments. Un jet raté consomme un
+            emplacement. Une interruption après un jet réussi le préserve.
+          </p>
+          <p className="mt-3 border-t pt-2 text-xs">Livre de base, 4e édition, p. 105 et 163–164.</p>
+        </>
+      )}
+      {topic === "kata" && (
+        <>
+          <h3 className="mt-3 border-t pt-2 font-semibold">École et coût en XP</h3>
+          <p>
+            Le coût en XP est égal au <strong>niveau de maîtrise</strong>. Pour un kata d’Air
+            de maîtrise 3 ouvert à toutes les écoles de bushi ou à la vôtre, il faut au moins
+            <strong> 3 en Air et 3 XP</strong>.
+          </p>
+          <p>
+            Si votre école de bushi appartient au même clan qu’une école indiquée sans être
+            elle-même citée, votre Anneau compte pour un rang de moins. Dans cet exemple,
+            il vous faut alors <strong>4 en Air</strong>. Le prix reste de 3 XP.
+          </p>
+          <h3 className="mt-3 border-t pt-2 font-semibold">En combat</h3>
+          <p>
+            Activez un kata par une <strong>action simple</strong>. Son effet dure jusqu’à
+            l’expiration de la durée indiquée ou jusqu’à ce que vous y mettiez fin par une
+            action gratuite. Vous ne pouvez maintenir qu’un seul kata actif à la fois.
+          </p>
+          <p className="mt-3 border-t pt-2 text-xs">Livre de base, 4e édition, p. 259.</p>
+        </>
+      )}
+      {topic === "kiho" && (
+        <>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Quels kihō choisir ?</h3>
+          <p>
+            Pour un choix gratuit comme pour un achat, la maîtrise du kihō ne peut pas dépasser
+            la somme de <strong>l’Anneau associé et du rang d’école</strong>.
+          </p>
+          <p>
+            Au rang 1, avec un Air de 2, vous pouvez apprendre des kihō d’Air de maîtrise 3 au
+            maximum. Avec votre Vide initial de 3, vous pouvez atteindre la maîtrise 4 en Vide.
+          </p>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Achats et progression</h3>
+          <p>
+            Un kihō de maîtrise 3 coûte <strong>3 XP</strong>. Le coût en XP est égal au niveau
+            de maîtrise. Le nombre total de kihō achetés est limité à la somme de vos rangs
+            dans les écoles de moines.
+          </p>
+          <p>
+            Chaque nouveau rang d’école dans la Confrérie accorde <strong>2 kihō gratuits</strong>.
+            Les kihō gratuits ne comptent jamais dans la limite d’achat.
+          </p>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Exceptions d’école</h3>
+          <p>
+            <strong>Temples des Mille Fortunes.</strong> Vous commencez avec 4 kihō gratuits
+            et pouvez toujours en acheter un cinquième.
+          </p>
+          <p>
+            <strong>Sanctuaire des Sept Tonnerres.</strong> Vos 3 kihō de départ doivent relever
+            du même élément. Votre maîtrise maximale augmente de 1 pour cet élément.
+          </p>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Activation</h3>
+          <p>Sauf pour les atemi ou indication contraire, choisissez une méthode.</p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Action gratuite en dépensant 1 point de Vide.</li>
+            <li>Action complexe avec un jet de Méditation / Vide au ND 15.</li>
+            <li>Action simple avec un jet de Méditation / Vide au ND 30.</li>
+          </ul>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Hors Confrérie (règle optionnelle)</h3>
+          <p>
+            Avec l’accord du MJ, les autres moines peuvent acheter des kihō à 1,5 fois le coût
+            normal. Les shugenja et les ninjas mystiques paient le double. Pour la maîtrise,
+            les shugenja utilisent leur Anneau seul et les ninjas leur rang d’école seul.
+          </p>
+          <p className="mt-3 border-t pt-2 text-xs">
+            Livre de base, 4e édition, p. 231–233, 261 et 266.
+          </p>
+        </>
+      )}
       {topic === "honor" && (
         <>
           <p>
@@ -347,17 +663,19 @@ export function SheetHelp({
 }
 
 export function SheetPopover({
+  triggerClassName = styles.skillTrigger,
   label,
   title,
   children,
 }: {
+  triggerClassName?: string;
   label: ReactNode;
   title: string;
   children: ReactNode;
 }) {
   return (
     <Popover.Root>
-      <Popover.Trigger className={styles.skillTrigger} openOnHover delay={180} closeDelay={120}>
+      <Popover.Trigger className={triggerClassName} openOnHover delay={180} closeDelay={120}>
         {label}
       </Popover.Trigger>
       <Popover.Portal>

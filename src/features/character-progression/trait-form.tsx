@@ -26,6 +26,7 @@ export function TraitAcquisitionForm({
   schoolSkillSlugs,
   schools,
   betrothed,
+  onAdd,
 }: {
   id: string;
   traits: CampaignTrait[];
@@ -36,6 +37,7 @@ export function TraitAcquisitionForm({
   schoolSkillSlugs: string[];
   schools: { id: string; name: string }[];
   betrothed?: string;
+  onAdd?: (acquisition: TraitAcquisition) => string[];
 }) {
   const router = useRouter();
   const [schoolId, setSchoolId] = useState("");
@@ -62,14 +64,19 @@ export function TraitAcquisitionForm({
     setPending(true);
     setIssues([]);
     try {
-      const result = await acquireTraitAction(id, {
+      const acquisition: TraitAcquisition = {
         traitId,
         choices,
         mode: trait.kind === "ADVANTAGE" ? mode : "GRANT",
         gmApproved: data.get("gmApproved") === "on",
-        note: data.get("note"),
+        note: String(data.get("note") ?? "").trim(),
         schoolId: transition ? schoolId : undefined,
-      });
+      };
+      if (onAdd) {
+        setIssues(onAdd(acquisition));
+        return;
+      }
+      const result = await acquireTraitAction(id, acquisition);
       if (result.length) setIssues(result);
       else router.push(`/personnages/${id}`);
     } catch {
@@ -203,7 +210,7 @@ export function TraitAcquisitionForm({
               </label>
               <SourceNote source={{ sourcebook: "Livre de base", page: 146 }} />
               <Button type="submit" className="justify-self-start" disabled={pending}>
-                Enregistrer l’acquisition
+                {onAdd ? "Ajouter au brouillon" : "Enregistrer l’acquisition"}
               </Button>
             </div>
           )}

@@ -28,7 +28,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 async function GuestOnly({ children }: { children: ReactNode }) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (session) {
-    redirect("/personnages");
+    redirect("/accueil");
   }
 
   return (

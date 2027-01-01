@@ -45,22 +45,6 @@
   text-wrap: balance;
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2rem;
-  margin-bottom: 0.15rem;
-  color: #752c28;
-  font-size: 0.85rem;
-  font-weight: 650;
-}
-
-.back:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
 .fields label {
   line-height: 1.4;
 }
@@ -84,11 +68,6 @@
 
 .form :is(input, button):focus-visible {
   outline: 2px solid var(--gold);
-  outline-offset: 3px;
-}
-
-.back:focus-visible {
-  outline: 2px solid #752c28;
   outline-offset: 3px;
 }
 

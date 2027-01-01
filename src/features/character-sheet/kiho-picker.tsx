@@ -74,7 +74,7 @@ export function KihoPicker({
                   hint={hint}
                   options={options}
                   pending={pending}
-                  confirm={insightRank ? "Choisir" : "Ajouter à la sélection"}
+                  confirm={insightRank ? "Choisir" : "Ajouter au brouillon"}
                   details={(k) => kihoDetails(k) + (k.cost ? " · " + k.cost + " XP" : " · Gratuit")}
                   unavailable={(k) =>
                     k.cost > 0 && k.cost > remainingXp ? "XP insuffisants" : undefined

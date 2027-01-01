@@ -1,3 +1,7 @@
+import {
+  applySheetTraits,
+  sheetTraitOptions,
+} from "@/features/character-progression/trait-service";
 import { planTattoos } from "@/rules-engine/tattoos";
 import { freeCatalog } from "./free-catalog";
 import { adjustWounds, type HealthChange } from "@/rules-engine/wounds";
@@ -169,7 +173,10 @@ export async function saveSheet(
         spellCatalog,
         draft.kihos?.length ? await loadKihoCatalog(tx) : [],
       );
-      const plan = previewSheetDraft(base, draft);
+      const campaign = draft.acquisitions?.length
+        ? await sheetTraitOptions(ownerId, characterId, tx)
+        : undefined;
+      const plan = previewSheetDraft({ ...base, campaign }, draft);
       if (plan.error !== undefined) throw new SheetEditError(plan.error);
       if (draft.techniques?.remove.some((rank) => rank > (character.summary?.insightRank ?? 1)))
         throw new SheetEditError(
@@ -531,6 +538,16 @@ export async function saveSheet(
           if (issue) throw new SheetEditError(issue);
         }
         await refreshSchoolTransition(tx, characterId, snapshot);
+      }
+      if (campaign) {
+        const issues = await applySheetTraits(
+          tx,
+          ownerId,
+          characterId,
+          campaign,
+          plan.campaign.entries,
+        );
+        if (issues.length) throw new SheetEditError(issues.join(" "));
       }
       return plan.correction
         ? { notice: "Ancien rang corrigé. Ajustez le solde d’XP si nécessaire." }

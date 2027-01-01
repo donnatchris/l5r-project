@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 
 import { auth } from "@/lib/auth";
 import { traitAcquisitionSchema } from "@/rules-engine/progression/trait-acquisition";
-import { acquireTrait, trainForSchool } from "./trait-service";
+import { sheetTraitOptions, acquireTrait, trainForSchool } from "./trait-service";
 
 export async function acquireTraitAction(id: string, input: unknown) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -37,4 +37,10 @@ export async function trainForSchoolAction(id: string, skillId: string) {
     console.error("Entraînement en campagne", error instanceof Error ? error.name : "UnknownError");
     return ["L’entraînement est indisponible. Réessayez."];
   }
+}
+
+export async function sheetTraitOptionsAction(id: string) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session || typeof id !== "string" || !id) throw new Error("Fiche indisponible.");
+  return sheetTraitOptions(session.user.id, id);
 }

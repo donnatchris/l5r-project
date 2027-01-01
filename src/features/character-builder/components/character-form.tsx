@@ -24,6 +24,7 @@ import {
 } from "@/rules-engine/creation/character-schema";
 import { TattooPicker } from "@/features/character-sheet/tattoo-picker";
 import { KihoPicker } from "@/features/character-sheet/kiho-picker";
+import { SheetHelp } from "@/features/character-sheet/sheet-help";
 import { planKihos, startingKihoTraining } from "@/rules-engine/kihos";
 import {
   getTrainingKey,
@@ -335,7 +336,9 @@ export function CharacterForm({
               )}
               {(kihoPlan.groups.length > 0 || !!draft.kihos?.length) && (
                 <section className="col-span-full grid gap-2 rounded-lg border p-4">
-                  <h3 className="font-serif text-lg">Kiho</h3>
+                  <h3 className="font-serif text-lg">
+                    <SheetHelp topic="kiho">Kiho</SheetHelp>
+                  </h3>
                   {catalog?.school?.kihoRules && (
                     <p className="text-sm">
                       Vous pouvez compléter vos choix gratuits plus tard depuis la feuille.

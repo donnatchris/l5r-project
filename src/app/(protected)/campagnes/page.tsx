@@ -1,19 +1,21 @@
-import { headers } from "next/headers";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { CampaignForm } from "@/features/campaigns/campaign-form";
 import { listCampaigns } from "@/features/campaigns/campaign-service";
 import { Section } from "@/features/character-builder/components/fields";
-import { auth } from "@/lib/auth";
+import { MenuLink } from "@/components/menu-link";
+import { requireSession } from "@/lib/require-session";
 
 export default function CampaignsPage() {
   return (
     <main className="mx-auto grid w-full max-w-3xl gap-5 px-4 py-8">
-      <Link href="/personnages" className="text-sm text-primary hover:underline">
-        Mes personnages
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <MenuLink />
+        <Link href="/personnages" className="text-sm text-primary hover:underline">
+          Mes personnages
+        </Link>
+      </div>
       <h1 className="font-serif text-4xl">Paramètres de campagne</h1>
       <Suspense fallback={<p role="status">Chargement des campagnes…</p>}>
         <Campaigns />
@@ -23,8 +25,7 @@ export default function CampaignsPage() {
 }
 
 async function Campaigns() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  const session = await requireSession();
   const campaigns = await listCampaigns(session.user.id);
   return (
     <>

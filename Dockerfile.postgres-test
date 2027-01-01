@@ -1,0 +1,17 @@
+# Première installation depuis la racine du projet
+# docker build -t l5r-postgres-test - < Dockerfile.postgres-test
+# docker run -d --name l5r-postgres-test -p 127.0.0.1:5433:5432 -e POSTGRES_PASSWORD=l5r_local_test l5r-postgres-test
+#
+# Appliquer les migrations existantes et charger le catalogue
+# pnpm db:setup:local
+#
+# Lancer l'application sur cette base sans modifier .env
+# pnpm dev-local
+
+FROM postgres:17-alpine
+
+ENV POSTGRES_USER=l5r \
+    POSTGRES_DB=l5r_test
+
+HEALTHCHECK --interval=2s --timeout=3s --retries=15 \
+    CMD pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"

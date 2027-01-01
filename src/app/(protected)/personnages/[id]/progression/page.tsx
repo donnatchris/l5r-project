@@ -1,6 +1,5 @@
-import { headers } from "next/headers";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { loadTraitCatalog } from "@/features/character-builder/catalog-service";
@@ -14,7 +13,8 @@ import {
   schoolOptions,
 } from "@/features/character-progression/school-service";
 import { incompatibleSchoolTypes } from "@/rules-engine/progression/school-transition";
-import { auth } from "@/lib/auth";
+import { MenuLink } from "@/components/menu-link";
+import { requireSession } from "@/lib/require-session";
 import { prisma } from "@/lib/prisma";
 import { hasTraitPriceOptions } from "@/rules-engine/creation/catalog-rules";
 
@@ -31,8 +31,7 @@ export default function ProgressionPage({ params }: Props) {
 }
 
 async function ProgressionContent({ params }: Pick<Props, "params">) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  const session = await requireSession();
   const { id } = await params;
   const character = await readCharacter(session.user.id, id);
   if (!character) notFound();
@@ -83,9 +82,12 @@ async function ProgressionContent({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      <Link href={`/personnages/${id}`} className="text-sm text-primary hover:underline">
-        Revenir à la fiche
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <MenuLink />
+        <Link href={`/personnages/${id}`} className="text-sm text-primary hover:underline">
+          Revenir à la fiche
+        </Link>
+      </div>
       <h1 className="font-serif text-4xl">{character.name || "Personnage sans nom"}</h1>
       {pending && (
         <SchoolTrainingForm

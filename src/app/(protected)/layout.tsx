@@ -1,9 +1,7 @@
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { SheetNavigationProvider } from "@/features/character-sheet/sheet-navigation";
-import { auth } from "@/lib/auth";
+import { requireSession } from "@/lib/require-session";
 import Loading from "../loading";
 import { Navbar } from "./navbar";
 
@@ -16,11 +14,7 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
 }
 
 async function RequireSession({ children }: { children: ReactNode }) {
-  const session = await auth.api.getSession({ headers: await headers() });
-
-  if (!session) {
-    redirect("/login");
-  }
+  await requireSession();
 
   return (
     <SheetNavigationProvider>

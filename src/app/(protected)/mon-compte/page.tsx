@@ -1,10 +1,10 @@
 import { BadgeCheck } from "lucide-react";
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { auth } from "@/lib/auth";
+import { MenuLink } from "@/components/menu-link";
+import { requireSession } from "@/lib/require-session";
+import styles from "../landscape.module.css";
 import { DeleteAccountDialog } from "./delete-account-dialog";
 
 export const metadata: Metadata = {
@@ -13,18 +13,20 @@ export const metadata: Metadata = {
 
 export default function AccountPage() {
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-8 sm:py-12">
-      <h1 className="mb-6 font-serif text-4xl tracking-tight sm:text-5xl">Mon compte</h1>
-      <Suspense fallback={<p role="status">Chargement du compte…</p>}>
-        <AccountDetails />
-      </Suspense>
-    </main>
+    <div className={styles.landscape}>
+      <main className="mx-auto w-full max-w-2xl px-4 pt-12 pb-12 sm:px-8 sm:pt-6">
+        <MenuLink className="mb-3 text-shadow-md text-shadow-black" />
+        <h1 className="mb-6 font-serif text-4xl tracking-tight sm:text-5xl">Mon compte</h1>
+        <Suspense fallback={<p role="status">Chargement du compte…</p>}>
+          <AccountDetails />
+        </Suspense>
+      </main>
+    </div>
   );
 }
 
 async function AccountDetails() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  const session = await requireSession();
   const { name, email, emailVerified, createdAt } = session.user;
 
   return (
@@ -56,7 +58,7 @@ async function AccountDetails() {
           </dd>
         </div>
       </dl>
-      <section className="mt-10">
+      <section className="mt-6 rounded-xl border border-primary/20 bg-card p-5 shadow-sm sm:p-6">
         <h2 className="font-serif text-2xl">Suppression du compte</h2>
         <p className="mt-2 mb-4 text-sm leading-relaxed text-muted-foreground">
           Cette action effacera définitivement tous vos personnages, y compris les brouillons, vos

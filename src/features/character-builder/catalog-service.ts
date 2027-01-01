@@ -162,8 +162,8 @@ export async function loadOriginCatalog(): Promise<OriginCatalog> {
   };
 }
 
-export async function loadTraitCatalog() {
-  const rows = await prisma.characterTrait.findMany({
+export async function loadTraitCatalog(db: Prisma.TransactionClient = prisma) {
+  const rows = await db.characterTrait.findMany({
     where: { sourcebook: { isCore: true } },
     orderBy: orderByName,
     select: {

@@ -1,5 +1,4 @@
-import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import {
@@ -12,7 +11,7 @@ import { readCharacter } from "@/features/character-builder/character-service";
 import styles from "@/features/character-sheet/character-sheet.module.css";
 import { CharacterSheet } from "@/features/character-sheet/character-sheet";
 import { sheetDraftBase, sheetSkillOptions } from "@/features/character-sheet/sheet-service";
-import { auth } from "@/lib/auth";
+import { requireSession } from "@/lib/require-session";
 import { prisma } from "@/lib/prisma";
 
 export default function SheetPage({ params, searchParams }: PageProps<"/personnages/[id]">) {
@@ -30,8 +29,7 @@ export default function SheetPage({ params, searchParams }: PageProps<"/personna
 }
 
 async function SheetContent({ params, searchParams }: PageProps<"/personnages/[id]">) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  const session = await requireSession();
   const { id } = await params;
   const character = await readCharacter(session.user.id, id);
   if (!character) notFound();

@@ -1,10 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft } from "lucide-react";
 
 import {
   loadTrainingOptions,
@@ -14,7 +11,8 @@ import { listCampaigns } from "@/features/campaigns/campaign-service";
 import { readDraft } from "@/features/character-builder/character-service";
 import { CharacterForm } from "@/features/character-builder/components/character-form";
 import styles from "@/features/character-builder/components/character-builder.module.css";
-import { auth } from "@/lib/auth";
+import { MenuLink } from "@/components/menu-link";
+import { requireSession } from "@/lib/require-session";
 import { emptyDraft } from "@/rules-engine/creation/character-schema";
 import { cinzel } from "@/app/fonts";
 
@@ -24,10 +22,7 @@ export default function BuilderPage({ searchParams }: PageProps<"/character-buil
   return (
     <main className={styles.page}>
       <header className={styles.hero}>
-        <Link href="/personnages" className={styles.back}>
-          <ArrowLeft aria-hidden="true" size={16} />
-          Mes personnages
-        </Link>
+        <MenuLink className="mb-[0.15rem] text-[#752c28]" />
         <h1 className={cinzel.className}>Créer un personnage</h1>
       </header>
       <Suspense
@@ -46,8 +41,7 @@ export default function BuilderPage({ searchParams }: PageProps<"/character-buil
 async function BuilderContent({
   searchParams,
 }: Pick<PageProps<"/character-builder">, "searchParams">) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  const session = await requireSession();
   const { draft } = await searchParams;
   if (Array.isArray(draft) || (draft && !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,159}$/.test(draft)))
     notFound();

@@ -1,0 +1,170 @@
+.page {
+  flex: 1;
+  background: linear-gradient(180deg, #332622, var(--background) 85%);
+}
+
+.panorama {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  height: clamp(20rem, 32vw, 34rem);
+  background: #f3e7d0;
+  overflow: hidden;
+}
+
+.landscape {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 70% 55%;
+  mix-blend-mode: multiply;
+}
+
+.panorama::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 10%;
+  aspect-ratio: 1;
+  top: 12%;
+  left: 55%;
+  border-radius: 50%;
+  background: #c33b2d;
+  mix-blend-mode: multiply;
+}
+
+.panorama::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #332622 0%, transparent 28%),
+    linear-gradient(90deg, #f3e7d0a8, transparent 56%);
+}
+
+.panorama h1 {
+  width: min(72rem, 90%);
+  margin: 0 auto 3rem;
+  color: #281e1b;
+  font-size: clamp(1.05rem, 2vw, 2rem);
+  letter-spacing: 0.13em;
+}
+
+.panorama span {
+  display: block;
+  font-size: clamp(3rem, 7.6vw, 8rem);
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  color: #80282b;
+}
+
+.menu {
+  position: relative;
+  width: min(72rem, 92%);
+  margin: -3rem auto 3rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.1rem;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: clamp(0.75rem, 1.5vw, 1.5rem);
+  padding: clamp(1.25rem, 2.2vw, 2rem);
+  border: 1px solid #e2bf834d;
+  border-radius: 0.75rem;
+  background: linear-gradient(115deg, #332b29, var(--card) 65%);
+  box-shadow: 0 8px 24px #10090740;
+}
+
+.entry h2 {
+  font: 600 clamp(1.3rem, 2vw, 1.7rem) / 1.2 var(--font-serif);
+  color: var(--primary);
+}
+
+.entry p {
+  margin-top: 0.45rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+.seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(3.5rem, 5vw, 5rem);
+  aspect-ratio: 1;
+  color: var(--primary);
+}
+
+.seal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ce6755;
+  mask: url("/anneau-encre.svg") center / contain no-repeat;
+}
+
+.arrow {
+  color: var(--primary);
+}
+
+.entry:is(:hover, :focus-visible) {
+  border-color: var(--primary);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrow {
+    transition: translate 180ms ease;
+  }
+
+  .entry:is(:hover, :focus-visible) .arrow {
+    translate: 4px;
+  }
+}
+
+@media (max-width: 52rem) {
+  .menu {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .panorama {
+    height: clamp(15rem, 42vw, 19rem);
+  }
+
+  .landscape {
+    object-position: 80% center;
+  }
+
+  .panorama::before {
+    width: 13%;
+    left: 52%;
+  }
+
+  .panorama h1 {
+    font-size: clamp(0.8rem, 3vw, 1.25rem);
+    text-shadow: 0 0 8px #f3e7d0;
+  }
+
+  .panorama span {
+    font-size: 9vw;
+  }
+
+  .entry {
+    padding: 1rem;
+  }
+
+  .seal {
+    width: 2.75rem;
+  }
+
+  .seal svg {
+    width: 1.25rem;
+  }
+}

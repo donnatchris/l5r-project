@@ -1,5 +1,9 @@
 "use client";
 
+import type {
+  CampaignOptions,
+  TraitAcquisition,
+} from "@/rules-engine/progression/trait-acquisition";
 import type { KihoChoice } from "@/rules-engine/kihos";
 import { type TattooAction, type TattooChoice } from "@/rules-engine/tattoos";
 import { ArrowRight, Pencil, Save, X } from "lucide-react";
@@ -247,6 +251,28 @@ export function useSheetEditor(
       leaving.current = false;
       return change({ ...current.draft, kihos }, "Vérifiez les kiho sélectionnés.", current);
     },
+    addTrait: (campaign: CampaignOptions, acquisition: TraitAcquisition) => {
+      if (!editing || saving.current) return ["Édition indisponible."];
+      const draft = sheetDraftSchema.safeParse({
+        ...editing.draft,
+        acquisitions: [...(editing.draft.acquisitions ?? []), acquisition],
+      });
+      if (!draft.success) return ["Vérifiez les données de l’acquisition."];
+      const base = { ...editing.base, campaign };
+      const preview = previewSheetDraft(base, draft.data);
+      if (preview.error !== undefined) return [preview.error];
+      setEditing({ ...editing, base, draft: draft.data, preview });
+      return [];
+    },
+    removeTrait: (index: number) =>
+      editing &&
+      change(
+        {
+          ...editing.draft,
+          acquisitions: editing.draft.acquisitions?.filter((_, i) => i !== index),
+        },
+        "Impossible de retirer l’acquisition.",
+      ),
     freeAdditions: editing?.draft.freeAdditions ?? [],
     addFree: ({ kind, id, slug, name, cost }: FreeAddition) => {
       const current = editing ?? initial;

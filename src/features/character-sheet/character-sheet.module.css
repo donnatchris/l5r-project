@@ -351,7 +351,7 @@
 .schoolLine + .schoolLine {
   margin-top: 0.2em;
 }
-.schoolLine button {
+.schoolLine button:not(:first-child) {
   color: var(--clan-ink);
   white-space: nowrap;
   font-size: 0.9em;
@@ -663,6 +663,22 @@
 .combatHeading h2 {
   flex: 1 0 10rem;
   margin: 0;
+}
+
+.combatReference {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--clan-ink);
+  border-radius: 50%;
+  color: var(--clan-ink);
+  cursor: pointer;
+}
+
+.combatReference:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--clan-ink);
+  color: white;
 }
 
 .initiative {

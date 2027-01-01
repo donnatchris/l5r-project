@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CircleUserRound, LogOut, Menu, Users } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
 import { SheetLink, useSheetNavigation } from "@/features/character-sheet/sheet-navigation";
 import { authClient } from "@/lib/auth-client";
 import { FiveRings } from "../five-rings";
+import { destinations } from "./destinations";
 
 const actionClassName =
   "size-11 rounded-full border-primary/25 bg-card/45 text-primary shadow-sm transition-colors hover:border-primary/55 hover:bg-primary/15 hover:text-primary aria-expanded:border-primary/55 aria-expanded:bg-primary/15 aria-expanded:text-primary dark:hover:bg-primary/15 motion-reduce:transition-none";
@@ -42,8 +43,8 @@ export function Navbar() {
         className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:px-8"
       >
         <SheetLink
-          href="/personnages"
-          aria-label="La Légende des Cinq Anneaux – Mes personnages"
+          href="/accueil"
+          aria-label="La Légende des Cinq Anneaux – Accueil"
           className="mr-auto flex items-center gap-3 rounded-lg text-primary outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
         >
           <FiveRings className="w-12" />
@@ -74,23 +75,18 @@ export function Navbar() {
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            className="w-52 rounded-xl bg-popover/90 ring-primary/20 backdrop-blur-xl"
+            className="w-64 rounded-xl bg-popover/90 ring-primary/20 backdrop-blur-xl"
           >
-            <DropdownMenuItem
-              render={<SheetLink href="/personnages" />}
-              className="h-10 gap-3 px-3"
-            >
-              <Users aria-hidden="true" />
-              Mes personnages
-            </DropdownMenuItem>
-            <DropdownMenuItem render={<SheetLink href="/catalogue" />} className="h-10 gap-3 px-3">
-              <BookOpen aria-hidden="true" />
-              Catalogue
-            </DropdownMenuItem>
-            <DropdownMenuItem render={<SheetLink href="/mon-compte" />} className="h-10 gap-3 px-3">
-              <CircleUserRound aria-hidden="true" />
-              Mon compte
-            </DropdownMenuItem>
+            {destinations.map(({ href, label, icon: Icon }) => (
+              <DropdownMenuItem
+                key={href}
+                render={<SheetLink href={href} />}
+                className="h-10 gap-3 px-3"
+              >
+                <Icon aria-hidden="true" />
+                {label}
+              </DropdownMenuItem>
+            ))}
           </DropdownMenuContent>
         </DropdownMenu>
       </nav>
