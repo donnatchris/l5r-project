@@ -166,7 +166,8 @@
   border-color: currentColor;
   background: #e3c28a0a;
 }
-.steps span {
+.steps span,
+.stepNumber {
   position: relative;
   grid-row: span 2;
   width: 2.6rem;
@@ -175,7 +176,8 @@
   place-items: center;
   font-family: var(--font-geist-mono), monospace;
 }
-.steps span::before {
+.steps span::before,
+.stepNumber::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -339,7 +341,8 @@
     padding: 0.75rem 0;
     text-align: center;
   }
-  .steps span {
+  .steps span,
+  .stepNumber {
     width: 2rem;
   }
   .steps small {

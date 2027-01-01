@@ -9,6 +9,7 @@ import {
 } from "@/features/character-builder/catalog-service";
 import { listCampaigns } from "@/features/campaigns/campaign-service";
 import { readDraft } from "@/features/character-builder/character-service";
+import { CreationGuide } from "@/features/character-builder/components/creation-guide";
 import { CharacterForm } from "@/features/character-builder/components/character-form";
 import styles from "@/features/character-builder/components/character-builder.module.css";
 import { MenuLink } from "@/components/menu-link";
@@ -28,7 +29,7 @@ export default function BuilderPage({ searchParams }: PageProps<"/character-buil
       <Suspense
         fallback={
           <p role="status" className={styles.notice}>
-            Chargement du catalogue…
+            Chargement…
           </p>
         }
       >
@@ -42,9 +43,11 @@ async function BuilderContent({
   searchParams,
 }: Pick<PageProps<"/character-builder">, "searchParams">) {
   const session = await requireSession();
-  const { draft } = await searchParams;
+  const { draft, start } = await searchParams;
   if (Array.isArray(draft) || (draft && !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,159}$/.test(draft)))
     notFound();
+  if (!draft && start !== "1") return <CreationGuide />;
+
   const [origins, stored, campaigns] = await Promise.all([
     loadOriginCatalog(),
     draft ? readDraft(session.user.id, draft) : null,
