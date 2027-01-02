@@ -120,7 +120,6 @@
   font-size: 0.875rem;
 }
 
-.backLink,
 .actionButton {
   display: inline-flex;
   min-height: 2.75rem;
@@ -128,18 +127,8 @@
   gap: 0.5rem;
 }
 
-.backLink svg,
 .actionButton svg {
   flex: none;
-}
-
-.backLink {
-  min-height: 2rem;
-}
-
-.backLink:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
 }
 
 .actionButton {
@@ -417,6 +406,59 @@
   font-weight: 600;
   line-height: 1.25;
 }
+
+.tabList {
+  display: flex;
+  container-type: inline-size;
+  background: var(--action-paper);
+}
+
+.tab {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.65rem 0.75rem;
+  color: var(--clan-ink);
+  font-size: clamp(0.875rem, 1.2vw, 1rem);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@container (max-width: 68rem) {
+  .tab {
+    flex: 1 1 0;
+    padding-inline: 0;
+  }
+
+  .tab span {
+    display: none;
+  }
+}
+
+.tab:hover {
+  background: var(--clan-wash);
+}
+
+.tab[aria-selected="true"] {
+  color: white;
+  background: var(--clan-ink);
+  box-shadow: inset 0 -3px var(--gold);
+}
+
+.page .tab:focus-visible {
+  outline-offset: -5px;
+}
+
+@media screen {
+  .folio[inert] {
+    display: none;
+  }
+}
+
 .folio {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1066,7 +1108,7 @@
 }
 
 .entry small,
-.sources small {
+.ledgerSection[data-sources] small {
   display: block;
   color: var(--muted-ink);
   font-size: 0.78rem;
@@ -1134,16 +1176,49 @@
   font-weight: 650;
 }
 
+.slotPanel {
+  margin-block-end: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.slotPanel header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 650;
+}
+
+.slotPanel .sectionActions {
+  margin: 0;
+}
+
+.slotGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+  margin-block-start: 0.6rem;
+}
+
+.slotGrid > div {
+  min-width: 0;
+  padding: 0.5rem 0.65rem;
+  border-block-start: 2px solid var(--element-color);
+  background: color-mix(in srgb, var(--element-color) 4%, var(--paper));
+}
+
 .spellSlots {
   min-width: 0;
-  margin-block-start: 0.6rem;
-  padding-block-end: 0.35rem;
   color: var(--muted-ink);
   font-size: 0.8rem;
 }
 
 .spellSlots legend {
   padding: 0;
+  color: var(--element-color);
   font-weight: 650;
 }
 
@@ -1210,11 +1285,18 @@
   padding-block: 0;
 }
 
-.spellRow .entry {
+.spellPopup {
+  width: min(37.5rem, var(--available-width));
+}
+
+.spellName {
+  cursor: pointer;
+  text-align: start;
+  padding-block: 0.6rem;
   overflow-wrap: anywhere;
 }
 
-.spellRow > :is(span, button) {
+.spellRow > :is(span, .roll) {
   justify-self: end;
   white-space: nowrap;
 }
@@ -1322,7 +1404,7 @@
   color: var(--muted-ink);
 }
 
-.sources ul {
+.ledgerSection[data-sources] ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: 1rem;
@@ -1409,8 +1491,7 @@
   .editToolbar {
     display: contents;
   }
-  .toolbar .actionButton,
-  .toolbar .backLink {
+  .toolbar .actionButton {
     justify-content: center;
     min-width: 2.5rem;
     min-height: 2.5rem;
@@ -1638,10 +1719,6 @@
   display: none;
 }
 
-.writeInRows {
-  display: none;
-}
-
 @page characterSheet:first {
   margin-top: 11mm;
 
@@ -1764,6 +1841,15 @@
     background: white;
   }
 
+  .tabList,
+  .folio:not(:has(.ledgerSection:not([data-empty], [data-sources]))) {
+    display: none;
+  }
+
+  .folio ~ .folio {
+    break-before: page;
+  }
+
   .folio {
     display: block;
     padding-block: 0.45cm;
@@ -1836,16 +1922,6 @@
     min-width: 23mm;
   }
 
-  .writeInRows {
-    display: table-row-group;
-    break-inside: avoid;
-  }
-
-  .writeInRows td {
-    height: 6mm;
-    border-inline: 0.5pt solid #bbb;
-  }
-
   .skillTable .roll {
     min-height: var(--skill-line);
   }
@@ -1867,6 +1943,7 @@
     padding-block: 0.3rem;
   }
 
+  .spellName,
   .spellRow > span,
   .spellRow > .roll {
     margin: 0;
@@ -1875,24 +1952,13 @@
   }
 
   .spellElement h3,
-  .spellLevel h4,
-  .spellSlots {
+  .spellLevel h4 {
     break-after: avoid;
   }
 
   .entry summary svg,
-  .spellSlots,
-  .spellElement:not(:has(.spellRow)),
-  .spellRow .entryText,
-  .spellUnclassified .entryText {
+  .slotPanel {
     display: none;
-  }
-
-  .combat,
-  .trainingColumns,
-  .spellSummary,
-  .equipment {
-    break-after: page;
   }
 
   .printSlots,
@@ -1935,10 +2001,6 @@
     color: var(--clan-ink);
   }
 
-  .spellTexts {
-    break-before: page;
-  }
-
   .spellTexts h3 {
     margin-block-start: 3mm;
     break-after: avoid;
@@ -1973,12 +2035,10 @@
     background: transparent;
   }
 
-  .traitsBlock:not(:has(.referenceLedger)),
-  .trainingColumns:not(:has(.referenceLedger)),
-  :is(.traitColumns, .trainingColumns) > .ledgerSection:not(:has(.referenceLedger)),
-  .spellSummary:not(:has(.spellTexts)),
-  .emptyNotes,
-  .ledgerSection:has(.questions):not(:has([data-answered="true"])),
+  .ledgerSection[data-sources],
+  .ledgerSection[data-empty],
+  .traitsBlock:not(:has(.ledgerSection:not([data-empty]))),
+  .trainingColumns:not(:has(.ledgerSection:not([data-empty]))),
   .questions > [data-answered="false"] {
     display: none;
   }
@@ -2007,7 +2067,6 @@
     gap: 0.35cm 0.75cm;
   }
 
-  .sources,
   .entryText small {
     display: none;
   }

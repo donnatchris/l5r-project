@@ -121,6 +121,11 @@ const topics = {
     description:
       "Une compétence mesure votre entraînement dans un domaine, du rang 1 au rang 10. La fiche indique le Trait habituel, mais le MJ peut en choisir un autre selon la situation.",
   },
+  equipment: {
+    title: "Équipement et ressources",
+    description:
+      "Le daimyō fournit généralement au samouraï ce dont il a besoin pour son service, des armes à l’armure en passant par le nécessaire de voyage. Il lui verse aussi une allocation pour ses achats personnels.",
+  },
   armorTn: {
     title: "ND d’armure",
     description:
@@ -160,6 +165,11 @@ const topics = {
     title: "Katas",
     description:
       "Un kata est un enchaînement de postures et de mouvements de combat. Un bushi peut l’apprendre si son école y a accès et si son Anneau atteint le niveau de maîtrise requis.",
+  },
+  tattoo: {
+    title: "Tatouages Togashi",
+    description:
+      "Les tatouages mystiques de l’Ordre Togashi confèrent chacun un pouvoir. Aux rangs d’école 1, 3 et 5, le moine choisit deux nouveaux tatouages.",
   },
   kiho: {
     title: "Kihō",
@@ -215,6 +225,15 @@ export function SheetHelp({
           <strong>Traits associés.</strong> {help.traits}. Le rang de l’Anneau est égal au plus
           faible des deux rangs de Trait.
         </p>
+      )}
+      {topic === "equipment" && (
+        <>
+          <p>
+            Mieux vaut acheter une arme ou une armure supplémentaire avec discrétion. Certains
+            seigneurs pourraient y voir un reproche sur la qualité de leur équipement.
+          </p>
+          <p className="mt-3 border-t pt-2 text-xs">Livre de base, 4e édition, p. 198.</p>
+        </>
       )}
       {topic === "VOID" && (
         <p>
@@ -570,6 +589,21 @@ export function SheetHelp({
           <p className="mt-3 border-t pt-2 text-xs">Livre de base, 4e édition, p. 259.</p>
         </>
       )}
+      {topic === "tattoo" && (
+        <>
+          <h3 className="mt-3 border-t pt-2 font-semibold">Activation et durée</h3>
+          <p>
+            Le tatouage doit être à découvert. Sauf indication contraire, son activation est
+            une action gratuite et ses effets durent deux fois votre rang de maîtrise en rounds.
+            Un seul tatouage peut être actif à la fois, sauf exception.
+          </p>
+          <p>
+            Par exemple, tant que le <strong>Crabe</strong> est actif, vous gagnez une Réduction
+            égale à votre Anneau de Terre.
+          </p>
+          <p className="mt-3 border-t pt-2 text-xs">Livre de base, 4e édition, p. 114–116.</p>
+        </>
+      )}
       {topic === "kiho" && (
         <>
           <h3 className="mt-3 border-t pt-2 font-semibold">Quels kihō choisir ?</h3>
@@ -692,18 +726,27 @@ export function SheetHelp({
 
 export function SheetPopover({
   triggerClassName = styles.skillTrigger,
+  popupClassName = "",
+  modal = false,
   label,
   title,
   children,
 }: {
   triggerClassName?: string;
+  popupClassName?: string;
+  modal?: boolean;
   label: ReactNode;
   title: string;
   children: ReactNode;
 }) {
   return (
-    <Popover.Root>
-      <Popover.Trigger className={triggerClassName} openOnHover delay={180} closeDelay={120}>
+    <Popover.Root modal={modal}>
+      <Popover.Trigger
+        className={triggerClassName}
+        openOnHover={!modal}
+        delay={180}
+        closeDelay={120}
+      >
         {label}
       </Popover.Trigger>
       <Popover.Portal>
@@ -714,9 +757,10 @@ export function SheetPopover({
           sideOffset={8}
           collisionPadding={12}
         >
-          <Popover.Popup className={styles.skillPopup}>
+          <Popover.Popup className={`${styles.skillPopup} ${popupClassName}`}>
             <Popover.Title className={cinzel.className}>{title}</Popover.Title>
             {children}
+            {modal && <Popover.Close className="sr-only focus:not-sr-only">Fermer</Popover.Close>}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

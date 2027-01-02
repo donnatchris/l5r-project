@@ -7,6 +7,8 @@ import { SheetHelp } from "./sheet-help";
 import styles from "./character-sheet.module.css";
 
 type SheetSectionProps = {
+  empty?: boolean;
+  sources?: boolean;
   id?: string;
   title: string;
   topic?: ComponentProps<typeof SheetHelp>["topic"];
@@ -14,13 +16,26 @@ type SheetSectionProps = {
   children: ReactNode;
 };
 
-export function SheetSection({ id, title, topic, className = "", children }: SheetSectionProps) {
+export function SheetSection({
+  id,
+  title,
+  topic,
+  empty = false,
+  sources = false,
+  className = "",
+  children,
+}: SheetSectionProps) {
   const generatedId = useId();
   const headingId = id ?? generatedId;
   const [expanded, setExpanded] = useState(true);
 
   return (
-    <section aria-labelledby={headingId} className={`${styles.ledgerSection} ${className}`}>
+    <section
+      aria-labelledby={headingId}
+      className={`${styles.ledgerSection} ${className}`}
+      data-empty={empty || undefined}
+      data-sources={sources || undefined}
+    >
       <h2 className={`${cinzel.className} ${styles.sectionHeading}`}>
         <button
           id={headingId}

@@ -177,7 +177,7 @@ export function SpellSlots({
 
   return (
     <fieldset className={styles.spellSlots} disabled={disabled || pending}>
-      <legend>Emplacements de sorts</legend>
+      <legend>{ringLabels[ring]}</legend>
       <div className={styles.spellSlotControls}>
         <span aria-live="polite">
           {capacity === null

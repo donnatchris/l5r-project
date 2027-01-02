@@ -1,6 +1,7 @@
 "use client";
 
 import { perceptionBonus, spellCombatBonuses } from "@/rules-engine/combat-actions";
+import { SheetTabs } from "./sheet-tabs";
 import { SheetSection } from "./sheet-section";
 import { SheetHelp, SheetPopover } from "./sheet-help";
 import { skillCategories } from "@/features/skill-categories";
@@ -11,10 +12,9 @@ import { InitiativePanel } from "./initiative-panel";
 import { CombatReferences } from "./combat-reference";
 import { HealthPanel, SheetSettings } from "./health-panel";
 import { remainingCreationChoices } from "./creation-reminder";
-import { compareSpells } from "./spell-order";
+import { compareSpells, orderSpellElements } from "./spell-order";
 import { Popover } from "@base-ui/react/popover";
 import {
-	ArrowLeft,
 	Award,
 	Crown,
 	Dices,
@@ -62,7 +62,6 @@ import {
 import { changeVoidPointsAction, spendSpellCastAction } from "./actions";
 import { AdjustmentInput, EmphasisControl, ResetSpellSlots, SpellSlots, spellSlotPositions, Stepper, VoidPoints } from "./edit-controls";
 import { SheetCreationDialog, SheetEditToolbar, useSheetEditor } from "./sheet-editor";
-import { SheetLink } from "./sheet-navigation";
 import type { StepTarget } from "./schemas";
 import styles from "./character-sheet.module.css";
 import { RankSpellPicker } from "./rank-spell-picker";
@@ -303,10 +302,6 @@ export function CharacterSheet({
 			{afterCreation && <SheetCreationDialog />}
 			<div className={styles.toolbar}>
 				<MenuLink />
-				<SheetLink href="/personnages" className={styles.backLink} title="Mes personnages">
-					<ArrowLeft size={16} aria-hidden="true" />
-					<span className={styles.toolbarText}>Mes personnages</span>
-				</SheetLink>
 				<div className={styles.toolbarActions}>
 					<DiceRoller
 						custom
@@ -442,310 +437,333 @@ export function CharacterSheet({
 					)}
 				</header>
 
-				<dl className={styles.stats}>
-					{socialStats.map(({ label, score, icon: Icon }) => (
-						<div key={score}>
-							<dt>
-								<Icon aria-hidden="true" />
-								<SheetHelp topic={score}>{label}</SheetHelp>
-							</dt>
-							<dd>
-								{social[score] === null ? "—" : socialScoreFormat.format(social[score] / 10)}
+				<SheetTabs
+					stats={
+						<dl className={styles.stats}>
+							{socialStats.map(({ label, score, icon: Icon }) => (
+								<div key={score}>
+									<dt>
+										<Icon aria-hidden="true" />
+										<SheetHelp topic={score}>{label}</SheetHelp>
+									</dt>
+									<dd>
+										{social[score] === null ? "—" : socialScoreFormat.format(social[score] / 10)}
+										{editor.active && (
+											<AdjustmentInput
+												label={label}
+												adjust={(points) => editor.adjustPoints(score, points)}
+												disabled={editor.pending}
+											/>
+										)}
+									</dd>
+								</div>
+							))}
+							{summary && (
+								<div>
+									<dt>
+										<ScrollText aria-hidden="true" />
+										<SheetHelp topic="insight">Réputation</SheetHelp>
+									</dt>
+									<dd>{summary.insight}</dd>
+								</div>
+							)}
+							<div>
+								<dt>
+									<Swords aria-hidden="true" />
+									<SheetHelp topic="spentXp">XP dépensés</SheetHelp>
+								</dt>
+								<dd>{preview?.spentXp ?? character.spentXp ?? "—"}</dd>
+							</div>
+							<div>
+								<dt>
+									<Sparkles aria-hidden="true" />
+									<SheetHelp topic="remainingXp">XP restants</SheetHelp>
+								</dt>
+								<dd className={remainingXp < 0 ? styles.negativeXp : undefined}>
+									{remainingXp}
+									{editor.active && (
+										<AdjustmentInput
+											label="XP restants"
+											unit="XP"
+											adjust={(points) => editor.adjustPoints("xp", points)}
+											disabled={editor.pending}
+										/>
+									)}
+								</dd>
+							</div>
+						</dl>
+					}
+					characteristics={
+						<>
+							{character.weaknesses.length > 0 && (
+								<p className={styles.ledgerNote}>
+									Faiblesse ·{" "}
+									{character.weaknesses
+										.map(
+											(attribute) =>
+												`${attributeLabels[attribute]} ${summary?.attributes[attribute] ?? "—"} → ${effectiveAttributes[attribute] ?? "—"} pour les jets concernés`,
+										)
+										.join(" · ")}
+								</p>
+							)}
+							{summary ? (
+								<RingPanel
+									perception={perception}
+									id={id}
+									summary={summary}
+									effectiveAttributes={effectiveAttributes}
+									voidPoints={character.voidPoints}
+									stepFor={stepFor}
+									disabled={editor.pending}
+								/>
+							) : (
+								<SheetSection id="sheet-rings" title="Anneaux et Traits" topic="rings" empty>
+									<p className={styles.muted}>Anneaux et traits non renseignés.</p>
+								</SheetSection>
+							)}
+
+							<SheetSection id="sheet-skills" title="Compétences" empty={!summary?.skills.length} topic="skills">
+								{!summary?.skills.length && (
+									<p className={`${styles.muted} print:hidden`}>Aucune compétence acquise.</p>
+								)}
+								{!!summary?.skills.length && <SkillTable
+									perception={perception}
+									skills={summary.skills}
+									trained={trained}
+									armor={equipment.summary.armor}
+									mounted={equipment.mounted}
+									voidRank={summary.rings.VOID}
+									effectiveAttributes={effectiveAttributes}
+									references={references.skills}
+									stepFor={stepFor}
+									editor={editor}
+								/>}
 								{editor.active && (
-									<AdjustmentInput
-										label={label}
-										adjust={(points) => editor.adjustPoints(score, points)}
+									<div className={styles.sectionActions}>
+										{skillOptions.length ? (
+											<AcquisitionPicker
+												title="Acheter une compétence"
+												hint={`${remainingXp} XP disponibles`}
+												confirm="Acheter au rang 1"
+												options={skillOptions}
+												pending={editor.pending}
+												acquire={({ id }) => editor.buySkill(id)}
+											/>
+										) : (
+											<p>Toutes les compétences du catalogue sont acquises.</p>
+										)}
+									</div>
+								)}
+							</SheetSection>
+						</>
+					}
+					abilities={
+						<>
+							<div className={styles.traitsBlock}>
+								<div className={styles.traitColumns}>
+									<SheetSection title="Avantages" empty={!advantages.length} topic="advantage">
+										{advantages.length ? (
+											<EntryList entries={advantages} />
+										) : (
+											<p className={styles.muted}>Aucun avantage acquis.</p>
+										)}
+									</SheetSection>
+									<SheetSection title="Désavantages" empty={!disadvantages.length} topic="disadvantage">
+										{disadvantages.length ? (
+											<EntryList entries={disadvantages} />
+										) : (
+											<p className={styles.muted}>Aucun désavantage acquis.</p>
+										)}
+										{disadvantageCredit < listedCredit && (
+											<p className={styles.ledgerNote}>
+												{disadvantageCredit} XP crédités à la création après application du plafond.
+											</p>
+										)}
+									</SheetSection>
+								</div>
+								{editor.active && (
+									<div className={styles.sectionActions}>
+										<TraitPicker id={id} editor={editor} />
+									</div>
+								)}
+							</div>
+
+							{editor.freeAdditions.length > 0 && (
+								<div className={`${styles.sectionActions} flex flex-wrap gap-2`}>
+									{editor.freeAdditions.map(item => (
+										<button type="button" key={item.kind + item.id} className={styles.actionButton}
+											disabled={editor.pending} onClick={() => editor.removeFree(item)}>
+											Retirer « {item.name} » du brouillon · {item.cost} XP
+										</button>
+									))}
+								</div>
+							)}
+							<div className={styles.trainingColumns}>
+								<SheetSection title="Techniques" empty={!techniques.length} topic="technique">
+									{techniques.length ? (
+										<EntryList entries={techniques} />
+									) : (
+										<p className={styles.muted}>Aucune technique acquise.</p>
+									)}
+									<TechniquePicker editor={editor} rank={summary?.insightRank ?? 1} />
+								</SheetSection>
+								<SheetSection title="Katas" empty={!katas.length} topic="kata">
+									{katas.length ? (
+										<EntryList entries={katas} />
+									) : (
+										<p className={styles.muted}>Aucun kata acquis.</p>
+									)}
+									{editor.active && base.katas && (
+										<KataPicker editor={editor} schoolId={base.katas.access.schoolId} remainingXp={remainingXp} />
+									)}
+								</SheetSection>
+							</div>
+						</>
+					}
+					combat={
+						summary ? (
+							<SheetSection id="sheet-combat" title="Combat" topic="combat" className={styles.combat}>
+								<div className={styles.combatHeading}>
+									<CombatReferences />
+									{(effectiveAttributes.REFLEXES ?? 0) > 0 ? (
+										<InitiativePanel
+											id={id}
+											currentInitiative={character.currentInitiative}
+											reflexes={effectiveAttributes.REFLEXES ?? 0}
+											insightRank={summary.insightRank}
+											voidRing={summary.rings.VOID}
+											traits={base.traits}
+											skills={trained}
+											techniqueIds={[
+												...character.startingTechniqueIds,
+												...(editor.techniques?.learned ?? character.techniqueTraining.learned).map(({ id }) => id),
+											]}
+											kataIds={[...character.kataIds, ...(preview?.katas ?? []).map(({ id }) => id)]}
+										/>
+									) : null}
+								</div>
+								<DefensePanel equipment={equipment} />
+								<AttackTable equipment={equipment} catalog={equipmentCatalog} cast={(sourceId) => {
+									const spell = character.spells.find(s => s.id === sourceId);
+									const element = spell?.rings[0];
+									return spell && element ? (
+										<span className="inline-flex flex-wrap items-center gap-1">
+											<small>{ringLabels[element]} · ND {getSpellTargetNumber(spell.masteryLevel)}</small>
+											<CastButton spell={spell} element={element} {...casting.roll(spell, element)} />
+										</span>
+									) : null;
+								}} />
+								{summary.rings.EARTH && summary.attributes.STAMINA !== undefined && (
+									<HealthPanel
+										id={id}
+										earth={summary.rings.EARTH}
+										stamina={summary.attributes.STAMINA}
+										insightRank={summary.insightRank}
+										traits={character.traitSlugs}
+										wounds={character.wounds}
+										override={character.woundMultiplier}
+										campaign={character.campaign?.woundMultiplier}
 										disabled={editor.pending}
 									/>
 								)}
-							</dd>
-						</div>
-					))}
-					{summary && (
-						<div>
-							<dt>
-								<ScrollText aria-hidden="true" />
-								<SheetHelp topic="insight">Réputation</SheetHelp>
-							</dt>
-							<dd>{summary.insight}</dd>
-						</div>
-					)}
-					<div>
-						<dt>
-							<Swords aria-hidden="true" />
-							<SheetHelp topic="spentXp">XP dépensés</SheetHelp>
-						</dt>
-						<dd>{preview?.spentXp ?? character.spentXp ?? "—"}</dd>
-					</div>
-					<div>
-						<dt>
-							<Sparkles aria-hidden="true" />
-							<SheetHelp topic="remainingXp">XP restants</SheetHelp>
-						</dt>
-						<dd className={remainingXp < 0 ? styles.negativeXp : undefined}>
-							{remainingXp}
-							{editor.active && (
-								<AdjustmentInput
-									label="XP restants"
-									unit="XP"
-									adjust={(points) => editor.adjustPoints("xp", points)}
-									disabled={editor.pending}
-								/>
-							)}
-						</dd>
-					</div>
-				</dl>
-
-				<div className={styles.folio}>
-					{character.weaknesses.length > 0 && (
-						<p className={styles.ledgerNote}>
-							Faiblesse ·{" "}
-							{character.weaknesses
-								.map(
-									(attribute) =>
-										`${attributeLabels[attribute]} ${summary?.attributes[attribute] ?? "—"} → ${effectiveAttributes[attribute] ?? "—"} pour les jets concernés`,
-								)
-								.join(" · ")}
-						</p>
-					)}
-					{summary && (
-						<RingPanel
-							perception={perception}
-							id={id}
-							summary={summary}
-							effectiveAttributes={effectiveAttributes}
-							voidPoints={character.voidPoints}
-							stepFor={stepFor}
-							disabled={editor.pending}
-						/>
-					)}
-
-					{summary && (
-						<SheetSection id="sheet-skills" title="Compétences" topic="skills">
-							{!summary.skills.length && (
-								<p className={`${styles.muted} print:hidden`}>Aucune compétence acquise.</p>
-							)}
-							<SkillTable
-								perception={perception}
-								skills={summary.skills}
-								trained={trained}
-								armor={equipment.summary.armor}
-								mounted={equipment.mounted}
-								voidRank={summary.rings.VOID}
-								effectiveAttributes={effectiveAttributes}
-								references={references.skills}
-								stepFor={stepFor}
-								editor={editor}
-							/>
-							{editor.active && (
-								<div className={styles.sectionActions}>
-									{skillOptions.length ? (
-										<AcquisitionPicker
-											title="Acheter une compétence"
-											hint={`${remainingXp} XP disponibles`}
-											confirm="Acheter au rang 1"
-											options={skillOptions}
-											pending={editor.pending}
-											acquire={({ id }) => editor.buySkill(id)}
-										/>
-									) : (
-										<p>Toutes les compétences du catalogue sont acquises.</p>
-									)}
-								</div>
-							)}
-						</SheetSection>
-					)}
-
-					{summary && (
-						<SheetSection id="sheet-combat" title="Combat" topic="combat" className={styles.combat}>
-							<div className={styles.combatHeading}>
-								<CombatReferences />
-								{(effectiveAttributes.REFLEXES ?? 0) > 0 ? (
-									<InitiativePanel
-										id={id}
-										currentInitiative={character.currentInitiative}
-										reflexes={effectiveAttributes.REFLEXES ?? 0}
-										insightRank={summary.insightRank}
-										voidRing={summary.rings.VOID}
-										traits={base.traits}
-										skills={trained}
-										techniqueIds={[
-											...character.startingTechniqueIds,
-											...(editor.techniques?.learned ?? character.techniqueTraining.learned).map(({ id }) => id),
-										]}
-										kataIds={[...character.kataIds, ...(preview?.katas ?? []).map(({ id }) => id)]}
-									/>
-								) : null}
-							</div>
-							<DefensePanel equipment={equipment} />
-							<AttackTable equipment={equipment} catalog={equipmentCatalog} cast={(sourceId) => {
-								const spell = character.spells.find(s => s.id === sourceId);
-								const element = spell?.rings[0];
-								return spell && element ? (
-									<span className="inline-flex flex-wrap items-center gap-1">
-										<small>{ringLabels[element]} · ND {getSpellTargetNumber(spell.masteryLevel)}</small>
-										<CastButton spell={spell} element={element} {...casting.roll(spell, element)} />
-									</span>
-								) : null;
-							}} />
-							{summary.rings.EARTH && summary.attributes.STAMINA !== undefined && (
-								<HealthPanel
-									id={id}
-									earth={summary.rings.EARTH}
-									stamina={summary.attributes.STAMINA}
-									insightRank={summary.insightRank}
-									traits={character.traitSlugs}
-									wounds={character.wounds}
-									override={character.woundMultiplier}
-									campaign={character.campaign?.woundMultiplier}
-									disabled={editor.pending}
-								/>
-							)}
-						</SheetSection>
-					)}
-
-					<SheetSection title="Équipement et ressources" className={styles.equipment}>
-						<EquipmentPanel id={id} equipment={equipment} catalog={equipmentCatalog}
-							disabled={editor.pending} />
-						{resources.length > 0 && <ul className={styles.ledger}>
-							{resources.map(({ name, amount }) => (
-								<li key={name}><span>{name}</span><span className={styles.quantity}>{amount}</span></li>
-							))}
-						</ul>}
-					</SheetSection>
-
-					<div className={styles.traitsBlock}>
-						<div className={styles.traitColumns}>
-							<SheetSection title="Avantages" topic="advantage">
-								{advantages.length ? (
-									<EntryList entries={advantages} />
-								) : (
-									<p className={styles.muted}>Aucun avantage acquis.</p>
-								)}
 							</SheetSection>
-							<SheetSection title="Désavantages" topic="disadvantage">
-								{disadvantages.length ? (
-									<EntryList entries={disadvantages} />
-								) : (
-									<p className={styles.muted}>Aucun désavantage acquis.</p>
-								)}
-								{disadvantageCredit < listedCredit && (
-									<p className={styles.ledgerNote}>
-										{disadvantageCredit} XP crédités à la création après application du plafond.
-									</p>
-								)}
-							</SheetSection>
-						</div>
-						{editor.active && (
-							<div className={styles.sectionActions}>
-								<TraitPicker id={id} editor={editor} />
-							</div>
-						)}
-					</div>
-
-					{editor.freeAdditions.length > 0 && (
-						<div className={`${styles.sectionActions} flex flex-wrap gap-2`}>
-							{editor.freeAdditions.map(item => (
-								<button type="button" key={item.kind + item.id} className={styles.actionButton}
-									disabled={editor.pending} onClick={() => editor.removeFree(item)}>
-									Retirer « {item.name} » du brouillon · {item.cost} XP
-								</button>
-							))}
-						</div>
-					)}
-					<div className={styles.trainingColumns}>
-						<SheetSection title="Techniques" topic="technique">
-							{techniques.length ? (
-								<EntryList entries={techniques} />
-							) : (
-								<p className={styles.muted}>Aucune technique acquise.</p>
-							)}
-							<TechniquePicker editor={editor} rank={summary?.insightRank ?? 1} />
-						</SheetSection>
-						<SheetSection title="Katas" topic="kata">
-							{katas.length ? (
-								<EntryList entries={katas} />
-							) : (
-								<p className={styles.muted}>Aucun kata acquis.</p>
-							)}
-							{editor.active && base.katas && (
-								<KataPicker editor={editor} schoolId={base.katas.access.schoolId} remainingXp={remainingXp} />
-							)}
-						</SheetSection>
-					</div>
-
-					{editor.tattoos && (editor.tattoos.groups.length > 0 || editor.tattoos.acquired.length > 0 || editor.tattoos.incomplete) && (
-						<SheetSection title="Tatouages">
-							<TattooList editor={editor} plan={editor.tattoos} alert={!!summary?.rings.EARTH && phoenixThreshold(
-								summary.rings.EARTH,
-								woundMultiplierSchema.parse(character.woundMultiplier ?? character.campaign?.woundMultiplier ?? defaultWoundMultiplier),
-								character.wounds, character.traitSlugs, character.voidPoints
-							)} />
-						</SheetSection>
-					)}
-					<SheetSection title="Kiho" topic="kiho">
-						{character.kihos.length ? (
-							<EntryList entries={character.kihos.map(k => ({ name: k.name, variant: kihoDetails(k), reference: k }))} />
-						) : <p className={styles.muted}>Aucun kiho acquis.</p>}
-						{editor.kihos && (
-							<div className={styles.sectionActions}>
-								<KihoPicker
-									readOnly={!editor.active}
-									plan={editor.kihos}
-									choices={editor.kihoChoices}
-									remainingXp={remainingXp}
-									pending={editor.pending}
-									onChange={editor.chooseKihos}
-								/>
-							</div>
-						)}
-					</SheetSection>
-
-					<SpellSection casting={casting} id={id} character={character} disabled={editor.pending}>
-						<RankSpellPicker editor={editor} />
-						{character.startingSpells && (
-							<StartingSpellPicker
-								starting={character.startingSpells}
-								spells={spellCatalog}
-								honor={base.social.honor === null ? null : base.social.honor / 10}
-								knownSlugs={character.spells.map(({ slug }) => slug)}
-								editor={editor}
-							/>
-						)}
-					</SpellSection>
-
-					<TwentyQuestions questions={questions} editor={editor} />
-
-					<SheetSection title="Notes" className={editor.notes.trim() ? undefined : styles.emptyNotes}>
-						{editor.active ? (
-							<SheetTextarea
-								aria-label="Notes"
-								maxLength={characterNotesMaxLength}
-								value={editor.notes}
-								disabled={editor.pending}
-								onChange={(event) => editor.updateNotes(event.target.value)}
-							/>
 						) : (
-							<p className={styles.notes}>{editor.notes}</p>
-						)}
-					</SheetSection>
-
-					{sources.length > 0 && (
-						<SheetSection title="Sources du personnage" className={styles.sources}>
-							<ul>
-								{sources.map(({ name, sourcebook, page, endPage }, index) => (
-									<li key={`${name}-${index}`}>
-										<span>{name}</span>
-										<small>
-											{sourcebook}, p. {page}
-											{endPage ? `–${endPage}` : ""}
-										</small>
-									</li>
+							<SheetSection id="sheet-combat" title="Combat" topic="combat" empty>
+								<p className={styles.muted}>Caractéristiques de combat indisponibles.</p>
+							</SheetSection>
+						)
+					}
+					spells={
+						<SpellSection casting={casting} id={id} character={character} disabled={editor.pending}>
+							<RankSpellPicker editor={editor} />
+							{character.startingSpells && (
+								<StartingSpellPicker
+									starting={character.startingSpells}
+									spells={spellCatalog}
+									honor={base.social.honor === null ? null : base.social.honor / 10}
+									knownSlugs={character.spells.map(({ slug }) => slug)}
+									editor={editor}
+								/>
+							)}
+						</SpellSection>
+					}
+					tattoos={
+						<>
+							<SheetSection title="Tatouages" topic="tattoo" empty={!editor.tattoos?.acquired.length}>
+								{!editor.tattoos?.acquired.length && <p className={styles.muted}>Aucun tatouage acquis.</p>}
+								{editor.tattoos && (editor.tattoos.groups.length > 0 || editor.tattoos.acquired.length > 0 || editor.tattoos.incomplete) && (
+									<TattooList editor={editor} plan={editor.tattoos} alert={!!summary?.rings.EARTH && phoenixThreshold(
+										summary.rings.EARTH,
+										woundMultiplierSchema.parse(character.woundMultiplier ?? character.campaign?.woundMultiplier ?? defaultWoundMultiplier),
+										character.wounds, character.traitSlugs, character.voidPoints
+									)} />
+								)}
+							</SheetSection>
+							<SheetSection title="Kihos" empty={!character.kihos.length} topic="kiho">
+								{character.kihos.length ? (
+									<EntryList entries={character.kihos.map(k => ({ name: k.name, variant: kihoDetails(k), reference: k }))} />
+								) : <p className={styles.muted}>Aucun kiho acquis.</p>}
+								{editor.kihos && (
+									<div className={styles.sectionActions}>
+										<KihoPicker
+											readOnly={!editor.active}
+											plan={editor.kihos}
+											choices={editor.kihoChoices}
+											remainingXp={remainingXp}
+											pending={editor.pending}
+											onChange={editor.chooseKihos}
+										/>
+									</div>
+								)}
+							</SheetSection>
+						</>
+					}
+					equipment={
+						<SheetSection title="Équipement et ressources" empty={!inventory.length && !resources.length} topic="equipment">
+							<EquipmentPanel id={id} equipment={equipment} catalog={equipmentCatalog}
+								disabled={editor.pending} />
+							{resources.length > 0 && <ul className={styles.ledger}>
+								{resources.map(({ name, amount }) => (
+									<li key={name}><span>{name}</span><span className={styles.quantity}>{amount}</span></li>
 								))}
-							</ul>
+							</ul>}
 						</SheetSection>
-					)}
-				</div>
+					}
+					background={
+						<>
+							<TwentyQuestions questions={questions} editor={editor} />
+
+							<SheetSection title="Notes" empty={!editor.notes.trim()}>
+								{editor.active ? (
+									<SheetTextarea
+										aria-label="Notes"
+										maxLength={characterNotesMaxLength}
+										value={editor.notes}
+										disabled={editor.pending}
+										onChange={(event) => editor.updateNotes(event.target.value)}
+									/>
+								) : (
+									<p className={styles.notes}>{editor.notes.trim() || "Aucune note."}</p>
+								)}
+							</SheetSection>
+
+							<SheetSection title="Sources du personnage" sources empty={!sources.length}>
+								{!sources.length && <p className={styles.muted}>Aucune source renseignée.</p>}
+								<ul>
+									{sources.map(({ name, sourcebook, page, endPage }, index) => (
+										<li key={`${name}-${index}`}>
+											<span>{name}</span>
+											<small>
+												{sourcebook}, p. {page}
+												{endPage ? `–${endPage}` : ""}
+											</small>
+										</li>
+									))}
+								</ul>
+							</SheetSection>
+						</>
+					}
+				/>
 			</article>
 		</main>
 	);
@@ -774,7 +792,7 @@ function TwentyQuestions({
 	editor: ReturnType<typeof useSheetEditor>;
 }) {
 	return (
-		<SheetSection title="Jeu des 20 questions">
+		<SheetSection title={`Jeu des ${questions.length} questions`} empty={!questions.some(({ position }) => editor.questionAnswers[position]?.trim())}>
 			<dl className={styles.questions}>
 				{questions.map(({ position, title, description }) => {
 					const answer = editor.questionAnswers[position] ?? "";
@@ -1019,18 +1037,6 @@ function SkillTable({
 						},
 					)}
 				</tbody>
-				<tbody className={styles.writeInRows} aria-hidden="true">
-					{Array.from({ length: 4 }, (_, index) => (
-						<tr key={index}>
-							<td />
-							<td />
-							<td />
-							<td />
-							<td />
-							<td />
-						</tr>
-					))}
-				</tbody>
 			</table>
 		</div>
 	);
@@ -1168,12 +1174,19 @@ function SpellSection({
 	disabled: boolean;
 	children?: ReactNode;
 }) {
-	if (!canUseSpellSlots && !spellSlotUses.length) return null;
+	if (!canUseSpellSlots && !spellSlotUses.length && !spells.length && !unresolvedSpells.length) {
+		return (
+			<SheetSection title="Sorts" topic="spell" empty>
+				{children}
+				<p className={styles.muted}>Aucun sort connu.</p>
+			</SheetSection>
+		);
+	}
 	const { profile, slotCapacity } = casting;
 	const ringName = (ring: keyof typeof ringLabels | null | undefined, none: string) =>
 		ring === null ? none : ring === undefined ? "Non renseignée" : ringLabels[ring];
 	const sortedSpells = [...spells].sort(compareSpells);
-	const elements = ringDisplay
+	const elements = orderSpellElements(ringDisplay, profile)
 		.map((element) => ({
 			...element,
 			entries: sortedSpells.filter(({ rings }) => rings.includes(element.key)),
@@ -1185,13 +1198,13 @@ function SpellSection({
 			({ entries, usedPositions }) =>
 				canUseSpellSlots || entries.length > 0 || usedPositions.length > 0,
 		);
+	const spellGroups = elements.filter(({ entries }) => entries.length > 0);
 	const unclassified = sortedSpells.filter(({ rings }) => !rings.length);
 	const hasUnclassified = unclassified.length > 0 || unresolvedSpells.length > 0;
 
 	return (
-		<SheetSection title="Sorts" topic="spell" className={styles.spellSummary}>
+		<SheetSection title="Sorts" empty={!sortedSpells.length && !hasUnclassified && !spellSlotUses.length} topic="spell">
 			{children}
-			<ResetSpellSlots id={id} disabled={disabled || !spellSlotUses.length} />
 			<dl className={styles.spellAffinities}>
 				<div>
 					<dt>Affinité</dt>
@@ -1205,6 +1218,27 @@ function SpellSection({
 					</dd>
 				</div>
 			</dl>
+			{elements.length > 0 && (
+				<section className={styles.slotPanel}>
+					<header>
+						<h3 className={cinzel.className}>Emplacements de sorts</h3>
+						<ResetSpellSlots id={id} disabled={disabled || !spellSlotUses.length} />
+					</header>
+					<div className={styles.slotGrid}>
+						{elements.map(({ key, color, usedPositions }) => (
+							<div key={key} style={{ "--element-color": color } as CSSProperties}>
+								<SpellSlots
+									id={id}
+									ring={key}
+									capacity={slotCapacity(key)}
+									usedPositions={usedPositions}
+									disabled={disabled}
+								/>
+							</div>
+						))}
+					</div>
+				</section>
+			)}
 			<div className={styles.printSlots}>
 				<h3>Emplacements par élément</h3>
 				<dl>
@@ -1224,9 +1258,9 @@ function SpellSection({
 			{!sortedSpells.length && !hasUnclassified && (
 				<p className={styles.muted}>Aucun sort connu.</p>
 			)}
-			{elements.length > 0 && (
+			{spellGroups.length > 0 && (
 				<div className={styles.spellElements}>
-					{elements.map(({ key, icon: Icon, color, entries, usedPositions }) => {
+					{spellGroups.map(({ key, icon: Icon, color, entries }) => {
 						const universal = universalSpellSlugs.flatMap((slug) =>
 							entries.filter((spell) => spell.slug === slug),
 						);
@@ -1245,13 +1279,6 @@ function SpellSection({
 									<Icon size={18} aria-hidden="true" />
 									{ringLabels[key]}
 								</h3>
-								<SpellSlots
-									id={id}
-									ring={key}
-									capacity={slotCapacity(key)}
-									usedPositions={usedPositions}
-									disabled={disabled}
-								/>
 								{universal.length > 0 && (
 									<div className={`${styles.spellLevel} ${styles.universalSpells}`}>
 										<h4>Sorts universels</h4>
@@ -1286,7 +1313,11 @@ function SpellSection({
 					{unresolvedSpells.length > 0 && (
 						<>
 							<p className={styles.muted}>Niveau de maîtrise et jet indisponibles pour ces sorts.</p>
-							<EntryList entries={unresolvedSpells} />
+							<ul className={styles.ledger}>
+								{unresolvedSpells.map((spell) => (
+									<li key={spell.name}><SpellName {...spell} /></li>
+								))}
+							</ul>
 						</>
 					)}
 				</div>
@@ -1294,7 +1325,7 @@ function SpellSection({
 			{(sortedSpells.length > 0 || hasUnclassified) && (
 				<div className={styles.spellTexts}>
 					<h2 className={cinzel.className}>Descriptions des sorts</h2>
-					{elements.map(({ key, entries }) => entries.length > 0 && (
+					{spellGroups.map(({ key, entries }) => (
 						<SpellDescriptions key={key} title={ringLabels[key]} spells={entries} />
 					))}
 					{hasUnclassified && (
@@ -1332,11 +1363,28 @@ type SpellRollProps = Partial<ReturnType<typeof spellCombatBonuses>> & {
 	cost?: DiceRollCost;
 };
 
+function SpellName({ name, reference }: Pick<SheetEntry, "name" | "reference">) {
+	return (
+		<SheetPopover
+			modal
+			title={name}
+			triggerClassName={`${styles.skillTrigger} ${styles.spellName}`}
+			popupClassName={styles.spellPopup}
+			label={<span className={styles.skillLabel}><span>{name}</span></span>}
+		>
+			<Popover.Description>
+				{reference?.description.trim() || "Description indisponible dans le catalogue."}
+			</Popover.Description>
+			<EntrySource source={reference?.source} />
+		</SheetPopover>
+	);
+}
+
 function SpellRow(props: SpellRollProps) {
 	const { name, masteryLevel, reference } = props.spell;
 	return (
 		<li className={styles.spellRow}>
-			<EntryDisclosure name={name} reference={reference} />
+			<SpellName name={name} reference={reference} />
 			<span className={styles.spellTarget}>ND {getSpellTargetNumber(masteryLevel)}</span>
 			<CastButton {...props} />
 		</li>
