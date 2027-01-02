@@ -182,6 +182,7 @@ export function CharacterSheet({
 	const stepFor: StepFor = (target) =>
 		editor.active ? (delta) => editor.step(target, delta) : undefined;
 	const social = preview?.social ?? base.social;
+	const honorRank = social.honor === null ? undefined : Math.floor(social.honor / 10);
 	const remainingXp = preview?.remainingXp ?? character.remainingXp;
 	const attributes = preview?.attributes ?? character.summary?.attributes;
 	const effectiveAttributes = { ...attributes };
@@ -224,7 +225,7 @@ export function CharacterSheet({
 			actions: character.combatActions,
 			rings: summary?.rings ?? {},
 			insight: summary?.insightRank,
-			honor: social.honor === null ? undefined : Math.floor(social.honor / 10),
+			honor: honorRank,
 			tattooRank: editor.tattoos?.rank,
 			castingRank: casting.schoolRank ?? undefined,
 			schoolRanks: Object.fromEntries(schoolHistory.flatMap(step => {
@@ -454,6 +455,7 @@ export function CharacterSheet({
 									</dt>
 									<dd>
 										{social[score] === null ? "—" : socialScoreFormat.format(social[score] / 10)}
+										{score === "honor" && <RankRoll label={label} rank={honorRank} />}
 										{editor.active && (
 											<AdjustmentInput
 												label={label}

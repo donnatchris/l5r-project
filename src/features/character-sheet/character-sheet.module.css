@@ -654,6 +654,14 @@
   background: var(--element-color);
   color: white;
 }
+.stats .rankRoll {
+  --element-color: var(--gold);
+  margin-inline-start: 0.25rem;
+  vertical-align: middle;
+}
+.stats .rankRoll:hover {
+  color: var(--clan-night);
+}
 .ringTraits dl > div:has(.rankRoll) {
   flex-wrap: wrap;
 }
