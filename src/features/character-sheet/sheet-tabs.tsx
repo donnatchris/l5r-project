@@ -1,27 +1,10 @@
 "use client";
 
 import { Tabs } from "@base-ui/react/tabs";
-import {
-  Award,
-  Backpack,
-  ChartNoAxesColumn,
-  Flower2,
-  ScrollText,
-  Sparkles,
-  Swords,
-} from "lucide-react";
 import type { ReactNode } from "react";
 import styles from "./character-sheet.module.css";
 
-const tabs = [
-  ["characteristics", "Caractéristiques", ChartNoAxesColumn],
-  ["abilities", "Avantages et techniques", Award],
-  ["combat", "Combat", Swords],
-  ["spells", "Sorts", Sparkles],
-  ["tattoos", "Tatouages et kihos", Flower2],
-  ["equipment", "Équipement", Backpack],
-  ["background", "Background", ScrollText],
-] as const;
+import { tabs } from "./tabs";
 
 type SheetTabsProps = Record<(typeof tabs)[number][0] | "stats", ReactNode>;
 

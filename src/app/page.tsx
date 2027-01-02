@@ -1,4 +1,5 @@
-import { ArrowRight } from "lucide-react";
+import { CharacterGuide } from "@/app/character-guide";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { Caveat } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
@@ -75,9 +76,22 @@ export default function Home() {
               </Link>
             </div>
           </div>
+          <a
+            href="#comment-ca-marche"
+            className="group mt-6 inline-flex min-h-11 flex-col items-center gap-1 rounded-sm px-3 text-sm font-medium tracking-wide text-primary transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          >
+            Comment ça marche ?
+            <span
+              aria-hidden="true"
+              className="flex items-center gap-2 text-primary before:h-px before:w-12 before:bg-linear-to-r before:from-transparent before:to-primary/70 after:h-px after:w-12 after:bg-linear-to-l after:from-transparent after:to-primary/70"
+            >
+              <ChevronDown className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-y-1" />
+            </span>
+          </a>
         </div>
       </div>
       <Features />
+      <CharacterGuide />
     </main>
   );
 }

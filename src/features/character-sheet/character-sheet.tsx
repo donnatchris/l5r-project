@@ -8,6 +8,8 @@ import { skillCategories } from "@/features/skill-categories";
 import { AttackTable, DefensePanel, EquipmentPanel, useSheetEquipment } from "./equipment-panel";
 import type { Equipment } from "@/rules-engine/equipment-schema";
 import { armorPenalty, type Gear, type InventoryItem } from "@/rules-engine/equipment";
+import { MoneyPanel } from "./money-panel";
+import { currencies } from "./schemas";
 import { InitiativePanel } from "./initiative-panel";
 import { CombatReferences } from "./combat-reference";
 import type { SourcebookOption } from "@/rules-engine/sourcebooks";
@@ -197,7 +199,7 @@ export function CharacterSheet({
     affiliation,
     familyProfile,
     schoolHistory,
-    resources,
+    resources: allResources,
     traits,
     disadvantageCredit,
     references,
@@ -249,6 +251,9 @@ export function CharacterSheet({
     character,
     summary,
     trained.find((s) => s.slug === "spellcraft")?.rank,
+  );
+  const resources = allResources.filter(
+    ({ name }) => !currencies.some((currency) => currency === name),
   );
   const equipment = useSheetEquipment(inventory, equipmentCatalog, {
     attributes: effectiveAttributes,
@@ -517,8 +522,10 @@ export function CharacterSheet({
                     <SheetHelp topic={score}>{label}</SheetHelp>
                   </dt>
                   <dd>
-                    {social[score] === null ? "—" : socialScoreFormat.format(social[score] / 10)}
-                    {score === "honor" && <RankRoll label={label} rank={honorRank} />}
+                    <span className={styles.socialScore}>
+                      {social[score] === null ? "—" : socialScoreFormat.format(social[score] / 10)}
+                      {score === "honor" && <RankRoll label={label} rank={honorRank} />}
+                    </span>
                     {editor.active && (
                       <AdjustmentInput
                         label={label}
@@ -865,28 +872,33 @@ export function CharacterSheet({
             </>
           }
           equipment={
-            <SheetSection
-              title="Équipement et ressources"
-              empty={!inventory.length && !resources.length}
-              topic="equipment"
-            >
-              <EquipmentPanel
-                id={id}
-                equipment={equipment}
-                catalog={equipmentCatalog}
-                disabled={editor.pending}
-              />
-              {resources.length > 0 && (
-                <ul className={styles.ledger}>
-                  {resources.map(({ name, amount }) => (
-                    <li key={name}>
-                      <span>{name}</span>
-                      <span className={styles.quantity}>{amount}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </SheetSection>
+            <>
+              <SheetSection title="Argent" topic="money">
+                <MoneyPanel id={id} resources={allResources} />
+              </SheetSection>
+              <SheetSection
+                title="Équipement et ressources"
+                empty={!inventory.length && !resources.length}
+                topic="equipment"
+              >
+                <EquipmentPanel
+                  id={id}
+                  equipment={equipment}
+                  catalog={equipmentCatalog}
+                  disabled={editor.pending}
+                />
+                {resources.length > 0 && (
+                  <ul className={styles.ledger}>
+                    {resources.map(({ name, amount }) => (
+                      <li key={name}>
+                        <span>{name}</span>
+                        <span className={styles.quantity}>{amount}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </SheetSection>
+            </>
           }
           background={
             <>

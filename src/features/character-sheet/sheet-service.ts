@@ -603,6 +603,23 @@ async function lockSheetResources(
   return { where, updatedAt: original.updatedAt };
 }
 
+export async function setCurrency(
+  ownerId: string,
+  characterId: string,
+  { name, amount }: import("./schemas").CurrencyChange,
+): Promise<SheetEditResult> {
+  return prisma.$transaction(async (tx) => {
+    const lock = await lockSheetResources(tx, ownerId, characterId);
+    if (lock.error) return { error: lock.error };
+    await tx.characterResource.upsert({
+      where: { characterId_name: { characterId, name } },
+      create: { characterId, name, amount },
+      update: { amount },
+    });
+    return {};
+  });
+}
+
 export async function setCurrentInitiative(
   ownerId: string,
   characterId: string,

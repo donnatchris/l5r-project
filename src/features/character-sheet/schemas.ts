@@ -4,6 +4,13 @@ import { Ring, type Attribute } from "@/generated/prisma/enums";
 import { draftSchema } from "@/rules-engine/creation/character-schema";
 import { sheetDraftSchema } from "@/rules-engine/progression/sheet-draft";
 
+export const currencies = ["koku", "bu", "zeni"] as const;
+export const currencyChangeSchema = z.strictObject({
+  name: z.enum(currencies),
+  amount: z.int().min(0).max(999_999_999),
+});
+export type CurrencyChange = z.infer<typeof currencyChangeSchema>;
+
 export const currentInitiativeSchema = z.int32().nullable();
 
 export const sheetNameSchema = draftSchema.shape.name.min(1);

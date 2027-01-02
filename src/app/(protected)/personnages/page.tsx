@@ -25,12 +25,6 @@ export default function CharactersPage() {
             Créer un personnage
           </Link>
         </header>
-        <Link
-          href="/campagnes"
-          className="mb-5 inline-block rounded-lg border border-primary/30 bg-card px-4 py-2 text-sm text-primary hover:underline"
-        >
-          Paramètres de campagne
-        </Link>
         <Suspense fallback={<p role="status">Chargement des personnages…</p>}>
           <CharacterList />
         </Suspense>

@@ -11,6 +11,7 @@ import { freeKindSchema, stepSchema } from "@/rules-engine/progression/sheet-dra
 
 import {
   changeSpellSlotSchema,
+  currencyChangeSchema,
   currentInitiativeSchema,
   saveSheetSchema,
   spendSpellCastSchema,
@@ -21,6 +22,7 @@ import {
   changeHealth,
   changeSpellSlot,
   changeVoidPoints,
+  setCurrency,
   setCurrentInitiative,
   saveSheet,
   spendSpellCast,
@@ -59,6 +61,20 @@ export async function saveSheetAction(id: string, input: unknown): Promise<Sheet
       error instanceof Error ? error.name : "UnknownError",
     );
     return { error: "L’enregistrement a échoué. Votre brouillon est toujours ouvert." };
+  }
+}
+
+export async function setCurrencyAction(id: string, input: unknown): Promise<SheetEditResult> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { error: "Reconnectez-vous pour modifier votre argent." };
+  const change = currencyChangeSchema.safeParse(input);
+  if (!change.success) return { error: "Montant ou monnaie invalide." };
+  try {
+    const result = await setCurrency(session.user.id, id, change.data);
+    if (!result.error) revalidatePath(`/personnages/${id}`);
+    return result;
+  } catch {
+    return { error: "Montant non enregistré. Réessayez." };
   }
 }
 

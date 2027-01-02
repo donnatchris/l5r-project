@@ -121,6 +121,11 @@ const topics = {
     description:
       "Une compétence mesure votre entraînement dans un domaine, du rang 1 au rang 10. La fiche indique le Trait habituel, mais le MJ peut en choisir un autre selon la situation.",
   },
+  money: {
+    title: "Argent",
+    description:
+      "Dans L5R 4e édition, les trois unités monétaires sont le koku, le bu et le zeni. La richesse d’un samouraï dépend aussi de son rang social et des ressources que son seigneur met à sa disposition.",
+  },
   equipment: {
     title: "Équipement et ressources",
     description:
@@ -260,6 +265,55 @@ export function SheetHelp({
           <strong>Traits associés.</strong> {help.traits}. Le rang de l’Anneau est égal au plus
           faible des deux rangs de Trait.
         </p>
+      )}
+      {topic === "money" && (
+        <>
+          <strong>1. Les monnaies</strong>
+          <table className={styles.honorLoss}>
+            <thead>
+              <tr>
+                <th>Monnaie</th>
+                <th>Métal</th>
+                <th>Équivalence</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Koku</th>
+                <td>Or</td>
+                <td>5 bu ou 50 zeni</td>
+              </tr>
+              <tr>
+                <th scope="row">Bu</th>
+                <td>Argent</td>
+                <td>10 zeni</td>
+              </tr>
+              <tr>
+                <th scope="row">Zeni</th>
+                <td>Cuivre</td>
+                <td>Plus petite unité</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Un koku représente traditionnellement la quantité de riz nécessaire pour nourrir une
+            personne pendant un an.
+          </p>
+          <p>
+            Les taux de conversion sont fixes dans les règles, mais le prix des marchandises peut
+            varier selon les régions et les récoltes.
+          </p>
+          <strong>2. Argent et société</strong>
+          <p>
+            Un samouraï n’est normalement pas censé se préoccuper d’argent. Son seigneur doit lui
+            fournir les ressources nécessaires à l’accomplissement de son devoir.
+          </p>
+          <p>
+            Négocier les prix, marchander ou rechercher le profit personnel est généralement
+            considéré comme indigne de sa condition. Certaines familles, comme les Yasuki et les
+            Ide, sont néanmoins spécialisées dans le commerce.
+          </p>
+        </>
       )}
       {topic === "equipment" && (
         <>

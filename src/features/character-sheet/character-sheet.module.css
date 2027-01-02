@@ -656,13 +656,28 @@
   background: var(--element-color);
   color: white;
 }
+.socialScore {
+  position: relative;
+  display: inline-block;
+}
 .stats .rankRoll {
   --element-color: var(--gold);
-  margin-inline-start: 0.25rem;
-  vertical-align: middle;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.2rem;
+}
+.stats .rankRoll svg {
+  position: absolute;
+  right: 100%;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.1em;
 }
 .stats .rankRoll:hover {
-  color: var(--clan-night);
+  background: transparent;
+  outline: 1px solid var(--gold);
 }
 .ringTraits dl > div:has(.rankRoll) {
   flex-wrap: wrap;
