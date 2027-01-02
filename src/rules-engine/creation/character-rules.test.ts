@@ -481,6 +481,35 @@ test("le format de brouillon ne plafonne pas le nombre de sélections", () => {
   assert.equal(draftSchema.parse({ ...standard, traits }).traits.length, 151);
 });
 
+test("Infâme convertit la Gloire initiale et la Souillure de l’Outremonde donne cinq points", () => {
+  const traits = frenchCoreCatalog.characterTraits
+    .filter(({ slug }) => ["fame", "infamous", "shadowlands-taint"].includes(slug))
+    .map((trait) => ({
+      ...trait,
+      basePoints: trait.basePoints ?? null,
+      source: { sourcebook: "Core Rulebook", page: trait.sourcePageStart },
+    }));
+  function scores(...slugs: string[]) {
+    const { glory, infamy, taint } = evaluateCreation(origins, { ...catalog, traits }, {
+      ...standard,
+      traits: slugs.map((slug) => ({
+        traitId: traits.find((trait) => trait.slug === slug)!.id,
+        choices: {},
+      })),
+    });
+    return { glory, infamy, taint };
+  }
+  assert.deepEqual(scores(), { glory: 1, infamy: 0, taint: 0 });
+  assert.deepEqual(scores("fame"), { glory: 2, infamy: 0, taint: 0 });
+  assert.deepEqual(scores("infamous"), { glory: 0, infamy: 1, taint: 0 });
+  assert.deepEqual(scores("shadowlands-taint"), { glory: 1, infamy: 0, taint: 0.5 });
+  assert.deepEqual(scores("infamous", "fame", "shadowlands-taint"), {
+    glory: 0,
+    infamy: 2,
+    taint: 0.5,
+  });
+});
+
 test("la création facture les variantes et limite les serviteurs selon le Statut", () => {
   const traits = frenchCoreCatalog.characterTraits
     .filter(({ slug }) => ["servant", "gentry", "sworn-enemy", "dependant"].includes(slug))

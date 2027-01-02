@@ -33,7 +33,7 @@ import { planRankSpells, rankSpellSchema, type RankSpellTraining } from "./rank-
 import { calculateInsight } from "./school-transition";
 
 const key = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,159}$/);
-export const socialScoreSchema = z.enum(["honor", "glory", "status"]);
+export const socialScoreSchema = z.enum(["honor", "taint", "glory", "infamy", "status"]);
 export const stepSchema = z.union([z.literal(-1), z.literal(1)]);
 
 const emphasisChoiceSchema = z.union([

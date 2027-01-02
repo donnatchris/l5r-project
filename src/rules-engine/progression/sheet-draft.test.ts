@@ -14,7 +14,7 @@ import {
 const base: SheetDraftBase = {
   name: "Doji Ren",
   notes: null,
-  social: { honor: 35, glory: 10, status: 10 },
+  social: { honor: 35, taint: 0, glory: 10, infamy: 0, status: 10 },
   remainingXp: 1,
   spentXp: 5,
   traits: [{ trait: { slug: "enlightened" }, choices: {} }],
@@ -437,6 +437,13 @@ test("Les kiho gratuits, achats et ajouts libres partagent le même contrôle du
   assert.equal(free.error, undefined);
   assert.equal(free.kihos.groups[0].remaining, 3);
   assert.equal(free.kihos.groups[0].options.length, 0);
+});
+
+test("la feuille ajuste la Souillure et l’Infamie en points sans modifier les autres scores", () => {
+  const draft = sheetDraftSchema.parse({ ...emptySheetDraft, social: { taint: 5, infamy: 12 } });
+  const preview = previewSheetDraft(base, draft);
+  assert.deepEqual(preview.social, { ...base.social, taint: 5, infamy: 12 });
+  assert.equal(preview.dirty, true);
 });
 
 test("l’Honneur se modifie manuellement en points entre 0 et 100", () => {

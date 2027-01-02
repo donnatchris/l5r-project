@@ -84,7 +84,7 @@ test("une technique conservée au-dessus du rang ne se rachète pas", () => {
 const base: SheetDraftBase = {
   name: "Hida",
   notes: null,
-  social: { honor: 30, glory: 10, status: 10 },
+  social: { honor: 30, taint: 0, glory: 10, infamy: 0, status: 10 },
   remainingXp: 0,
   spentXp: 0,
   traits: [],

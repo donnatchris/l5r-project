@@ -18,6 +18,8 @@ import {
 	Award,
 	Crown,
 	Dices,
+	Droplet,
+	Moon,
 	ScrollText,
 	Sparkles,
 	Sun,
@@ -80,6 +82,8 @@ type Character = Omit<
 	NonNullable<Awaited<ReturnType<typeof readCharacter>>>,
 	| "honor"
 	| "glory"
+	| "infamy"
+	| "taint"
 	| "status"
 	| "draftTraining"
 	| "rankPricingTraits"
@@ -248,7 +252,9 @@ export function CharacterSheet({
 	const { accent, seal } = affiliationSeals.get(affiliation?.slug ?? "") ?? { accent: "#9b8a73" };
 	const socialStats = [
 		{ label: "Honneur", score: "honor", icon: Award },
+		{ label: "Souillure", score: "taint", icon: Droplet },
 		{ label: "Gloire", score: "glory", icon: Sun },
+		{ label: "Infamie", score: "infamy", icon: Moon },
 		{ label: "Statut", score: "status", icon: Crown },
 	] as const;
 	const advantages: SheetEntry[] = [];

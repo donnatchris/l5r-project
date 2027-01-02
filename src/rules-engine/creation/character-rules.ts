@@ -545,6 +545,9 @@ export function evaluateCreation(
     });
   }
   const traitSlugs = pricedTraits.map(({ trait }) => trait.slug);
+  // Core Rulebook pp. 148, 160. Infamous replaces the full starting Glory.
+  const startingGlory = 1 + Number(traitSlugs.includes("fame"));
+  const infamous = traitSlugs.includes("infamous");
   const effects = traitEffectsOf(pricedTraits);
   for (const slug of effects.freeSkills) {
     const skill = catalog.skills.find((row) => row.slug === slug);
@@ -711,7 +714,9 @@ export function evaluateCreation(
     kihos,
     honor,
     status: (traitSlugs.includes("social-disadvantage") ? 0 : 1) + effects.statusDelta,
-    glory: 1 + Number(traitSlugs.includes("fame")),
+    glory: infamous ? 0 : startingGlory,
+    infamy: infamous ? startingGlory : 0,
+    taint: traitSlugs.includes("shadowlands-taint") ? 0.5 : 0, // Core Rulebook p. 162
     initialBudget,
     spent,
     remaining,

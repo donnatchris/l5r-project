@@ -797,6 +797,8 @@ model Character {
 
     honorHistory CharacterHonorEntry[]
     honor      Decimal? @db.Decimal(3, 1)
+    taint      Decimal  @default(0) @db.Decimal(3, 1)
+    infamy     Decimal  @default(0) @db.Decimal(3, 1)
     glory      Decimal? @db.Decimal(3, 1)
     status     Decimal? @db.Decimal(3, 1)
     wounds     Int @default(0)

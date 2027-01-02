@@ -38,6 +38,8 @@ async function SheetContent({ params, searchParams }: PageProps<"/personnages/[i
   const {
     honor,
     glory,
+    infamy,
+    taint,
     status,
     draftTraining,
     rankPricingTraits,
@@ -74,6 +76,8 @@ async function SheetContent({ params, searchParams }: PageProps<"/personnages/[i
       questionAnswers,
       honor,
       glory,
+      infamy,
+      taint,
       status,
       draftTraining,
       rankPricingTraits,

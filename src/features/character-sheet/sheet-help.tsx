@@ -181,6 +181,11 @@ const topics = {
     description:
       "L’Honneur mesure de 0 à 10 la fidélité du personnage aux principes du bushido. Ses actes et ses décisions le font évoluer, même sans témoins.",
   },
+  taint: {
+    title: "Souillure (Shadowlands Taint)",
+    description:
+      "La Souillure de l’Outremonde corrompt le corps et l’esprit. Les jets de Terre permettent de résister à sa progression. Sous le rang 1, elle est indétectable. Dès le rang 1, le jade brûle la peau. Les jets de compétences sociales subissent −1g0 au rang 3, puis −2g0 au rang 4. Au rang 5, Jigoku prend le contrôle du personnage, sauf si l’un de ses Anneaux atteint au moins 6. Le seuil passe alors à 7. (Livre de base, VO, p. 276–278.)",
+  },
   status: {
     title: "Statut (Status)",
     description:
@@ -190,6 +195,11 @@ const topics = {
     title: "Gloire (Glory)",
     description:
       "La Gloire mesure de 0 à 10 la renommée publique du personnage. Elle évolue à mesure que ses actes et ses exploits se font connaître. L’Infamie représente sa notoriété négative.",
+  },
+  infamy: {
+    title: "Infamie (Infamy)",
+    description:
+      "Des actes criminels ou déshonorants peuvent valoir au personnage de l’Infamie. Pour déterminer si quelqu’un le reconnaît, additionnez ses rangs de Gloire et d’Infamie. Ceux qui connaissent ses méfaits réagissent avec crainte ou dégoût. (Livre de base, VO, p. 94.)",
   },
   insight: {
     title: "Réputation (Insight)",

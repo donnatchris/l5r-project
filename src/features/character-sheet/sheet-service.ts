@@ -34,6 +34,7 @@ import {
 import {
   freeKindSchema,
   previewSheetDraft,
+  socialScoreSchema,
   type DraftSkill,
   type SheetDraftBase,
   type Step,
@@ -94,6 +95,8 @@ export function sheetDraftBase(
     | "questionAnswers"
     | "honor"
     | "glory"
+    | "infamy"
+    | "taint"
     | "status"
     | "remainingXp"
     | "spentXp"
@@ -122,6 +125,8 @@ export function sheetDraftBase(
     social: {
       honor: tenths(character.honor),
       glory: tenths(character.glory),
+      infamy: tenths(character.infamy),
+      taint: tenths(character.taint),
       status: tenths(character.status),
     },
     remainingXp: character.remainingXp,
@@ -516,7 +521,7 @@ export async function saveSheet(
         const data: Prisma.CharacterUpdateInput = { updatedAt };
         if (plan.nameChange !== undefined) data.name = plan.nameChange;
         if (plan.notesChange !== undefined) data.notes = plan.notesChange || null;
-        for (const score of ["honor", "glory", "status"] as const) {
+        for (const score of socialScoreSchema.options) {
           const value = draft.social[score];
           if (value !== undefined) data[score] = (value / 10).toFixed(1);
         }

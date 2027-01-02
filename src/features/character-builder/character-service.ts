@@ -293,6 +293,8 @@ export async function readCharacter(
       questionAnswers: { select: { questionPosition: true, text: true } },
       honor: true,
       glory: true,
+      infamy: true,
+      taint: true,
       status: true,
       wounds: true,
       woundMultiplier: true,
@@ -955,6 +957,8 @@ async function writeFinalizedCharacter(
       honor: result.honor,
       status: result.status,
       glory: result.glory,
+      infamy: result.infamy,
+      taint: result.taint,
       voidPoints: result.rings.VOID,
       wounds: 0,
       schoolSteps: schoolId
