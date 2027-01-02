@@ -58,7 +58,12 @@ import {
 import { getSkillBaseRolls, getSkillMasteries } from "@/rules-engine/creation/skill-rules";
 import type { CharacterQuestion } from "@/generated/prisma/client";
 import { schoolRankAt } from "@/rules-engine/progression/school-transition";
-import type { DraftSkill, SheetDraftBase, Step } from "@/rules-engine/progression/sheet-draft";
+import type {
+  DraftSkill,
+  FreeKind,
+  SheetDraftBase,
+  Step,
+} from "@/rules-engine/progression/sheet-draft";
 import {
   getCastingSchoolRank,
   getSpellAffinityModifier,
@@ -337,6 +342,29 @@ export function CharacterSheet({
       tattoos: editor.tattoos?.groups,
     });
 
+  const knownAbilities = {
+    technique: [
+      ...character.startingTechniqueIds,
+      ...(editor.techniques?.learned ?? []).map((t) => t.id),
+    ],
+    tattoo: [
+      ...character.tattooTraining.known.map((t) => t.tattooId),
+      ...(editor.tattoos?.added ?? []).map((t) => t.id),
+    ],
+    kiho: [...character.kihos.map((k) => k.id), ...editor.kihoChoices.map((k) => k.id)],
+    kata: [...character.kataIds, ...(preview?.katas ?? []).map((k) => k.id)],
+    spell: [
+      ...character.spells,
+      ...(editor.rankSpells?.added ?? []),
+      ...(editor.startingSpells ?? []),
+    ].map((s) => s.slug),
+  };
+  const freePicker = (kind?: FreeKind) => {
+    if (!editor.active || !character.allowFreeAdditions) return null;
+    const picker = <FreePicker id={id} editor={editor} kind={kind} known={knownAbilities} />;
+    return kind ? <div className={styles.sectionActions}>{picker}</div> : picker;
+  };
+
   const sheet = (
     <main className={styles.page} style={{ "--clan-accent": accent } as CSSProperties}>
       {afterCreation && <SheetCreationDialog />}
@@ -363,29 +391,7 @@ export function CharacterSheet({
             disabled={editor.pending || editor.dirty}
           />
           <PrintButton />
-          {editor.active && character.allowFreeAdditions && (
-            <FreePicker
-              id={id}
-              editor={editor}
-              known={{
-                technique: [
-                  ...character.startingTechniqueIds,
-                  ...(editor.techniques?.learned ?? []).map((t) => t.id),
-                ],
-                tattoo: [
-                  ...character.tattooTraining.known.map((t) => t.tattooId),
-                  ...(editor.tattoos?.added ?? []).map((t) => t.id),
-                ],
-                kiho: [...character.kihos.map((k) => k.id), ...editor.kihoChoices.map((k) => k.id)],
-                kata: [...character.kataIds, ...(preview?.katas ?? []).map((k) => k.id)],
-                spell: [
-                  ...character.spells,
-                  ...(editor.rankSpells?.added ?? []),
-                  ...(editor.startingSpells ?? []),
-                ].map((s) => s.slug),
-              }}
-            />
-          )}
+          {freePicker()}
           <SheetEditToolbar editor={editor} />
         </div>
       </div>
@@ -686,6 +692,7 @@ export function CharacterSheet({
                   ) : (
                     <p className={styles.muted}>Aucune technique acquise.</p>
                   )}
+                  {freePicker("technique")}
                   <TechniquePicker editor={editor} rank={summary?.insightRank ?? 1} />
                 </SheetSection>
                 <SheetSection title="Katas" empty={!katas.length} topic="kata">
@@ -694,6 +701,7 @@ export function CharacterSheet({
                   ) : (
                     <p className={styles.muted}>Aucun kata acquis.</p>
                   )}
+                  {freePicker("kata")}
                   {editor.active && base.katas && (
                     <KataPicker
                       editor={editor}
@@ -780,6 +788,7 @@ export function CharacterSheet({
           }
           spells={
             <SpellSection casting={casting} id={id} character={character} disabled={editor.pending}>
+              {freePicker("spell")}
               <RankSpellPicker editor={editor} />
               {character.startingSpells && (
                 <StartingSpellPicker
@@ -802,6 +811,7 @@ export function CharacterSheet({
                 {!editor.tattoos?.acquired.length && (
                   <p className={styles.muted}>Aucun tatouage acquis.</p>
                 )}
+                {freePicker("tattoo")}
                 {editor.tattoos &&
                   (editor.tattoos.groups.length > 0 ||
                     editor.tattoos.acquired.length > 0 ||
@@ -838,6 +848,7 @@ export function CharacterSheet({
                 ) : (
                   <p className={styles.muted}>Aucun kiho acquis.</p>
                 )}
+                {freePicker("kiho")}
                 {editor.kihos && (
                   <div className={styles.sectionActions}>
                     <KihoPicker

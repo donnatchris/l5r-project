@@ -453,7 +453,6 @@ export async function saveSheet(
             tx,
             kind,
             requested.map((item) => item.id),
-            character.allowedSourcebookIds,
           );
           const unavailable = "Un ajout libre est déjà acquis ou indisponible.";
           if (rows.length !== requested.length) throw new SheetEditError(unavailable);

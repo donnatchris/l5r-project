@@ -33,10 +33,10 @@ export async function freeCatalogAction(id: string, input: unknown) {
   if (typeof id !== "string" || !id) throw new Error("Fiche invalide.");
   const character = await prisma.character.findFirst({
     where: { id, ownerId: session.user.id, finalizedAt: { not: null }, allowFreeAdditions: true },
-    select: { allowedSourcebookIds: true },
+    select: { id: true },
   });
   if (!character) throw new Error("Ajout libre indisponible.");
-  return freeCatalog(prisma, kind, undefined, character.allowedSourcebookIds);
+  return freeCatalog(prisma, kind);
 }
 
 export async function saveSheetAction(id: string, input: unknown): Promise<SheetEditResult> {

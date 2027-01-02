@@ -43,6 +43,18 @@ test(
       allowFreeAdditions: true,
     };
     const hida = "l5r-4e-core-hida-bushi-school";
+    const spell = await prisma.spell.findFirstOrThrow({
+      where: { masteryLevel: { gte: 4 } },
+      select: { id: true, slug: true, name: true },
+    });
+    const [kata, kiho, technique] = await Promise.all([
+      prisma.kata.findFirstOrThrow({ select: { id: true, slug: true, name: true } }),
+      prisma.kiho.findFirstOrThrow({ select: { id: true, slug: true, name: true } }),
+      prisma.technique.findFirstOrThrow({
+        where: { schoolId: { not: hida } },
+        select: { id: true, slug: true, name: true },
+      }),
+    ]);
     for (const allowFreeAdditions of [false, true]) {
       const otherId = randomUUID();
       const other = await saveCharacter(owner, {
@@ -70,6 +82,10 @@ test(
           ...emptySheetDraft,
           freeAdditions: [
             { kind: "tattoo", id: choice("wolf").id, slug: "wolf", name: "Loup", cost: 0 },
+            { kind: "spell", ...spell, cost: 3 },
+            { kind: "kata", ...kata, cost: 2 },
+            { kind: "kiho", ...kiho, cost: 1 },
+            { kind: "technique", ...technique, cost: 4 },
           ],
         },
       });
@@ -77,7 +93,17 @@ test(
       const after = await readCharacter(owner, otherId);
       assert.equal(after?.tattooTraining.steps.length, 0);
       assert.equal(after?.tattooTraining.known.length, Number(allowFreeAdditions));
-      assert.equal(after?.remainingXp, 40);
+      assert.equal(
+        after?.spells.some(({ id }) => id === spell.id),
+        allowFreeAdditions,
+      );
+      assert.equal(after?.kataIds.includes(kata.id), allowFreeAdditions);
+      assert.equal(
+        after?.kihos.some(({ id }) => id === kiho.id),
+        allowFreeAdditions,
+      );
+      assert.equal(after?.startingTechniqueIds.includes(technique.id), allowFreeAdditions);
+      assert.equal(after?.remainingXp, allowFreeAdditions ? 30 : 40);
     }
     const created = await saveCharacter(owner, { draft, id, startingXp: 2000, revision: null });
     assert.ok(created.ok, JSON.stringify(created));

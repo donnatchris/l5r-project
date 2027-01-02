@@ -637,7 +637,11 @@ export async function readCharacter(
       known: tattoos,
       catalog:
         tattoos.length || steps.some((s) => s.school.id === togashiId)
-          ? await loadTattooCatalog(db, character.allowedSourcebookIds)
+          ? await loadTattooCatalog(
+              db,
+              character.allowedSourcebookIds,
+              tattoos.map(({ tattooId }) => tattooId),
+            )
           : [],
       steps: steps.flatMap(({ school, schoolRank, insightRank }, i) =>
         school.id === togashiId

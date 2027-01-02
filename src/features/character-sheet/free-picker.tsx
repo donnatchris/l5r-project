@@ -29,11 +29,15 @@ export function FreePicker({
   id,
   editor,
   known,
+  kind,
 }: {
   id: string;
   editor: ReturnType<typeof useSheetEditor>;
   known: Record<FreeKind, string[]>;
+  kind?: FreeKind;
 }) {
+  const directCategory = kinds.find((entry) => entry.kind === kind);
+  const label = directCategory ? `Ajout libre · ${directCategory.label}` : "Ajout libre";
   const group = useId();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"warning" | "category" | "catalog">("warning");
@@ -81,14 +85,16 @@ export function FreePicker({
         type="button"
         className={styles.actionButton}
         aria-haspopup="dialog"
-        title="Ajout libre"
+        title={label}
+        aria-label={label}
         disabled={editor.pending || loading}
         onClick={() => {
           setStep("warning");
           setOpen(true);
         }}
       >
-        <Plus size={16} aria-hidden /> <span className={styles.addText}>Ajout libre</span>
+        <Plus size={16} aria-hidden />{" "}
+        <span className={kind ? undefined : styles.addText}>Ajout libre</span>
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         {step === "catalog" && category ? (
@@ -158,7 +164,11 @@ export function FreePicker({
                         ? `${remainingXp - cost} XP après l’achat`
                         : "XP insuffisants."}
                 </span>
-                <Button variant="outline" disabled={loading} onClick={() => setStep("category")}>
+                <Button
+                  variant="outline"
+                  disabled={loading}
+                  onClick={() => setStep(directCategory ? "warning" : "category")}
+                >
                   Retour
                 </Button>
                 <Button
@@ -217,7 +227,11 @@ export function FreePicker({
               <Button variant="outline" onClick={close}>
                 Annuler
               </Button>
-              <Button onClick={() => setStep("category")}>Continuer</Button>
+              <Button
+                onClick={() => (directCategory ? choose(directCategory) : setStep("category"))}
+              >
+                Continuer
+              </Button>
             </DialogFooter>
           </DialogContent>
         )}

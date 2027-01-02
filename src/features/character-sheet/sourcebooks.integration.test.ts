@@ -20,7 +20,7 @@ test("Création et configuration demandent au moins une source, sans doublons", 
 });
 
 test(
-  "Les catalogues et les ajouts libres respectent les sources sélectionnées",
+  "Les catalogues ordinaires respectent les sources sélectionnées et l’ajout libre inclut les autres sources",
   { skip: process.env.TEST_SOURCES !== "1" },
   async (t) => {
     const url = new URL(process.env.DATABASE_URL!);
@@ -54,16 +54,21 @@ test(
           await tx.spell.update({ where: { id: spell.id }, data: { sourcebookId: id } });
           assert.ok(!(await loadSpellCatalog(tx)).some((s) => s.id === spell.id));
           assert.ok((await loadSpellCatalog(tx, both)).some((s) => s.id === spell.id));
-          assert.equal((await freeCatalog(tx, "spell", [spell.id], [coreSourcebookId])).length, 0);
-          assert.equal((await freeCatalog(tx, "spell", [spell.id], both)).length, 1);
-          for (const kind of ["technique", "kiho", "kata", "tattoo"] as const) {
-            assert.equal((await freeCatalog(tx, kind, undefined, [id])).length, 0);
-            assert.ok((await freeCatalog(tx, kind, undefined, both)).length);
-          }
+          assert.ok((await freeCatalog(tx, "spell")).some((s) => s.id === spell.id));
+          assert.equal((await freeCatalog(tx, "spell", [spell.id])).length, 1);
+          const tattoo = await tx.tattoo.findFirstOrThrow({
+            where: { sourcebookId: coreSourcebookId },
+          });
+          await tx.tattoo.update({ where: { id: tattoo.id }, data: { sourcebookId: id } });
+          assert.ok(!(await loadTattooCatalog(tx)).some((t) => t.id === tattoo.id));
+          assert.ok(
+            (await loadTattooCatalog(tx, [coreSourcebookId], [tattoo.id])).some(
+              (t) => t.id === tattoo.id,
+            ),
+          );
           for (const load of [
             loadKihoCatalog,
             loadKataCatalog,
-            loadTattooCatalog,
             loadTraitCatalog,
             sheetSkillOptions,
             loadEquipment,

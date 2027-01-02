@@ -237,9 +237,10 @@ export async function loadSpellCatalog(
 export async function loadTattooCatalog(
   db: Prisma.TransactionClient = prisma,
   ids = [coreSourcebookId],
+  acquiredIds: string[] = [],
 ) {
   const rows = await db.tattoo.findMany({
-    where: { sourcebookId: { in: ids } },
+    where: { OR: [{ sourcebookId: { in: ids } }, { id: { in: acquiredIds } }] },
     include: { sourcebook },
   });
   return rows.map(({ sourcebook, ...row }) => ({
