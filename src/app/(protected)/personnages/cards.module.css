@@ -1,0 +1,77 @@
+.card {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  background: linear-gradient(110deg, #193141, #0b1823 85%);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 16px #030e1940;
+}
+
+.card:has(.link:hover),
+.card:focus-within {
+  border-color: var(--clan);
+}
+
+.link {
+  display: grid;
+  grid-template-columns: clamp(4rem, 19%, 5.5rem) 1fr;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0.875rem;
+  color: color-mix(in srgb, var(--clan), white 65%);
+  border-right: 1px solid var(--clan);
+  /* Vagues seigaiha en demi-cercles */
+  --wave: repeating-radial-gradient(
+    circle at 50% 100%,
+    transparent 0 3px,
+    #ffffff24 3px 4px,
+    transparent 4px 5px
+  );
+  background:
+    linear-gradient(transparent, #07152299),
+    var(--wave) 0 0 / 32px 16px,
+    color-mix(in srgb, var(--clan) 52%, #091522);
+}
+
+.seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72%;
+  aspect-ratio: 1;
+  background: #0c1923e6;
+  border-radius: 50%;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.seal::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background: currentColor;
+  mask: url("/anneau-encre.svg") center / contain no-repeat;
+}
+
+.clan {
+  margin-bottom: 0.125rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--clan), white 45%);
+}

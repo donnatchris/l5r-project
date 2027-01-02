@@ -273,13 +273,29 @@ td.equipped {
   margin-bottom: 1rem;
   font-size: 0.9rem;
 }
+.defenseValues {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-weight: 400;
+}
+.defenseValues > span {
+  white-space: nowrap;
+}
+.attackHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+}
 .attacks h3 {
   display: flex;
   gap: 0.45rem;
   align-items: center;
   font-weight: 650;
   color: var(--clan-ink);
-  margin-bottom: 0.4rem;
 }
 .attacks table {
   width: 100%;
@@ -291,7 +307,8 @@ td.equipped {
   color: var(--clan-ink);
 }
 .attacks :is(th, td) {
-  padding: 0.38rem 0.65rem;
+  padding: 0.22rem 0.4rem;
+  line-height: 1.3;
   text-align: start;
 }
 .attacks tbody {
@@ -307,7 +324,14 @@ td.equipped {
   font-size: 0.82rem;
   color: var(--muted-ink);
 }
-.options:has(div:empty) {
+.attacks .options td {
+  padding-top: 0;
+  padding-bottom: 0.35rem;
+}
+.options .actions {
+  gap: 0.2rem 0.65rem;
+}
+.options:has(> td > .actions:empty) {
   display: none;
 }
 .attacks select,
@@ -400,7 +424,7 @@ td.equipped {
 }
 
 @media screen {
-  @container (max-width: 48rem) {
+  @container (max-width: 41rem) {
     .attacks :is(table, tbody, .options td) {
       display: block;
     }
@@ -414,39 +438,44 @@ td.equipped {
     .attacks tbody tr:first-child {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      padding: 0.6rem 0.75rem;
-      gap: 0.25rem 0.6rem;
+      padding: 0.4rem 0.5rem;
+      gap: 0.15rem 0.5rem;
+      align-items: center;
     }
     .attacks tbody :is(th, td) {
       padding: 0;
       overflow-wrap: anywhere;
     }
     .attacks tbody th,
-    .attacks td[colspan],
-    .emphasis {
+    .attacks td[colspan] {
       grid-column: 1 / -1;
     }
     .attacks tbody.group tr {
       padding-block: 0.35rem;
       background: var(--clan-wash);
     }
-    .attacks .rule summary {
+    .attacks th .combatRule > button {
       font-size: 1rem;
       padding-block: 0.2rem;
     }
+    .attacks th:has(~ .emphasis) {
+      grid-column: 1;
+    }
     .emphasis {
+      grid-area: 1 / 2;
+      justify-self: end;
       color: var(--muted-ink);
       font-size: 0.82rem;
     }
     .emphasis::before {
-      content: "Spécialisation : ";
+      content: "Spéc. : ";
     }
     .attackRoll::before,
     .damageRoll::before {
       display: block;
       font-size: 0.8rem;
       font-weight: 600;
-      margin-bottom: 0.2rem;
+      margin-bottom: 0.1rem;
     }
     .attackRoll::before {
       content: "Attaque";
@@ -454,7 +483,7 @@ td.equipped {
     .damageRoll:not(:empty)::before {
       content: "Dégâts";
     }
-    .attacks td button {
+    .attacks td button:not(.combatRule > button) {
       min-height: 2.5rem;
       white-space: normal;
     }
@@ -462,9 +491,7 @@ td.equipped {
       width: 100%;
     }
     .options .actions {
-      border-top: 1px solid var(--line);
-      padding-block: 0.55rem;
-      margin-inline: 0.75rem;
+      margin-inline: 0.5rem;
     }
     .attacks :is(select, input[type="number"]) {
       min-height: 2.2rem;
@@ -494,17 +521,35 @@ td.equipped {
   color: var(--clan-ink);
   background: var(--clan-wash);
   font-size: 0.85rem;
-  padding-block: 0.3rem;
+  padding-block: 0.2rem;
 }
 .rule {
   max-width: 46rem;
   overflow-wrap: anywhere;
   font-weight: 400;
 }
-.rule summary {
-  cursor: pointer;
+.combatRule {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.45rem;
+  max-width: 100%;
+}
+.attacks .combatRule > button {
+  white-space: normal;
+  text-align: start;
   font-weight: 600;
   color: var(--clan-ink);
+}
+.actions > .combatRule {
+  background: var(--clan-wash);
+  border-radius: 0.25rem;
+  padding-inline: 0.35rem;
+}
+.combatRule > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 .rule p {
   white-space: pre-line;
@@ -517,6 +562,59 @@ td.equipped {
   font-size: 0.8rem;
   color: var(--muted-ink);
 }
-.actions:has(.rule) {
-  align-items: flex-start;
+
+@media print {
+  .defense .bar {
+    min-height: 6mm;
+    padding-block: 0;
+    font-size: 10pt;
+    gap: 1mm 4mm;
+  }
+  .attacks {
+    font-size: 9pt;
+    margin-bottom: 2mm;
+  }
+  .attackHeading,
+  .attacks .group {
+    break-after: avoid;
+  }
+  .attacks tbody {
+    break-inside: avoid;
+  }
+  .attacks :is(th, td),
+  .attacks .group th {
+    padding: 0.6mm 1mm;
+    line-height: 1.2;
+  }
+  .attacks thead,
+  .attacks .group th,
+  .attacks .options,
+  .attacks .options small {
+    font-size: 8pt;
+  }
+  .attacks .options td {
+    padding-bottom: 0.7mm;
+  }
+  .options .actions {
+    gap: 0.4mm 2mm;
+  }
+  .actions > .combatRule {
+    gap: 0.4mm 1mm;
+    padding-inline: 1mm;
+    border: 0.2mm solid var(--line);
+    break-inside: avoid;
+  }
+  .attacks td button,
+  .attacks select,
+  .attacks input:not([type="checkbox"]) {
+    min-height: auto;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+  }
+  .attacks input[type="checkbox"] {
+    width: 8pt;
+    height: 8pt;
+    vertical-align: middle;
+  }
 }

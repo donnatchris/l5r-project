@@ -1,4 +1,5 @@
 import { ringLabels } from "@/features/character-builder/components/fields";
+import type { Equipment } from "@/rules-engine/equipment-schema";
 import type { CharacterTraitSubtype, Ring, SkillCategory } from "@/generated/prisma/enums";
 
 import { compareByRank } from "../character-sheet/acquisition-order";
@@ -29,7 +30,7 @@ export function normalizeSearch(text: string) {
 
 export type Searchable = {
   name: string;
-  category?: SkillCategory | null;
+  category?: Equipment["category"] | SkillCategory | null;
   subtype?: CharacterTraitSubtype;
   ring?: Ring;
   rings?: Ring[];
@@ -65,7 +66,8 @@ export function catalogRanks(options: Searchable[]) {
     .sort((a, b) => (a ?? Infinity) - (b ?? Infinity));
 }
 
-export type CatalogFilter = Ring | SkillCategory | CharacterTraitSubtype | number | "UNRANKED";
+export type CatalogFilter =
+  Equipment["category"] | Ring | SkillCategory | CharacterTraitSubtype | number | "UNRANKED";
 
 function matchesTab(item: Searchable, tab?: CatalogFilter) {
   if (tab === undefined) return true;

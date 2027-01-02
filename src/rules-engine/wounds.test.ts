@@ -59,12 +59,12 @@ test("Standard, anciens brouillons et validation des saisies", () => {
 });
 
 test("Les PV perdus sont indépendants des changements de Terre et de campagne", () => {
-  const wounds = adjustWounds(35, 8, 2);
+  const wounds = adjustWounds(35, 8, 2, 52);
   assert.equal(wounds, 41);
   assert.equal(getHealth(2, 2, wounds).current, undefined);
   assert.equal(getHealth(2, 3, wounds).remaining, 11);
   assert.equal(getHealth(3, 2, wounds).remaining, 16);
-  assert.equal(adjustWounds(wounds, 0, 50), 0);
+  assert.equal(adjustWounds(wounds, 0, 50, 52), 0);
 });
 
 test("Blessure permanente et Mauvaise santé ne se soignent pas", () => {
@@ -93,7 +93,7 @@ test("Les pertes vident les niveaux depuis Indemne et les soins les remplissent 
   const values = (lost: number) => getHealth(2, 2, lost).levels.map((level) => level.remaining);
   assert.deepEqual(values(0), [10, 4, 4, 4, 4, 4, 4, 4]);
   assert.deepEqual(values(12), [0, 2, 4, 4, 4, 4, 4, 4]);
-  assert.deepEqual(values(adjustWounds(12, 0, 5)), [3, 4, 4, 4, 4, 4, 4, 4]);
+  assert.deepEqual(values(adjustWounds(12, 0, 5, 38)), [3, 4, 4, 4, 4, 4, 4, 4]);
   assert.deepEqual(values(39), [0, 0, 0, 0, 0, 0, 0, 0]);
 });
 
@@ -117,4 +117,12 @@ test("l’ajout libre est désactivé par défaut et configurable indépendammen
     false,
   );
   assert.equal(draftSchema.safeParse({ ...emptyDraft, allowFreeAdditions: "true" }).success, false);
+});
+
+test("Les pertes sont plafonnées et le repos soigne dès la première nuit", () => {
+  const { maxWounds } = getHealth(2, 2, 0);
+  const recovery = nightRecovery(2, 1, ["quick-healer"]);
+  assert.equal(adjustWounds(35, 10, 0, maxWounds), maxWounds);
+  assert.equal(adjustWounds(50, 0, recovery, maxWounds), maxWounds - 9);
+  assert.equal(adjustWounds(3, 0, recovery, maxWounds), 0);
 });

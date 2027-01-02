@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, useTransition, type FormEvent } from "react";
-import { HeartPulse, Settings } from "lucide-react";
+import { HeartPulse, MoonStar, Settings } from "lucide-react";
+import { showToast } from "@/components/ui/sonner";
 import { cinzel } from "@/app/fonts";
 import { SourcebooksField } from "@/components/sourcebooks-field";
 import type { SourcebookOption } from "@/rules-engine/sourcebooks";
@@ -63,6 +64,7 @@ function useHealthForm(id: string, close?: () => void) {
       try {
         const result = await changeHealthAction(id, parsed.data);
         if (result.error) return setError(result.error);
+        if (result.notice) showToast(result.notice, "success");
         if (value === null) form.reset();
         else close?.();
       } catch {
@@ -197,12 +199,10 @@ export function HealthPanel({
 }: HealthProps) {
   const { submit, pending, error } = useHealthForm(id);
   const multiplier = woundMultiplierSchema.parse(override ?? campaign ?? defaultWoundMultiplier);
-  const { levels, current, maxWounds, remaining, effectiveEarth, modifiers } = getHealth(
-    earth,
-    multiplier,
-    wounds,
-    traits,
-  );
+  const health = getHealth(earth, multiplier, wounds, traits);
+  const { maxWounds } = health;
+  const { levels, current, remaining, effectiveEarth, modifiers } =
+    wounds > maxWounds ? getHealth(earth, multiplier, maxWounds, traits) : health;
   const recovery = nightRecovery(stamina, insightRank, traits);
   return (
     <section aria-labelledby="health-title" className={styles.health}>
@@ -218,7 +218,7 @@ export function HealthPanel({
           {remaining} / {maxWounds} PV restants
         </b>
         {current?.penalty != null && <span>ND +{current.penalty}</span>}
-        <span className={styles.lostHealth}>{wounds} PV perdus</span>
+        <span className={styles.lostHealth}>{maxWounds - remaining} PV perdus</span>
         <span>
           Terre {effectiveEarth} × {multiplier}
         </span>
@@ -286,13 +286,33 @@ export function HealthPanel({
           ))}
         </tbody>
       </table>
-      <p>
-        Récupération par nuit de repos : <b>{recovery} PV</b>. Les malus de ND concernent tous les
-        jets.
-      </p>
+      <p className="text-[var(--muted-ink)]">Les malus de ND concernent tous les jets.</p>
       {modifiers.length > 0 && (
         <p className="mt-1 text-[var(--muted-ink)]">{modifiers.join(" · ")}</p>
       )}
+      <form
+        onSubmit={submit}
+        className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--line)] bg-[var(--action-paper)] px-3 py-2 print:mt-0 print:border-0 print:bg-transparent print:p-0"
+      >
+        <span className="flex items-baseline gap-2">
+          <strong className="text-lg whitespace-nowrap text-[var(--clan-ink)] tabular-nums print:text-inherit">
+            +{recovery} PV
+          </strong>
+          par nuit de repos
+        </span>
+        <input type="hidden" name="healed" value={recovery} />
+        <button
+          type="submit"
+          className={
+            button +
+            " inline-flex items-center justify-center gap-2 font-semibold transition-colors enabled:hover:bg-[var(--lacquer)] disabled:cursor-default max-sm:min-h-11 max-sm:w-full print:hidden"
+          }
+          disabled={pending || disabled || remaining === maxWounds}
+        >
+          <MoonStar size={16} aria-hidden="true" />
+          Nuit de repos
+        </button>
+      </form>
     </section>
   );
 }

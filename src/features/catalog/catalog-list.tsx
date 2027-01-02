@@ -3,6 +3,12 @@
 import { useState, type ReactNode } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import {
+  Backpack,
+  Shield,
+  Shirt,
+  PawPrint,
+  Package,
+  ArrowUpRight,
   GraduationCap,
   Swords,
   Store,
@@ -46,6 +52,16 @@ const elements = [
   { key: "WATER", icon: Waves },
   { key: "FIRE", icon: Flame },
   { key: "VOID", icon: CircleDot },
+] as const;
+
+const equipmentTypes = [
+  { key: "WEAPON", icon: Swords, label: "Armes" },
+  { key: "ARMOR", icon: Shield, label: "Armures" },
+  { key: "AMMUNITION", icon: ArrowUpRight, label: "Munitions" },
+  { key: "CLOTHING", icon: Shirt, label: "Vêtements" },
+  { key: "MOUNT", icon: PawPrint, label: "Montures" },
+  { key: "PACK", icon: Backpack, label: "Paquetage" },
+  { key: "MISCELLANEOUS", icon: Package, label: "Objets divers" },
 ] as const;
 
 const skillTypes = [
@@ -104,19 +120,22 @@ export function CatalogList<T extends Option>({
   const [selected, setSelected] = useState<TabKey>("ALL");
   const ranks = control || showElements ? [] : catalogRanks(options);
   const skills = skillTypes.filter(({ key }) => options.some((o) => o.category === key));
-  const tabs = showElements
-    ? elements.map((item) => ({ ...item, label: ringLabels[item.key] }))
-    : skills.length
-      ? skills.map((item) => ({ ...item, label: skillCategories[item.key] }))
-      : ranks.length
-        ? ranks.map((rank) => ({
-            key: rank ?? ("UNRANKED" as const),
-            label: rank == null ? "Non précisé" : `Rang ${rank}`,
-            icon: rank == null ? CircleHelp : Layers,
-          }))
-        : traitTypes
-            .filter(({ key }) => options.some((option) => option.subtype === key))
-            .map((item) => ({ ...item, label: subtypes[item.key] }));
+  const equipment = equipmentTypes.filter(({ key }) => options.some((o) => o.category === key));
+  const tabs = equipment.length
+    ? equipment
+    : showElements
+      ? elements.map((item) => ({ ...item, label: ringLabels[item.key] }))
+      : skills.length
+        ? skills.map((item) => ({ ...item, label: skillCategories[item.key] }))
+        : ranks.length
+          ? ranks.map((rank) => ({
+              key: rank ?? ("UNRANKED" as const),
+              label: rank == null ? "Non précisé" : `Rang ${rank}`,
+              icon: rank == null ? CircleHelp : Layers,
+            }))
+          : traitTypes
+              .filter(({ key }) => options.some((option) => option.subtype === key))
+              .map((item) => ({ ...item, label: subtypes[item.key] }));
   const active = tabs.some(({ key }) => key === selected) ? selected : "ALL";
   const visible = filterCatalog(options, search, active === "ALL" ? undefined : active);
   const input = (

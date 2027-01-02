@@ -10,6 +10,7 @@ import {
   Moon,
   Flower2,
   Brush,
+  Backpack,
 } from "lucide-react";
 export const tileClass =
   "flex cursor-pointer items-center justify-center gap-3 rounded-lg border p-5 font-serif text-xl hover:border-primary hover:bg-primary/5 focus-visible:ring-2 sm:flex-col";
@@ -74,6 +75,7 @@ export const sections = [
     ],
   },
   { title: "Capacités", entries: kinds },
+  { title: "Matériel", entries: [{ slug: "equipement", plural: "Équipement", icon: Backpack }] },
 ] as const;
 export type Category = (typeof sections)[number]["entries"][number];
 export const categories = sections.flatMap<Category>((section) => section.entries);

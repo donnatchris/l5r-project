@@ -1,3 +1,6 @@
+import profiles from "../../../prisma/data/l5r-4e-core/fr/equipment.json";
+import { equipmentSchema, type Equipment } from "@/rules-engine/equipment-schema";
+import { equipmentFacts } from "./equipment-details";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { catalogRanks, filterCatalog } from "./catalog-order";
@@ -62,4 +65,37 @@ test("les compétences se filtrent par catégorie et spécialisation, y compris 
   assert.deepEqual(filterCatalog(options, "", "MERCHANT"), [options[2]]);
   assert.deepEqual(filterCatalog(options, "katana", "HIGH"), []);
   assert.equal(filterCatalog(options, "").length, options.length);
+});
+
+test("l’équipement combine onglets et recherche par caractéristique", () => {
+  const options = equipmentSchema
+    .array()
+    .parse(profiles)
+    .map((p) => ({ name: p.name, category: p.category, facts: equipmentFacts(p, []) }));
+  const names = (term: string, category: Equipment["category"]) =>
+    filterCatalog(options, term, category).map((o) => o.name);
+  assert.ok(names("3k2", "WEAPON").includes("Katana"));
+  assert.deepEqual(names("3k2", "ARMOR"), []);
+  assert.deepEqual(names("a cheval", "ARMOR"), ["Armure d’équitation"]);
+  assert.deepEqual(names("60 fleches", "MISCELLANEOUS"), ["Carquois"]);
+  assert.deepEqual(names("corde", "PACK"), ["Paquetage de voyage"]);
+  assert.ok(names("2k2", "AMMUNITION").includes("Feuille de saule"));
+  assert.equal(names("entretien", "MOUNT").length, 3);
+});
+
+test("les fiches distinguent les valeurs à pied, à cheval et après mouvement", () => {
+  const equipment = equipmentSchema.array().parse(profiles);
+  function facts(name: string) {
+    const profile = equipment.find((item) => item.name === name);
+    assert.ok(profile);
+    return equipmentFacts(profile, []);
+  }
+  const armor = facts("Armure d’équitation");
+  assert.equal(armor["ND d’armure"], "+4 à pied · +12 à cheval");
+  assert.equal(armor.Réduction, "4");
+  assert.match(
+    facts("Lance").Mêlée,
+    /1k2.*à cheval après un mouvement.*3k4.*\+10 à pied.*\+5 à cheval/i,
+  );
+  assert.match(facts("Dai-kyu").Tir, /ND d’attaque \+10 à pied/);
 });

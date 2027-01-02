@@ -11,7 +11,7 @@ export function Footer() {
   const website = z.hostname().catch("").parse(process.env.FOOTER_WEBSITE);
 
   return (
-    <footer className="mt-auto bg-black/15 text-sm text-muted-foreground print:hidden">
+    <footer className="relative z-0 mt-auto bg-transparent text-sm text-muted-foreground print:hidden">
       <div className="h-px bg-linear-to-r from-transparent via-primary/45 to-transparent" />
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-5 pt-6 pb-4 sm:flex-row sm:justify-between sm:px-8 [&_a]:outline-offset-4 [&_a]:transition-colors [&_a:focus-visible]:outline-primary">
         <Link

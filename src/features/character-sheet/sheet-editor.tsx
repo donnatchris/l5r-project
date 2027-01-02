@@ -482,16 +482,29 @@ export function SheetCreationDialog() {
           </DialogDescription>
         </DialogHeader>
         <p className={styles.creationInstructions}>
-          Remplissez les champs restants et dépensez vos XP de départ. Vous pouvez avancer à votre
-          rythme et reprendre la fiche plus tard.
+          <strong>Remplissez les champs restants</strong> (choix des sorts pour les shugenjas, kihos
+          ou tatouages pour les moines, etc), achetez avantages et désavantages et{" "}
+          <strong>dépensez vos XP de départ</strong>.
+        </p>
+        <p className={styles.creationInstructions}>
+          Finalisez votre personnage en répondant au <strong>jeu des vingt questions</strong> pour
+          créer son background.
+        </p>
+        <p className={styles.creationInstructions}>
+          Dans l'onglet équipement, n'oubliez pas de{" "}
+          <strong>cocher le matériel actuellement équipé</strong>, notamment l'armure portée afin
+          que celle-ci soit prise en compte dans le calcul du ND d'armure.
+        </p>
+        <p className={styles.creationInstructions}>
+          Vous pouvez avancer à votre rythme et reprendre la fiche plus tard.
         </p>
         <div className={styles.creationReminder}>
           <Save size={22} aria-hidden="true" />
           <div>
             <strong>Enregistrez avant de fermer</strong>
             <p>
-              Cliquez sur « Enregistrer les modifications » pour retrouver votre progression la
-              prochaine fois.
+              En mode édition, pensez à cliquer sur "Enregistrer les modifications" pour retrouver
+              votre progression la prochaine fois.
             </p>
           </div>
         </div>

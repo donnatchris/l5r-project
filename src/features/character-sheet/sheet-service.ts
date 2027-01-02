@@ -7,7 +7,13 @@ import {
 } from "@/features/character-progression/trait-service";
 import { planTattoos } from "@/rules-engine/tattoos";
 import { freeCatalog } from "./free-catalog";
-import { adjustWounds, type HealthChange } from "@/rules-engine/wounds";
+import {
+  adjustWounds,
+  defaultWoundMultiplier,
+  getHealth,
+  type HealthChange,
+  woundMultiplierSchema,
+} from "@/rules-engine/wounds";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
@@ -749,6 +755,7 @@ export async function changeHealth(
   return prisma.$transaction(async (tx) => {
     const lock = await lockSheetResources(tx, ownerId, characterId);
     if (lock.error) return { error: lock.error };
+    const result: SheetEditResult = {};
     const data: Prisma.CharacterUpdateInput = { updatedAt: lock.updatedAt };
     if ("woundMultiplier" in request) {
       if (request.allowedSourcebookIds) {
@@ -761,16 +768,29 @@ export async function changeHealth(
         data.allowOptionalKihos = request.allowOptionalKihos;
       if (request.allowFreeAdditions !== undefined)
         data.allowFreeAdditions = request.allowFreeAdditions;
-    } else {
-      const latest = await tx.character.findFirstOrThrow({
-        where: lock.where,
-        select: { wounds: true },
-      });
-      const wounds = adjustWounds(latest.wounds, request.lost, request.healed);
-      if (!z.int32().safeParse(wounds).success) return { error: "Trop de PV perdus." };
-      data.wounds = wounds;
+    }
+    const character = await readCharacter(ownerId, characterId, tx);
+    const earth = character?.summary?.rings.EARTH;
+    if (character && earth) {
+      const override =
+        "woundMultiplier" in request ? request.woundMultiplier : character.woundMultiplier;
+      const multiplier = woundMultiplierSchema.parse(
+        override ?? character.campaign?.woundMultiplier ?? defaultWoundMultiplier,
+      );
+      const { maxWounds } = getHealth(earth, multiplier, character.wounds, character.traitSlugs);
+      const { lost, healed } = "lost" in request ? request : { lost: 0, healed: 0 };
+      data.wounds = adjustWounds(character.wounds, lost, healed, maxWounds);
+      if ("lost" in request) {
+        const delta = Math.min(character.wounds, maxWounds) - data.wounds;
+        const count = Math.abs(delta);
+        const verb = delta > 0 ? "récupéré" : "perdu";
+        result.notice =
+          delta === 0 ? "Aucune variation de PV." : `${count} PV ${verb}${count > 1 ? "s" : ""}.`;
+      }
+    } else if ("lost" in request) {
+      return { error: "Impossible de déterminer les PV maximum de cette fiche." };
     }
     await tx.character.update({ where: { id: characterId }, data });
-    return {};
+    return result;
   });
 }

@@ -127,6 +127,9 @@
   body {
     @apply bg-background text-foreground;
   }
+  body:has([data-character-sheet]) > footer {
+    display: none;
+  }
   html {
     @apply font-sans;
   }

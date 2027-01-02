@@ -1,3 +1,5 @@
+import { equipmentOptions, roninEquipment } from "@/rules-engine/creation/character-rules";
+import { loadEquipment } from "@/features/character-sheet/equipment-service";
 import { coreSourcebookId } from "@/rules-engine/sourcebooks";
 import { storedTattooSchema, tattooSchoolSchema, togashiId } from "@/rules-engine/tattoos";
 import { kihoRulesSchema } from "@/rules-engine/kihos";
@@ -342,6 +344,7 @@ export async function loadTrainingOptions(
   const catalog = await loadCreationCatalog(origins, origin, { trainingOnly: true, ids });
   return (
     catalog && {
+      equipmentProfiles: catalog.equipmentProfiles,
       school: catalog.school,
       skills: catalog.skills,
       kihos: catalog.kihos,
@@ -429,7 +432,17 @@ export async function loadCreationCatalog(
       ? { items: [], currency: {} }
       : equipmentSchema.parse(school.startingEquipment);
 
+  const labels = origin.path === "RONIN_WITHOUT_SCHOOL" ? roninEquipment.items : equipment.items;
+  const equipmentProfiles = labels.some((label) => equipmentOptions(label, []) !== null)
+    ? await loadEquipment(prisma, ids)
+    : [];
+  const eligible = new Set(
+    labels.flatMap(
+      (label) => equipmentOptions(label, equipmentProfiles)?.map((o) => o.profile.id) ?? [],
+    ),
+  );
   return {
+    equipmentProfiles: equipmentProfiles.filter((profile) => eligible.has(profile.id)),
     school:
       school && schoolSkills
         ? {

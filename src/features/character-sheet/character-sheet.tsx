@@ -371,7 +371,11 @@ export function CharacterSheet({
   };
 
   const sheet = (
-    <main className={styles.page} style={{ "--clan-accent": accent } as CSSProperties}>
+    <main
+      data-character-sheet
+      className={styles.page}
+      style={{ "--clan-accent": accent } as CSSProperties}
+    >
       {afterCreation && <SheetCreationDialog />}
       <div className={styles.toolbar}>
         <MenuLink />

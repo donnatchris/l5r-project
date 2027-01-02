@@ -379,3 +379,7 @@ export function weaponRolls(item: Gear, mode: Attack, stats: CombatStats, contex
     voidDamage: !!rules?.voidDamageBonus,
   };
 }
+
+export function startingArmorIndex(items: readonly { profile?: { category: string } }[]) {
+  return items.findIndex((item) => item.profile?.category === "ARMOR");
+}

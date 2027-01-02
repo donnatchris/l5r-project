@@ -19,8 +19,9 @@ export const healthChangeSchema = z.union([
 ]);
 export type HealthChange = z.infer<typeof healthChangeSchema>;
 
-export function adjustWounds(wounds: number, lost: number, healed: number) {
-  return Math.max(0, wounds + lost - healed);
+export function adjustWounds(wounds: number, lost: number, healed: number, maxWounds: number) {
+  const current = Math.min(wounds, maxWounds);
+  return Math.min(maxWounds, Math.max(0, current + lost - healed));
 }
 
 // L5R 4e, Core Rulebook (VO), pp. 82, 84. Fiche de personnage VF, p. 1.

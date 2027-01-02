@@ -87,13 +87,6 @@ export function Navbar() {
                 {label}
               </DropdownMenuItem>
             ))}
-            <DropdownMenuItem
-              render={<SheetLink href="/accueil#comment-ca-marche" />}
-              className="h-10 gap-3 px-3"
-            >
-              <CircleHelp aria-hidden="true" />
-              Comment ça marche ?
-            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </nav>

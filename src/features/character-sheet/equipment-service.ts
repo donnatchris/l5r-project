@@ -3,9 +3,10 @@ import { Prisma } from "@/generated/prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { customSchema, equipmentSchema, inventoryChange } from "@/rules-engine/equipment-schema";
+import { startingArmorIndex } from "@/rules-engine/equipment";
 
 type Entry = { id: string; name: string; slug: string };
-function matchItem(name: string, catalog: Entry[]) {
+function matchItem<T extends Entry>(name: string, catalog: T[]) {
   const label = name
     .replace(/^Cheval \((.+)\)$/i, "$1")
     .replace(/^Éventail de guerre$/i, "Éventail de guerre (tessen)");
@@ -21,14 +22,21 @@ export async function grantedItems(
   tx: Prisma.TransactionClient,
   names: string[],
   ids = [coreSourcebookId],
+  { atCreation = false } = {},
 ) {
   const catalog = await tx.equipment.findMany({
     where: { sourcebookId: { in: ids } },
-    select: { id: true, slug: true, name: true },
+    select: { id: true, slug: true, name: true, category: true },
   });
-  return names
+  const items = names
     .flatMap((name) => (/^daisho$/i.test(name) ? ["Katana", "Wakizashi"] : [name]))
-    .map((name) => ({ name, equipmentId: matchItem(name, catalog)?.id }));
+    .map((name) => ({ name, profile: matchItem(name, catalog) }));
+  const armorIndex = atCreation ? startingArmorIndex(items) : -1;
+  return items.map(({ name, profile }, index) => ({
+    name,
+    equipmentId: profile?.id,
+    equipped: index === armorIndex,
+  }));
 }
 
 export async function loadEquipment(

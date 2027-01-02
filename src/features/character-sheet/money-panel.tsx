@@ -3,10 +3,32 @@ import { setCurrencyAction } from "./actions";
 import { currencies, currencyChangeSchema, type CurrencyChange } from "./schemas";
 
 const currencyColors = {
-  koku: "text-[#795600] [&_input]:border-[#be941f] [&_input]:bg-[#fff6d6]",
-  bu: "text-[#505b69] [&_input]:border-[#98a4b3] [&_input]:bg-[#eef1f5]",
-  zeni: "text-[#903f1c] [&_input]:border-[#c47a50] [&_input]:bg-[#ffecdf]",
+  koku: "#caa345",
+  bu: "#b1b5b9",
+  zeni: "#ba7333",
 } satisfies Record<CurrencyChange["name"], string>;
+
+function Coin({ name }: { name: CurrencyChange["name"] }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="26"
+      height="26"
+      viewBox="-51 -51 102 102"
+      fill="none"
+      stroke="#79654e"
+      strokeWidth="3"
+      className="shrink-0"
+    >
+      <circle r="49" fill={currencyColors[name]} />
+      <circle r="40" strokeWidth="1.5" />
+      <rect x="-12" y="-12" width="24" height="24" rx="2" fill="#554939" stroke="none" />
+      {[0, 90, 180, 270].map((angle) => (
+        <path key={angle} transform={`rotate(${angle})`} d="M0 -39V-21 M-7 -33H7 M-9 -26H9" />
+      ))}
+    </svg>
+  );
+}
 
 export function MoneyPanel({
   id,
@@ -66,10 +88,13 @@ function CurrencyField({
 
   return (
     <div>
-      <label className={`grid gap-1 text-sm font-semibold ${currencyColors[name]}`}>
-        <span className="capitalize">{name}</span>
+      <label className="grid gap-1 text-sm font-semibold">
+        <span className="flex items-center gap-1.5 capitalize">
+          <Coin name={name} />
+          {name}
+        </span>
         <input
-          className="w-full rounded border outline-current p-2 tabular-nums disabled:opacity-60"
+          className="w-full rounded border border-current/25 bg-transparent p-2 tabular-nums outline-current disabled:opacity-60"
           type="text"
           inputMode="numeric"
           value={draft ?? amount}

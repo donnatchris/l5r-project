@@ -14,9 +14,24 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const title = "La Légende des Cinq Anneaux - beyond";
+const description =
+  "Créez et jouez vos personnages pour La Légende des Cinq Anneaux, quatrième édition.";
+const images = [{ url: "/partage.jpg", width: 1200, height: 630, alt: title }];
+
 export const metadata: Metadata = {
-  title: "La Légende des Cinq Anneaux",
-  description: "Créateur de personnages pour La Légende des Cinq Anneaux, quatrième édition.",
+  metadataBase: process.env.BETTER_AUTH_URL ? new URL(process.env.BETTER_AUTH_URL) : undefined,
+  title,
+  description,
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: title,
+    title,
+    description,
+    images,
+  },
+  twitter: { card: "summary_large_image", title, description, images },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

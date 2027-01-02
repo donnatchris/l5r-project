@@ -944,7 +944,13 @@
   }
 
   .combatHeading {
-    margin-bottom: 1mm;
+    float: right;
+    margin: 0 0 0 3mm;
+  }
+
+  .initiative {
+    min-height: 6mm;
+    font-size: 10pt;
   }
 
   .combatReferences,

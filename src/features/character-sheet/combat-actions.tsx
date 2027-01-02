@@ -11,22 +11,31 @@ import {
   type CombatTraining,
 } from "@/rules-engine/combat-actions";
 import type { CombatStats } from "@/rules-engine/equipment";
+import { SheetPopover } from "./sheet-help";
 import styles from "./equipment.module.css";
 import sheet from "./character-sheet.module.css";
 
 export function Rule({ action, children }: { action: CombatAction; children?: ReactNode }) {
   return (
-    <div className={styles.rule}>
-      <details>
-        <summary>{action.name}</summary>
+    <div className={styles.combatRule}>
+      <SheetPopover
+        modal
+        title={action.name}
+        label={
+          <span className={sheet.skillLabel}>
+            <span>{action.name}</span>
+          </span>
+        }
+        popupClassName={styles.rule}
+      >
         <p>{action.description}</p>
         <small>
           {action.book}, p. {action.page}
           {action.endPage && "–" + action.endPage}
         </small>
-      </details>
-      {action.frequency && <small>{action.frequency}</small>}
+      </SheetPopover>
       {children}
+      {action.frequency && <small>{action.frequency}</small>}
     </div>
   );
 }

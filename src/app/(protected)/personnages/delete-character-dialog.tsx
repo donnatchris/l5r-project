@@ -55,7 +55,7 @@ export function DeleteCharacterDialog({ id, name }: { id: string; name: string }
           <Button
             variant="ghost"
             size="icon"
-            className="-mt-1 -mr-1 size-11 rounded-full text-white hover:bg-black/20 hover:text-white focus-visible:ring-white dark:hover:bg-black/20"
+            className="-mt-1 -mr-1 size-11 rounded-full text-white hover:bg-red-500/15 hover:text-red-400 focus-visible:ring-white dark:hover:bg-red-500/15"
           />
         }
       >

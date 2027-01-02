@@ -25,12 +25,7 @@ import {
   type DicePool,
 } from "@/rules-engine/dice";
 
-import {
-  armorAdjustment,
-  netWounds,
-  masteryBenefits,
-  type RollContext,
-} from "@/rules-engine/masteries";
+import { netWounds, masteryBenefits, type RollContext } from "@/rules-engine/masteries";
 import styles from "./dice-roller.module.css";
 
 export type DiceRollCost = {
@@ -103,19 +98,15 @@ export function DiceRoller({
   const choice = choices?.find((item) => item.label === selection);
   const activePool = custom ? "4g3" : (pool ?? choice?.pool);
   const [situation, setSituation] = useState("");
-  const [lowerTn, setLowerTn] = useState(false);
-  const [armor, setArmor] = useState("");
-  const [target, setTarget] = useState("");
   const context = contexts?.find((c) => c.label === situation);
   const { freeRaises: raises, tnReduction } = masteryBenefits(
     skillRank ?? 0,
     context,
-    lowerTn,
+    false,
     freeRaise,
   );
-  const adjustArmor = armorMultiplier !== undefined || context?.ignoreArmor;
-  const tnChange =
-    tnIncrease - tnReduction + armorAdjustment(armorMultiplier, Number(armor), context);
+  const armorFactor = context?.ignoreArmor ? 0 : armorMultiplier;
+  const tnChange = tnIncrease - tnReduction;
   const cappedRoll = combat || skillRank !== undefined || !!cost;
   const baseCounts = activePool ? parseDicePool(activePool) : null;
   if (baseCounts) {
@@ -218,9 +209,6 @@ export function DiceRoller({
     setUseVoid(false);
     setSelection("");
     setSituation("");
-    setLowerTn(false);
-    setTarget("");
-    setArmor("");
     setEditedNotation(null);
     const firstOption = cost?.options[0];
     setCostSelection(firstOption && firstOption.remaining > 0 ? firstOption.id : "");
@@ -276,16 +264,14 @@ export function DiceRoller({
             )}
           </DialogDescription>
           {hint && <p className={styles.summary}>{hint}</p>}
-          {(raises > 0 || tnChange !== 0 || context || target || lowerTn) && (
+          {(raises > 0 || tnChange !== 0 || context || armorFactor !== undefined) && (
             <p className={styles.summary}>
               {[
                 raises > 0 &&
                   (raises === 1 ? "1 Augmentation gratuite" : raises + " Augmentations gratuites"),
                 context?.label,
-                lowerTn && "Rang 10 · ND −5 inclus",
-                target
-                  ? "ND " + (Number(target) + tnChange)
-                  : tnChange !== 0 && "ND" + formatModifier(tnChange),
+                armorFactor !== undefined && "Bonus d’armure adverse × " + armorFactor,
+                tnChange !== 0 && "ND" + formatModifier(tnChange),
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -347,37 +333,6 @@ export function DiceRoller({
                     <option key={c.label}>{c.label}</option>
                   ))}
                 </select>
-              </label>
-            )}
-            {skillRank === 10 && (
-              <RollOption
-                icon={Minus}
-                title="Rang 10 · réduire le ND de 5"
-                hint="Utilise l’Augmentation gratuite du rang 10 (p. 79 et 133)."
-                checked={lowerTn}
-                onChange={setLowerTn}
-              />
-            )}
-            {adjustArmor && (
-              <label className={styles.trait}>
-                Bonus d’armure inclus dans le ND (×{context?.ignoreArmor ? 0 : armorMultiplier})
-                <input
-                  type="number"
-                  min="0"
-                  value={armor}
-                  onChange={(e) => setArmor(e.target.validity.valid ? e.target.value : "")}
-                />
-              </label>
-            )}
-            {(skillRank === 10 || tnChange !== 0 || adjustArmor || target) && (
-              <label className={styles.trait}>
-                ND initial (facultatif)
-                <input
-                  type="number"
-                  min="0"
-                  value={target}
-                  onChange={(e) => setTarget(e.target.validity.valid ? e.target.value : "")}
-                />
               </label>
             )}
             {activePool && (

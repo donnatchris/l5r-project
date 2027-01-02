@@ -1,3 +1,4 @@
+import { equipmentFacts } from "@/features/catalog/equipment-details";
 import { Rule, Amount, ActionRow, EffectControls, Damage } from "./combat-actions";
 import { summonedWeapon, type DirectAction } from "@/rules-engine/combat-actions";
 import { movement } from "@/rules-engine/masteries";
@@ -24,7 +25,7 @@ import {
 } from "@/rules-engine/equipment";
 import { equipmentAction } from "./actions";
 import { EquipmentEditor, skillLabel, traits } from "./equipment-editor";
-import { SheetHelp } from "./sheet-help";
+import { SheetHelp, SheetPopover } from "./sheet-help";
 import sheet from "./character-sheet.module.css";
 import styles from "./equipment.module.css";
 
@@ -76,9 +77,19 @@ export function AttackTable({
   ] as const;
   return (
     <div className={styles.attacks}>
-      <h3 id="sheet-attacks">
-        <Swords size={16} /> Attaques
-      </h3>
+      <div className={styles.attackHeading}>
+        <h3 id="sheet-attacks">
+          <Swords size={16} /> Attaques
+        </h3>
+        <select
+          aria-label="Situation pour les jets d’attaque et de compétence"
+          value={mounted ? "mounted" : "foot"}
+          onChange={(event) => equipment.mount(event.target.value === "mounted")}
+        >
+          <option value="foot">À pied</option>
+          <option value="mounted">À cheval</option>
+        </select>
+      </div>
       {weapons.length || direct.length ? (
         <div
           className={sheet.skillScroll}
@@ -92,8 +103,10 @@ export function AttackTable({
                 <th scope="col">Action</th>
                 <th scope="col">Compétence</th>
                 <th scope="col">Trait</th>
-                <th scope="col">Spécialisation</th>
-                <th scope="col">Attaque / Incantation</th>
+                <th scope="col" aria-label="Spécialisation">
+                  <abbr title="Spécialisation">Spéc.</abbr>
+                </th>
+                <th scope="col">Attaque / Sort</th>
                 <th scope="col">Dégâts</th>
               </tr>
             </thead>
@@ -205,7 +218,6 @@ function Rolls({
   const [trait, setTrait] = useState(0);
   const [arrowId, setArrow] = useState("willow-leaf");
   const [selected, set] = useState<string[]>([]);
-  const [targetReduction, setTargetReduction] = useState("");
   const [distance, setDistance] = useState("");
   const arrow = catalog.find((x) => x.slug === arrowId);
   const result = weaponRolls(item, mode, stats, {
@@ -222,7 +234,6 @@ function Rolls({
     largeTarget: selected.includes("large"),
     meleeRange: selected.includes("close"),
     distance: Number(distance),
-    targetReduction: targetReduction ? Number(targetReduction) : undefined,
   });
   function toggle(key: string, label: string) {
     return (
@@ -252,7 +263,7 @@ function Rolls({
               armorMultiplier: result.multiplier,
               tnIncrease: result.tn,
             }
-          : { reduction: result.reduction })}
+          : {})}
         pool={r.pool}
         modifier={r.modifier}
         explodeTens={r.explodeTens}
@@ -414,36 +425,45 @@ function Rolls({
         result.rank >= 3 &&
         mode.type === "MELEE" &&
         toggle("firstRound", "Premier round")}
-      {result.damage && (
-        <label>
-          Réduction adverse{" "}
-          <input
-            type="number"
-            min="0"
-            placeholder="—"
-            value={targetReduction}
-            onChange={(event) => setTargetReduction(event.target.value.replace(/[^0-9]/g, ""))}
-          />
-        </label>
-      )}
       {result.ignoredReduction > 0 && <span>Réduction ignorée · {result.ignoredReduction}</span>}
       {result.tn > 0 && <strong>ND d’attaque +{result.tn}</strong>}
       {result.multiplier !== undefined && <span>Bonus d’armure adverse × {result.multiplier}</span>}
       {result.penalty > 0 && <span>Distance · −{result.penalty}g0</span>}
     </>
   );
+  const weaponName =
+    summoned && source
+      ? source.name
+      : !item.equipmentId && item.profile
+        ? item.profile.name
+        : item.name;
   if (table)
     return (
       <tbody>
         <tr>
           <th scope="row">
-            {source ? (
+            {source && !summoned ? (
               <Rule action={source} />
             ) : (
-              <details className={styles.rule}>
-                <summary>
-                  {!item.equipmentId && item.profile ? item.profile.name : item.name}
-                </summary>
+              <SheetPopover
+                modal
+                title={weaponName}
+                label={
+                  <span className={sheet.skillLabel}>
+                    <span>{weaponName}</span>
+                  </span>
+                }
+                popupClassName={styles.rule}
+              >
+                {source && (
+                  <>
+                    <p>{source.description}</p>
+                    <small>
+                      {source.book}, p. {source.page}
+                      {source.endPage && "–" + source.endPage}
+                    </small>
+                  </>
+                )}
                 {item.profile && (
                   <>
                     <p>{item.profile.description}</p>
@@ -460,10 +480,11 @@ function Rolls({
                     {item.profile.sourceNote}
                   </>
                 )}
-                {item.custom?.description}
-                {item.notes}
-              </details>
+                {item.custom?.description && <p>{item.custom.description}</p>}
+                {item.notes && <p>{item.notes}</p>}
+              </SheetPopover>
             )}{" "}
+            {summoned && source?.frequency && <small>{source.frequency}</small>}
             {modeControl}
           </th>
           <td>
@@ -547,17 +568,24 @@ export function useSheetEquipment(
 ) {
   const [mounted, mount] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
+  const [mountedStance, setMountedStance] = useState(false);
   const [stance, setStance] = useState<Stance>("attack");
   const [fullDefenseRoll, setRoll] = useState<number>();
   stats = { ...stats, stance, fullDefenseRoll };
   const items = equipmentList(inventory, catalog);
-  const summary = defense(items, stats, mounted, selected);
+  const onFoot = defense(items, stats, false, selected);
+  const onHorse = defense(items, stats, true, selected);
+  const summary = mountedStance ? onHorse : onFoot;
   return {
     items,
     stats,
     summary,
+    onFoot,
+    onHorse,
     mounted,
     mount,
+    mountedStance,
+    setMountedStance,
     selected,
     setSelected,
     setRoll,
@@ -568,12 +596,38 @@ export function useSheetEquipment(
   };
 }
 
+function DefenseValue({ foot, horse }: { foot: number | null; horse: number | null }) {
+  if (foot === horse) return <b>{foot ?? "—"}</b>;
+  return (
+    <span className={styles.defenseValues}>
+      <span>
+        <b>{foot ?? "—"}</b> à pied
+      </span>{" "}
+      /{" "}
+      <span>
+        <b>{horse ?? "—"}</b> à cheval
+      </span>
+    </span>
+  );
+}
+
 export function DefensePanel({ equipment }: Pick<Props, "equipment">) {
-  const { items, summary, mounted, mount, selected, setSelected, stats, changeStance, setRoll } =
-    equipment;
+  const {
+    items,
+    summary,
+    mounted,
+    onFoot,
+    onHorse,
+    selected,
+    setSelected,
+    stats,
+    changeStance,
+    setRoll,
+  } = equipment;
   const [terrain, setTerrain] = useState(0);
   const [hidden, setHidden] = useState(false);
   const rank = (slug: string) => stats.skills.find((s) => s.slug === slug)?.rank ?? 0;
+  const unavailable = stats.stance === "fullAttack" && !onHorse.fullAttackAllowed;
   const move =
     stats.water && !mounted
       ? movement(stats.water, rank("athletics"), terrain, hidden ? rank("stealth") : undefined)
@@ -583,28 +637,30 @@ export function DefensePanel({ equipment }: Pick<Props, "equipment">) {
       <div className={styles.bar}>
         <strong>
           <Shield size={17} /> <SheetHelp topic="armorTn">ND d’armure</SheetHelp>{" "}
-          <b>{summary.tn ?? "—"}</b>
+          <DefenseValue foot={onFoot.tn} horse={unavailable ? null : onHorse.tn} />
         </strong>
         <strong>
-          <SheetHelp topic="reduction">Réduction</SheetHelp> <b>{summary.reduction}</b>
+          <SheetHelp topic="reduction">Réduction</SheetHelp>{" "}
+          <DefenseValue foot={onFoot.reduction} horse={onHorse.reduction} />
         </strong>
+        {unavailable && <small>Attaque totale indisponible à cheval.</small>}
         <label>
           <input
             type="checkbox"
-            checked={mounted}
-            onChange={(e) => {
-              mount(e.target.checked);
-              if (stats.stance === "fullAttack") changeStance("attack");
+            checked={equipment.mountedStance}
+            onChange={(event) => {
+              equipment.setMountedStance(event.target.checked);
+              if (event.target.checked && unavailable) changeStance("attack");
             }}
-          />{" "}
+          />
           À cheval
         </label>
         <label className={styles.stance}>
-          Posture{" "}
+          Posture actuelle{" "}
           <select value={stats.stance} onChange={(e) => changeStance(e.target.value as Stance)}>
             <option value="attack">Attaque</option>
             <option value="fullAttack" disabled={!summary.fullAttackAllowed}>
-              Attaque totale
+              Attaque totale{!summary.fullAttackAllowed && " (Équitation 3 requise)"}
             </option>
             <option value="defense">Défense</option>
             <option value="fullDefense">Défense totale (Esquive)</option>
@@ -780,6 +836,16 @@ export function EquipmentPanel({ id, equipment, catalog, disabled }: Props) {
               {entries.map((item) => {
                 const { profile: p, custom } = item;
                 const armor = custom?.armor ?? p?.rules;
+                const facts =
+                  p && (category === "ARMOR" || category === "WEAPON" || category === "AMMUNITION")
+                    ? equipmentFacts(
+                        p,
+                        (p.rules?.attacks ?? []).map(({ skillSlug: slug }) => ({
+                          slug,
+                          name: skillLabel(slug),
+                        })),
+                      )
+                    : {};
                 const pair = !item.equipmentId && p;
                 const permanent = item.id === "unarmed";
                 const name = pair ? p.name + " · " + item.name : item.name;
@@ -826,6 +892,11 @@ export function EquipmentPanel({ id, equipment, catalog, disabled }: Props) {
                           <ChevronDown size={14} aria-hidden="true" />
                         </summary>
                         <div className={styles.content}>
+                          {Object.entries(facts).map(([label, value]) => (
+                            <p key={label}>
+                              <strong>{label}</strong> · {value}
+                            </p>
+                          ))}
                           {item.attacks.length > 0 && (
                             <Rolls
                               inventory={items}

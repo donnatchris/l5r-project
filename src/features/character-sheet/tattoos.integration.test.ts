@@ -69,7 +69,7 @@ test(
           familyProfileId: "l5r-4e-core-hida-crab",
           affiliationId: "l5r-4e-core-crab",
           schoolSkills: { 6: ["l5r-4e-core-skill-jiujutsu"] },
-          equipment: { 0: "Armure légère", 3: "Arme lourde" },
+          equipment: { 0: "Armure légère", 3: "Tetsubo" },
           allowFreeAdditions,
         },
       });

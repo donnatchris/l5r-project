@@ -159,7 +159,7 @@ export const forms = {
       .enum(["ROUNDS", "HOUR", "HOURS_PER_RANK", "DAY_OR_STOP", "PERMANENT", "OCEAN", "PHOENIX"])
       .describe("Fonctionnement"),
   }),
-} satisfies Record<Category["slug"], z.ZodObject>;
+} satisfies Record<Exclude<Category["slug"], "equipement">, z.ZodObject>;
 
 export type Slug = keyof typeof forms;
 export const targetSchema = z.strictObject({

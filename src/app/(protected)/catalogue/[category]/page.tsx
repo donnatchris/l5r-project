@@ -47,7 +47,7 @@ async function CategoryContent({ params }: Props) {
         {category.plural}
       </h1>
       {options ? (
-        session.user.role === "ADMIN" ? (
+        session.user.role === "ADMIN" && category.slug !== "equipement" ? (
           <AdminCatalog key={slug} category={category.slug} options={options} />
         ) : (
           <CatalogList key={slug} options={options} />

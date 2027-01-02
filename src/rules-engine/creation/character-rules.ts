@@ -77,7 +77,7 @@ export function getRings(attributes: Readonly<Record<Attribute, number>>) {
 }
 
 // Core Rulebook, pp. 99, 103–104, 162, 234.
-const roninEquipment = {
+export const roninEquipment = {
   items: [
     "Armure d’ashigaru ou armure légère",
     "Vêtements en lambeaux",
@@ -109,12 +109,41 @@ export function hasTrainingChoices(draft: CharacterDraft) {
   );
 }
 
-export function equipmentOptions(item: string) {
-  return /\bau choix\b/i.test(item)
-    ? { kind: "TEXT" as const }
-    : / ou /i.test(item)
-      ? { kind: "SELECT" as const, items: item.split(/ ou /i) }
-      : { kind: "FIXED" as const };
+export function equipmentOptions(item: string, profiles: CreationCatalog["equipmentProfiles"]) {
+  const label = item.toLowerCase().replaceAll("'", "’");
+  if (!/au choix| ou /.test(label)) return null;
+  const alternatives = label.split(" ou ");
+  const choices = [];
+  for (const profile of profiles) {
+    if (profile.slug === "unarmed") continue;
+    const attacks = profile.rules?.attacks ?? [];
+    const hasSkill = (skill: string) => attacks.some((a) => a.skillSlug === skill);
+    const bow = attacks.some((a) => a.type === "BOW");
+    const weapon = profile.category === "WEAPON";
+    const arrows = bow && label.includes("20 flèches");
+    if (
+      alternatives.includes(profile.name.toLowerCase()) ||
+      (weapon &&
+        (label.includes("arme au choix") ||
+          (label.includes("lance au choix") && hasSkill("spears")) ||
+          (label.includes("arme lourde") && hasSkill("heavy-weapons")) ||
+          (label.includes("arme d’hast") && hasSkill("polearms")) ||
+          (label.startsWith("arc ") && bow) ||
+          (alternatives.includes("couteau") && hasSkill("knives"))))
+    ) {
+      choices.push({
+        profile,
+        value: profile.name,
+        label: profile.name + (arrows ? " + 20 flèches" : ""),
+        items: arrows ? [profile.name, "20 flèches"] : [profile.name],
+      });
+    }
+    if (label.includes("paire de couteaux") && hasSkill("knives")) {
+      const pair = profile.name + " × 2";
+      choices.push({ profile, value: pair, label: pair, items: [profile.name, profile.name] });
+    }
+  }
+  return choices;
 }
 
 export function getSchoolSkillOptions(
@@ -660,11 +689,12 @@ export function evaluateCreation(
 
   const equipment = startingEquipmentFor(catalog, draft);
   const items = equipment.items.flatMap((item, index) => {
-    const options = equipmentOptions(item);
-    const selection = draft.equipment[index];
-    if (options.kind === "FIXED") return [item];
-    if (selection && (options.kind === "TEXT" || options.items.includes(selection)))
-      return [selection];
+    const options = equipmentOptions(item, catalog.equipmentProfiles);
+    if (!options) return [item];
+    const choice = options.find(
+      (o) => o.value.toLowerCase() === draft.equipment[index]?.toLowerCase(),
+    );
+    if (choice) return choice.items;
     issues.push(`Choisissez l’équipement demandé. ${item}.`);
     return [];
   });

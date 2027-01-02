@@ -1,6 +1,7 @@
+import { ArrowRight, Brush, Stamp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { clanColor } from "@/features/character-builder/clan-color";
@@ -8,6 +9,7 @@ import { listCharacters } from "@/features/character-builder/character-service";
 import { MenuLink } from "@/components/menu-link";
 import { requireSession } from "@/lib/require-session";
 import styles from "../landscape.module.css";
+import cards from "./cards.module.css";
 import { DeleteCharacterDialog } from "./delete-character-dialog";
 
 export const metadata: Metadata = {
@@ -49,38 +51,49 @@ async function CharacterList() {
       </p>
     );
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid gap-5 md:grid-cols-2">
       {characters.map((character) => {
         const name = character.name?.trim() || "Personnage sans nom";
-        const color = character.affiliation ? clanColor(character.affiliation) : undefined;
+        const StatusIcon = character.finalizedAt ? Stamp : Brush;
         return (
           <li
             key={character.id}
-            className="grid gap-2 rounded-lg border border-border bg-zinc-700 p-4 text-white"
-            style={{
-              borderColor: color,
-              backgroundColor: color ? `oklch(from ${color} min(l, 0.52) c h)` : undefined,
-            }}
+            className={cards.card}
+            style={{ "--clan": clanColor(character.affiliation ?? undefined) } as CSSProperties}
           >
-            <div className="flex items-start justify-between gap-3">
-              <Link
-                className="min-w-0 font-serif text-2xl wrap-anywhere hover:underline focus-visible:outline-white"
-                href={
-                  character.finalizedAt
-                    ? `/personnages/${character.id}`
-                    : `/character-builder?draft=${character.id}`
-                }
-              >
-                {name}
-              </Link>
+            <Link
+              className={cards.link}
+              href={
+                character.finalizedAt
+                  ? `/personnages/${character.id}`
+                  : `/character-builder?draft=${character.id}`
+              }
+            >
+              <span className={cards.banner} aria-hidden="true">
+                <span className={cards.seal}>{Array.from(name)[0]}</span>
+              </span>
+              <div className="flex min-w-0 flex-col items-start px-4 py-3 wrap-anywhere">
+                <div className="mb-2 w-full pr-9">
+                  {character.affiliation && (
+                    <p className={cards.clan}>{character.affiliation.name}</p>
+                  )}
+                  <h2 className="font-serif text-2xl leading-tight sm:text-3xl">{name}</h2>
+                  {character.initialSchool && (
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                      {character.initialSchool.name}
+                    </p>
+                  )}
+                </div>
+                <div className="mt-auto flex w-full items-center gap-2 border-t border-border pt-1.5 text-sm">
+                  <StatusIcon aria-hidden="true" className="size-4 text-primary" />
+                  {character.finalizedAt ? "Finalisé" : "Brouillon"}
+                  <ArrowRight aria-hidden="true" className="ml-auto size-4 text-primary" />
+                </div>
+              </div>
+            </Link>
+            <div className="absolute top-2 right-2">
               <DeleteCharacterDialog id={character.id} name={name} />
             </div>
-            <p className="text-sm">
-              {[character.affiliation?.name, character.initialSchool?.name]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-            <p className="text-sm">{character.finalizedAt ? "Finalisé" : "Brouillon"}</p>
           </li>
         );
       })}

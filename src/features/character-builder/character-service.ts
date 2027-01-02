@@ -1005,7 +1005,11 @@ async function writeFinalizedCharacter(
           }
         : undefined,
       spells: { create: result.spells.map(({ id }) => ({ spellId: id })) },
-      equipment: { create: await grantedItems(tx, result.items, choices.allowedSourcebookIds) },
+      equipment: {
+        create: await grantedItems(tx, result.items, choices.allowedSourcebookIds, {
+          atCreation: true,
+        }),
+      },
       resources: {
         create: Object.entries(result.currency).map(([name, amount]) => ({ name, amount })),
       },

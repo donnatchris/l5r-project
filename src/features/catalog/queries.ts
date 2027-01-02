@@ -1,3 +1,7 @@
+import { listSourcebooks } from "@/lib/sourcebooks";
+import { loadEquipment } from "../character-sheet/equipment-service";
+import { equipmentFacts } from "./equipment-details";
+import { categoryLabels } from "@/rules-engine/equipment-schema";
 import type { Prisma } from "@/generated/prisma/client";
 import { skillCategories } from "../skill-categories";
 import { prisma } from "@/lib/prisma";
@@ -104,6 +108,39 @@ function schoolOption(r: Prisma.SchoolGetPayload<{ select: typeof schoolSelect }
 
 export async function loadCategory(category: Category): Promise<Option[]> {
   switch (category.slug) {
+    case "equipement": {
+      const books = await listSourcebooks();
+      const [profiles, skills] = await Promise.all([
+        loadEquipment(
+          prisma,
+          books.map((b) => b.id),
+        ),
+        prisma.skill.findMany({ select: { slug: true, name: true } }),
+      ]);
+      return profiles
+        .filter((p) => p.slug !== "unarmed")
+        .map((p) => ({
+          id: p.id,
+          name: p.name,
+          category: p.category,
+          subtitle: [categoryLabels[p.category], p.priceText].filter(Boolean).join(" · "),
+          facts: equipmentFacts(p, skills),
+          description: [
+            p.description,
+            p.specialRules,
+            p.groupRules &&
+              p.groupRules + (p.groupSourcePageStart ? ` (p. ${p.groupSourcePageStart})` : ""),
+            p.sourceNote,
+          ]
+            .filter(Boolean)
+            .join("\n\n"),
+          source: source({
+            sourcebook: books.find((b) => b.id === p.sourcebookId) ?? { name: p.sourcebookId },
+            sourcePageStart: p.sourcePageStart,
+            sourcePageEnd: p.sourcePageEnd ?? null,
+          }),
+        }));
+    }
     case "clans": {
       const rows = await prisma.affiliation.findMany({
         select: {

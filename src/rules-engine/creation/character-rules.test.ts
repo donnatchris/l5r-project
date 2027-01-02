@@ -1,3 +1,5 @@
+import equipmentData from "../../../prisma/data/l5r-4e-core/fr/equipment.json";
+import { equipmentSchema } from "../equipment-schema";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -5,6 +7,7 @@ import { frenchCoreCatalog } from "../../../prisma/data/l5r-4e-core/fr/catalog";
 import type { CreationCatalog, OriginCatalog, SkillOption } from "./character-catalog";
 import {
   addStartingSpellChoices,
+  equipmentOptions,
   eligibleSpells,
   evaluateCreation,
   evaluateStartingSpellChoices,
@@ -141,6 +144,7 @@ const skill: SkillOption = {
 };
 
 const catalog: CreationCatalog = {
+  equipmentProfiles: equipmentSchema.array().parse(equipmentData),
   school: {
     id: "bushi",
     slug: "bushi",
@@ -704,4 +708,46 @@ test("le budget initial est personnalisable dès la création de la fiche", () =
   assert.equal(result.initialBudget, 17);
   assert.equal(result.remaining, 17);
   assert.deepEqual(result.skillPurchases, []);
+});
+
+test("la formation limite le choix aux profils autorisés et conserve les quantités", () => {
+  const options = (label: string) => equipmentOptions(label, catalog.equipmentProfiles)!;
+  assert.deepEqual(
+    options("Une lance au choix").map((o) => o.value),
+    ["Kumade", "Mai Chong", "Lance", "Nage-yari", "Yari"],
+  );
+  assert.ok(options("Arme lourde ou arme d’hast").some((o) => o.value === "Naginata"));
+  assert.ok(
+    !options("1 arme au choix").some(
+      (o) => o.profile.slug === "unarmed" || o.profile.category !== "WEAPON",
+    ),
+  );
+  assert.deepEqual(
+    options("Arc (avec 20 flèches) ou couteau").find((o) => o.value === "Yumi")?.items,
+    ["Yumi", "20 flèches"],
+  );
+  assert.deepEqual(
+    options("1 arme au choix (ou une paire de couteaux)").find((o) => o.value === "Tanto × 2")
+      ?.items,
+    ["Tanto", "Tanto"],
+  );
+  const restricted = {
+    ...catalog,
+    school: {
+      ...catalog.school!,
+      equipment: { items: ["Une arme lourde ou arme d’hast au choix"], currency: {} },
+    },
+  };
+  for (const name of ["Katana", "Arme inventée", "Tetsubo"]) {
+    const result = evaluateCreation(origins, restricted, {
+      ...standard,
+      trainingKey: standard.schoolId,
+      equipment: { 0: name },
+    });
+    assert.equal(result.items.includes(name), name === "Tetsubo");
+    assert.equal(
+      result.issues.some((i) => i.includes("équipement demandé")),
+      name !== "Tetsubo",
+    );
+  }
 });

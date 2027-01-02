@@ -3,7 +3,7 @@
 import { useFormContext } from "react-hook-form";
 
 import { ChoiceCards } from "./choice-cards";
-import { Input } from "@/components/ui/input";
+import type { Equipment } from "@/rules-engine/equipment-schema";
 import { Ring } from "@/generated/prisma/enums";
 import type { CreationCatalog } from "@/rules-engine/creation/character-catalog";
 import type { CharacterDraft } from "@/rules-engine/creation/character-schema";
@@ -12,21 +12,21 @@ import {
   getSchoolSkillOptions,
   startingEquipmentFor,
 } from "@/rules-engine/creation/character-rules";
+import { equipmentFacts } from "@/features/catalog/equipment-details";
 import { ringLabels, Section } from "./fields";
 
 export function TrainingFields({
   catalog,
   draft,
 }: {
-  catalog: Pick<CreationCatalog, "school" | "skills">;
+  catalog: Pick<CreationCatalog, "school" | "skills" | "equipmentProfiles">;
   draft: CharacterDraft;
 }) {
   const { setValue } = useFormContext<CharacterDraft>();
   const school = catalog.school;
   const equipment = startingEquipmentFor(catalog, draft);
-  const hasEquipmentChoices = equipment.items.some(
-    (item) => equipmentOptions(item).kind !== "FIXED",
-  );
+  const choices = equipment.items.map((item) => equipmentOptions(item, catalog.equipmentProfiles));
+  const hasEquipmentChoices = choices.some(Boolean);
   if (!school?.affinityChoice && !school?.skillChoices.length && !hasEquipmentChoices) return null;
 
   return (
@@ -85,31 +85,43 @@ export function TrainingFields({
       {hasEquipmentChoices && (
         <div className="grid gap-4">
           {equipment.items.map((item, index) => {
-            const options = equipmentOptions(item);
-            if (options.kind === "FIXED") return null;
-            const select = (value: string) =>
-              setValue("equipment", { ...draft.equipment, [index]: value }, { shouldDirty: true });
-            if (options.kind === "SELECT")
-              return (
-                <ChoiceCards
-                  compact
-                  key={index}
-                  label={item}
-                  value={draft.equipment[index] ?? ""}
-                  options={options.items.map((name) => ({ id: name, name }))}
-                  onChange={select}
-                />
-              );
+            const options = choices[index];
+            if (!options) return null;
+            const selected = options.find(
+              (o) => o.value.toLowerCase() === draft.equipment[index]?.toLowerCase(),
+            );
             return (
-              <label key={index} className="grid gap-1 text-sm">
-                {item}
-                <Input
-                  value={draft.equipment[index] ?? ""}
-                  required
-                  maxLength={150}
-                  onChange={(event) => select(event.target.value)}
-                />
-              </label>
+              <div key={index} className="grid gap-2 text-sm">
+                <label className="grid gap-1 font-medium">
+                  {item}
+                  <select
+                    required
+                    className="w-full rounded-md border bg-background p-2"
+                    value={selected?.value ?? ""}
+                    onChange={(event) =>
+                      setValue(
+                        "equipment",
+                        { ...draft.equipment, [index]: event.target.value },
+                        { shouldDirty: true },
+                      )
+                    }
+                  >
+                    <option value="">
+                      {options.length
+                        ? "Choisir un équipement…"
+                        : "Aucun équipement compatible dans les livres autorisés"}
+                    </option>
+                    {options.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {selected && (
+                  <EquipmentDetails profile={selected.profile} skills={catalog.skills} />
+                )}
+              </div>
             );
           })}
         </div>
@@ -130,5 +142,44 @@ export function TrainingFields({
         />
       )}
     </Section>
+  );
+}
+
+function EquipmentDetails({
+  profile,
+  skills,
+}: {
+  profile: Equipment;
+  skills: CreationCatalog["skills"];
+}) {
+  const facts = equipmentFacts(profile, skills);
+  return (
+    <div className="grid gap-2 rounded-md border bg-muted/40 p-3 leading-relaxed">
+      <div className="flex flex-wrap justify-between gap-2">
+        <strong>{profile.name}</strong>
+        <span>{profile.priceText}</span>
+      </div>
+      {Object.entries(facts).map(([label, value]) => (
+        <p key={label}>
+          <strong>{label}</strong> · {value}
+        </p>
+      ))}
+      {profile.specialRules && <p>{profile.specialRules}</p>}
+      <details>
+        <summary className="cursor-pointer font-medium">Description et règles générales</summary>
+        <p className="mt-2">{profile.description}</p>
+        {profile.groupRules && (
+          <p className="mt-2">
+            {profile.groupRules} (p. {profile.groupSourcePageStart})
+          </p>
+        )}
+        {profile.sourceNote}
+      </details>
+      <small>
+        {profile.sourcebookId === "l5r-4e-core" ? "Livre de base" : profile.sourcebookId}, p.{" "}
+        {profile.sourcePageStart}
+        {profile.sourcePageEnd && "–" + profile.sourcePageEnd}
+      </small>
+    </div>
   );
 }

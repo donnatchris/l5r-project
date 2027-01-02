@@ -5,6 +5,7 @@ import { equipmentRows } from "../../prisma/data/l5r-4e-core/equipment";
 import { equipmentSchema, itemSchema } from "./equipment-schema";
 import {
   availableWeapons,
+  startingArmorIndex,
   defense,
   equipmentList,
   weaponRolls,
@@ -225,6 +226,8 @@ test("Assaut monté à partir d’Équitation 3, p. 84 et 140", () => {
   for (const rank of [2, 3]) {
     const actor = { ...stats("horsemanship", rank), stance: "fullAttack" as const };
     actor.skills.push(...stats("kenjutsu", 3).skills);
+    assert.equal(defense([], actor, false, []).fullAttackAllowed, true);
+    assert.equal(defense([], actor, true, []).fullAttackAllowed, rank >= 3);
     assert.equal(defense([], actor, true, []).tn, rank === 3 ? 10 : 20);
     assert.equal(
       weaponRolls(sword, sword.attacks[0], actor, { mounted: true }).attack?.notation,
@@ -261,4 +264,12 @@ test("Main non directrice, lutte, armes d’hast et bâtons", () => {
     rolls(get("naginata"), 5).damage!.pool.rolled + 1,
   );
   assert.equal(rolls(get("tetsubo"), 7).damage?.explodeNines, true);
+});
+
+test("Création · seule la première armure reconnue est équipée", () => {
+  const weapon = { profile: { category: "WEAPON" } };
+  const armor = { profile: { category: "ARMOR" } };
+  assert.equal(startingArmorIndex([weapon, {}]), -1);
+  assert.equal(startingArmorIndex([armor]), 0);
+  assert.equal(startingArmorIndex([weapon, {}, armor, armor]), 2);
 });

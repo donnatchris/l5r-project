@@ -93,6 +93,7 @@ export type KataOption = Identity & {
 };
 
 export type CreationCatalog = {
+  equipmentProfiles: import("../equipment-schema").Equipment[];
   school:
     | null
     | (Identity & {
