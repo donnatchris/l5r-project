@@ -37,19 +37,23 @@ async function ProgressionContent({ params }: Pick<Props, "params">) {
   if (!character) notFound();
 
   const [traits, affiliations, skills, schools, training, pending] = await Promise.all([
-    loadTraitCatalog(),
+    loadTraitCatalog(prisma, character.allowedSourcebookIds),
     prisma.affiliation.findMany({
       where: { playable: true },
       orderBy: { name: "asc" },
       select: { slug: true, name: true },
     }),
     prisma.skill.findMany({
-      where: { supersededById: null, sourcebook: { isCore: true } },
+      where: { supersededById: null, sourcebookId: { in: character.allowedSourcebookIds } },
       orderBy: { name: "asc" },
       select: { id: true, slug: true, name: true, group: true, category: true },
     }),
     prisma.school.findMany({
-      where: { playable: true, category: "BASIC" },
+      where: {
+        playable: true,
+        category: "BASIC",
+        sourcebookId: { in: character.allowedSourcebookIds },
+      },
       orderBy: { name: "asc" },
       select: { id: true, name: true, types: true },
     }),

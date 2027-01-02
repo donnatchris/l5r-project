@@ -23,16 +23,16 @@ import {
 import { incompatibleSchoolTypes } from "@/rules-engine/progression/school-transition";
 import { loadTraitCatalog } from "@/features/character-builder/catalog-service";
 
-async function traitCatalog(db: Prisma.TransactionClient) {
+async function traitCatalog(db: Prisma.TransactionClient, ids: string[]) {
   const [traits, affiliations, skills] = await Promise.all([
-    loadTraitCatalog(db),
+    loadTraitCatalog(db, ids),
     db.affiliation.findMany({
       where: { playable: true },
       orderBy: { name: "asc" },
       select: { slug: true, name: true },
     }),
     db.skill.findMany({
-      where: { supersededById: null, sourcebook: { isCore: true } },
+      where: { supersededById: null, sourcebookId: { in: ids } },
       orderBy: { name: "asc" },
       select: { id: true, name: true, slug: true, group: true },
     }),
@@ -47,6 +47,7 @@ async function acquisitionCharacter(tx: Prisma.TransactionClient, ownerId: strin
     where: { id, ownerId, finalizedAt: { not: null } },
     select: {
       updatedAt: true,
+      allowedSourcebookIds: true,
       honor: true,
       status: true,
       affiliation: { select: { slug: true } },
@@ -119,9 +120,13 @@ export async function sheetTraitOptions(
   const character = await acquisitionCharacter(db, ownerId, id);
   if (!character) throw new Error("Fiche indisponible.");
   const [catalog, schools, pending] = await Promise.all([
-    traitCatalog(db),
+    traitCatalog(db, character.allowedSourcebookIds),
     db.school.findMany({
-      where: { playable: true, category: "BASIC" },
+      where: {
+        playable: true,
+        category: "BASIC",
+        sourcebookId: { in: character.allowedSourcebookIds },
+      },
       orderBy: { name: "asc" },
       select: { id: true, name: true, types: true },
     }),
@@ -148,8 +153,7 @@ export async function sheetTraitOptions(
 }
 
 export async function acquireTrait(ownerId: string, id: string, acquisition: TraitAcquisition) {
-  const catalog = await traitCatalog(prisma);
-  return prisma.$transaction((tx) => applyTrait(tx, ownerId, id, catalog, acquisition));
+  return prisma.$transaction((tx) => applyTrait(tx, ownerId, id, undefined, acquisition));
 }
 
 export async function applySheetTraits(
@@ -170,15 +174,16 @@ async function applyTrait(
   tx: Prisma.TransactionClient,
   ownerId: string,
   id: string,
-  catalog: Catalog,
+  suppliedCatalog: Catalog | undefined,
   acquisition: TraitAcquisition,
   expectedCost?: number,
 ) {
+  const character = await acquisitionCharacter(tx, ownerId, id);
+  if (!character) return ["Cette fiche est indisponible."];
+  const catalog = suppliedCatalog ?? (await traitCatalog(tx, character.allowedSourcebookIds));
   const { traits, skills } = catalog;
   const trait = traits.find((row) => row.id === acquisition.traitId);
   if (!trait) return ["Cette option est indisponible."];
-  const character = await acquisitionCharacter(tx, ownerId, id);
-  if (!character) return ["Cette fiche est indisponible."];
   const experience = await tx.characterExperienceEntry.findMany({
     where: { characterId: id },
     select: { phase: true, amount: true },
@@ -205,7 +210,12 @@ async function applyTrait(
   const target =
     transition && acquisition.schoolId
       ? await tx.school.findFirst({
-          where: { id: acquisition.schoolId, playable: true, category: "BASIC" },
+          where: {
+            id: acquisition.schoolId,
+            playable: true,
+            category: "BASIC",
+            sourcebookId: { in: character.allowedSourcebookIds },
+          },
           select: { id: true, types: true },
         })
       : null;
@@ -277,7 +287,9 @@ async function applyTrait(
     });
   if (result.effects.equipment.length)
     await tx.characterEquipment.createMany({
-      data: (await grantedItems(tx,result.effects.equipment)).map(item => ({characterId:id,...item})),
+      data: (await grantedItems(tx, result.effects.equipment, character.allowedSourcebookIds)).map(
+        (item) => ({ characterId: id, ...item }),
+      ),
     });
   for (const skill of freeSkills) {
     if (!skill) continue;
@@ -302,6 +314,7 @@ export async function trainForSchool(ownerId: string, id: string, skillId: strin
       where: { id, ownerId, finalizedAt: { not: null } },
       select: {
         updatedAt: true,
+        allowedSourcebookIds: true,
         rulesSnapshot: { select: { data: true } },
         traitSelections: { select: { trait: { select: { slug: true } } } },
         experienceEntries: { select: { phase: true, amount: true } },
@@ -313,7 +326,11 @@ export async function trainForSchool(ownerId: string, id: string, skillId: strin
     const [training, skill] = await Promise.all([
       currentTraining(tx, id, snapshot),
       tx.skill.findFirst({
-        where: { id: skillId, supersededById: null, sourcebook: { isCore: true } },
+        where: {
+          id: skillId,
+          supersededById: null,
+          sourcebookId: { in: character.allowedSourcebookIds },
+        },
         select: { id: true, name: true, category: true, slug: true },
       }),
     ]);

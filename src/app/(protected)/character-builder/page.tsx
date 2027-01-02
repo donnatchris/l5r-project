@@ -1,3 +1,5 @@
+import { coreSourcebookId } from "@/rules-engine/sourcebooks";
+import { listSourcebooks } from "@/lib/sourcebooks";
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -48,12 +50,14 @@ async function BuilderContent({
     notFound();
   if (!draft && start !== "1") return <CreationGuide />;
 
-  const [origins, stored, campaigns] = await Promise.all([
-    loadOriginCatalog(),
+  const [sourcebooks, stored, campaigns] = await Promise.all([
+    listSourcebooks(),
     draft ? readDraft(session.user.id, draft) : null,
     listCampaigns(session.user.id),
   ]);
   if (draft && !stored) notFound();
+  const ids = stored?.draft.allowedSourcebookIds ?? [coreSourcebookId];
+  const origins = await loadOriginCatalog(ids);
   if (!origins.affiliations.length)
     return (
       <p role="status" className={styles.notice}>
@@ -61,11 +65,12 @@ async function BuilderContent({
       </p>
     );
   const initial = stored ?? { id: randomUUID(), revision: null, draft: emptyDraft };
-  const initialOptions = stored ? await loadTrainingOptions(origins, initial.draft) : null;
+  const initialOptions = stored ? await loadTrainingOptions(origins, initial.draft, ids) : null;
   return (
     <CharacterForm
       key={stored?.id ?? "new"}
       campaigns={campaigns}
+      sourcebooks={sourcebooks}
       origins={origins}
       initial={initial}
       initialOptions={initialOptions}

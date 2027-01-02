@@ -527,3 +527,26 @@ test("avantages et désavantages se cumulent dans le brouillon et se retirent sa
     false,
   );
 });
+
+test("Une compétence hors sources reste acquise sans pouvoir être améliorée", () => {
+  const training = base.training!;
+  const restricted = {
+    ...base,
+    training: {
+      ...training,
+      skills: training.skills.map((skill) => ({ ...skill, sourceRestricted: true })),
+    },
+  };
+  assert.equal(previewSheetDraft(restricted, emptySheetDraft).acquired?.[0].rank, 3);
+  assert.match(
+    previewSheetDraft(restricted, { ...emptySheetDraft, skills: { school: 4 } }).error ?? "",
+    /indisponible/,
+  );
+  assert.match(
+    previewSheetDraft(restricted, {
+      ...emptySheetDraft,
+      emphases: [{ skillId: "school", choice: { id: "protocol" } }],
+    }).error ?? "",
+    /indisponible/,
+  );
+});

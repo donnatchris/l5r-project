@@ -20,9 +20,12 @@ export default function WelcomePage() {
           loading="eager"
           className={styles.landscape}
         />
-        <h1 className={cinzel.className}>
-          Bienvenue à <span>Rokugan</span>
-        </h1>
+        <div className={styles.intro}>
+          <h1 className={cinzel.className}>
+            Bienvenue à <span>Rokugan</span>
+          </h1>
+          <p>Créez et gérez vos personnages pour la quatrième édition de L5R.</p>
+        </div>
       </header>
       <nav aria-label="Rubriques de l’application" className={styles.menu}>
         {destinations.map(({ href, label, description, icon: Icon }) => (

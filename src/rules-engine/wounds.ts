@@ -1,3 +1,4 @@
+import { allowedSourcebooksSchema } from "@/rules-engine/sourcebooks";
 import { z } from "zod";
 
 export const woundMultipliers = [2, 3, 4, 5] as const;
@@ -10,6 +11,7 @@ export const healthChangeSchema = z.union([
     woundMultiplier: woundMultiplierSchema.nullable(),
     allowOptionalKihos: z.boolean().optional(),
     allowFreeAdditions: z.boolean().optional(),
+    allowedSourcebookIds: allowedSourcebooksSchema.optional(),
   }),
   z
     .strictObject({ lost: z.int32().nonnegative(), healed: z.int32().nonnegative() })

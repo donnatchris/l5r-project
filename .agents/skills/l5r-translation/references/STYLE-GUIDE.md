@@ -12,16 +12,16 @@
 
 Comparer chaque effet, coût et prérequis avec la source et vérifier les valeurs, le signe, les unités, les bonus et malus, les plafonds, les durées, le nombre d’utilisations, le déclencheur, les restrictions, les exceptions et les cibles. Préserver la portée et le groupement de ET, OU et NON, y compris à l’intérieur des exceptions. Conserver la notation des dés et les formules lorsqu’elles ont une fonction technique.
 
-| Formulation VO | Point à vérifier |
-| --- | --- |
-| `may` / `must` | Possibilité ou permission (« peut ») / obligation (« doit »). |
-| `instead` | L’effet se substitue à celui qu’indique la phrase. |
-| `unless` | L’exception porte sur la même condition ou conséquence que dans la source. |
-| `at least` / `up to` | Borne minimale / maximale, avec le même caractère inclusif. |
-| `once per day` | Une fois par jour. Conserver le repère temporel même si l’interface emploie d’autres unités de suivi. |
-| `per rank` | Par rang. Garder l’entité à laquelle le rang appartient. |
-| `additional` | Supplément par rapport à la valeur de départ. |
-| `equal to` | Égalité avec la valeur et l’entité indiquées. |
+| Formulation VO       | Point à vérifier                                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------------- |
+| `may` / `must`       | Possibilité ou permission (« peut ») / obligation (« doit »).                                         |
+| `instead`            | L’effet se substitue à celui qu’indique la phrase.                                                    |
+| `unless`             | L’exception porte sur la même condition ou conséquence que dans la source.                            |
+| `at least` / `up to` | Borne minimale / maximale, avec le même caractère inclusif.                                           |
+| `once per day`       | Une fois par jour. Conserver le repère temporel même si l’interface emploie d’autres unités de suivi. |
+| `per rank`           | Par rang. Garder l’entité à laquelle le rang appartient.                                              |
+| `additional`         | Supplément par rapport à la valeur de départ.                                                         |
+| `equal to`           | Égalité avec la valeur et l’entité indiquées.                                                         |
 
 Signaler une ambiguïté ou une incohérence avec le passage, sa référence et les lectures possibles. Si une décision change le comportement de la règle, demander une clarification avant de l’appliquer. Documenter tout erratum applicable avec sa propre référence et signaler la différence. Les exemples de ce skill sont des tests de traduction et ne constituent pas des règles de jeu.
 

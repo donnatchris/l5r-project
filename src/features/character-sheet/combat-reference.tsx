@@ -52,7 +52,9 @@ export function CombatReferences() {
         label={
           <>
             <Shield size={18} aria-hidden="true" />
-            <span>Postures<span className="sr-only"> de combat</span></span>
+            <span>
+              Postures<span className="sr-only"> de combat</span>
+            </span>
           </>
         }
       >
@@ -84,7 +86,8 @@ export function CombatReferences() {
             </dt>
             <dd>
               Ajoutez <strong>Air + rang de Défense</strong> à votre ND d’armure. Vous pouvez agir
-              librement, sauf pour attaquer. Au rang 5 de Défense, ajoutez encore 3 au ND dans les deux postures défensives.
+              librement, sauf pour attaquer. Au rang 5 de Défense, ajoutez encore 3 au ND dans les
+              deux postures défensives.
             </dd>
           </div>
           <div>
@@ -95,7 +98,9 @@ export function CombatReferences() {
               Dès le choix de cette posture, faites un jet de <strong>Défense / Réflexes</strong>.
               Ajoutez la moitié du résultat, arrondie au supérieur, à votre ND d’armure jusqu’à
               votre prochain tour. Ce jet utilise votre action complexe. Seules les actions
-              gratuites restent possibles. Dès le rang 3 de Défense, vous pouvez garder le jet précédent si vous maintenez la posture. Le rang 7 autorise une action simple hors attaque (p. 139).
+              gratuites restent possibles. Dès le rang 3 de Défense, vous pouvez garder le jet
+              précédent si vous maintenez la posture. Le rang 7 autorise une action simple hors
+              attaque (p. 139).
             </dd>
           </div>
           <div>
@@ -118,7 +123,9 @@ export function CombatReferences() {
         label={
           <>
             <Swords size={18} aria-hidden="true" />
-            <span>Manœuvres<span className="sr-only"> de combat</span></span>
+            <span>
+              Manœuvres<span className="sr-only"> de combat</span>
+            </span>
           </>
         }
       >
@@ -146,7 +153,9 @@ export function CombatReferences() {
         label={
           <>
             <ListChecks size={18} aria-hidden="true" />
-            <span>Actions<span className="sr-only"> de combat</span></span>
+            <span>
+              Actions<span className="sr-only"> de combat</span>
+            </span>
           </>
         }
       >

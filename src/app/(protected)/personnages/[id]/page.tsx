@@ -1,3 +1,4 @@
+import { listSourcebooks } from "@/lib/sourcebooks";
 import { loadEquipment, resolveInventory } from "@/features/character-sheet/equipment-service";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -49,26 +50,33 @@ async function SheetContent({ params, searchParams }: PageProps<"/personnages/[i
     ...display
   } = character;
   const starting = display.startingSpells;
-  const [catalog, spellCatalog, kataCatalog, kihoCatalog, questions, query, equipmentCatalog] =
-    await Promise.all([
-      draftTraining ? sheetSkillOptions() : [],
-      display.rankSpellTraining ||
-      (starting && remainingStartingSpellChoices(starting.school.spellRules, starting.choices))
-        ? loadSpellCatalog()
-        : [],
-      display.kataTraining ? loadKataCatalog() : [],
-      display.kihoTraining.steps.some(
-        ({ school }) => school.kihoRules || display.allowOptionalKihos,
-      )
-        ? loadKihoCatalog()
-        : [],
-      prisma.characterQuestion.findMany({
-        select: { position: true, title: true, description: true },
-        orderBy: { position: "asc" },
-      }),
-      searchParams,
-      loadEquipment(),
-    ]);
+  const [
+    catalog,
+    spellCatalog,
+    kataCatalog,
+    kihoCatalog,
+    questions,
+    query,
+    sourcebooks,
+    equipmentCatalog,
+  ] = await Promise.all([
+    draftTraining ? sheetSkillOptions(prisma, display.allowedSourcebookIds) : [],
+    display.rankSpellTraining ||
+    (starting && remainingStartingSpellChoices(starting.school.spellRules, starting.choices))
+      ? loadSpellCatalog(prisma, display.allowedSourcebookIds)
+      : [],
+    display.kataTraining ? loadKataCatalog(prisma, display.allowedSourcebookIds) : [],
+    display.kihoTraining.steps.some(({ school }) => school.kihoRules || display.allowOptionalKihos)
+      ? loadKihoCatalog(prisma, display.allowedSourcebookIds)
+      : [],
+    prisma.characterQuestion.findMany({
+      select: { position: true, title: true, description: true },
+      orderBy: { position: "asc" },
+    }),
+    searchParams,
+    listSourcebooks(),
+    loadEquipment(prisma, display.allowedSourcebookIds),
+  ]);
   const base = sheetDraftBase(
     {
       name: display.name,
@@ -99,6 +107,7 @@ async function SheetContent({ params, searchParams }: PageProps<"/personnages/[i
       key={id}
       id={id}
       character={display}
+      sourcebooks={sourcebooks}
       inventory={resolveInventory(character.equipment, equipmentCatalog)}
       equipmentCatalog={equipmentCatalog}
       base={base}

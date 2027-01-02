@@ -1,19 +1,19 @@
 # Initiative en escarmouche
 
-Les pages renvoient à la pagination imprimée du *Livre de base de L5R, 4e édition* (`sources/sourcebooks/L5r4-core.pdf`). Le périmètre couvre le catalogue de base du projet.
+Les pages renvoient à la pagination imprimée du _Livre de base de L5R, 4e édition_ (`sources/sourcebooks/L5r4-core.pdf`). Le périmètre couvre le catalogue de base du projet.
 
 À son entrée dans l’escarmouche, chaque personnage lance autant de dés que ses Réflexes plus son rang de Réputation et garde autant de dés que ses Réflexes (p. 81). Avec 3 en Réflexes et un rang de Réputation de 2, le jet est de **5g3**. Les 10 explosent et la limite de dix dés s’applique (p. 77). Le score obtenu détermine l’ordre décroissant des tours et reste valable pour l’escarmouche, sous réserve des changements en cours de combat.
 
 ## Calcul automatique sur la feuille
 
-| Source | Effet | Page |
-| --- | --- | --- |
-| Faiblesse en Réflexes | Les Réflexes effectifs baissent d’un rang pour le jet, y compris les dés gardés. | 162 |
-| Don intérieur, Prévoyance | +1g0 | 151 |
-| Kakita, La Voie de la Grue | +2 × rang d’Iaijutsu | 109 |
-| Tsuruchi, Toujours prêt | +3 | 122 |
-| Bayushi, La Voie du Scorpion | +1g1 | 126 |
-| Art de la guerre, rang 5 ou plus | +rang de la compétence | 139 |
+| Source                           | Effet                                                                            | Page |
+| -------------------------------- | -------------------------------------------------------------------------------- | ---- |
+| Faiblesse en Réflexes            | Les Réflexes effectifs baissent d’un rang pour le jet, y compris les dés gardés. | 162  |
+| Don intérieur, Prévoyance        | +1g0                                                                             | 151  |
+| Kakita, La Voie de la Grue       | +2 × rang d’Iaijutsu                                                             | 109  |
+| Tsuruchi, Toujours prêt          | +3                                                                               | 122  |
+| Bayushi, La Voie du Scorpion     | +1g1                                                                             | 126  |
+| Art de la guerre, rang 5 ou plus | +rang de la compétence                                                           | 139  |
 
 Aucun autre désavantage du catalogue de base ne mentionne explicitement l’initiative. Les effets qui dépendent de la comparaison des scores, comme La Vitesse de l’éclair (p. 109) et Rapide et furieux (p. 224), modifient d’autres jets.
 

@@ -33,10 +33,10 @@ export async function freeCatalogAction(id: string, input: unknown) {
   if (typeof id !== "string" || !id) throw new Error("Fiche invalide.");
   const character = await prisma.character.findFirst({
     where: { id, ownerId: session.user.id, finalizedAt: { not: null }, allowFreeAdditions: true },
-    select: { id: true },
+    select: { allowedSourcebookIds: true },
   });
   if (!character) throw new Error("Ajout libre indisponible.");
-  return freeCatalog(prisma, kind);
+  return freeCatalog(prisma, kind, undefined, character.allowedSourcebookIds);
 }
 
 export async function saveSheetAction(id: string, input: unknown): Promise<SheetEditResult> {
@@ -147,6 +147,8 @@ export async function changeHealthAction(id: string, input: unknown): Promise<Sh
   if (!request.success) return { error: "Vérifiez les paramètres de la fiche." };
   try {
     const result = await changeHealth(session.user.id, id, request.data);
+    if (!result.error && "allowedSourcebookIds" in request.data)
+      revalidatePath(`/personnages/${id}/progression`);
     if (!result.error) revalidatePath(`/personnages/${id}`);
     return result;
   } catch (error) {

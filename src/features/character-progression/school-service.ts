@@ -50,9 +50,12 @@ export const draftSkillFields = {
   group: true,
   lowUse: true,
   emphasisMode: true,
+  sourcebookId: true,
   usualAttributes: true,
-  masteries: { select: { rank: true, effects: true, description: true, sourcePage: true } },
-  emphases: { orderBy: { name: "asc" }, select: { id: true, name: true } },
+  masteries: {
+    select: { sourcebookId: true, rank: true, effects: true, description: true, sourcePage: true },
+  },
+  emphases: { orderBy: { name: "asc" }, select: { id: true, name: true, sourcebookId: true } },
 } satisfies Prisma.SkillSelect;
 
 export async function currentTraining(
@@ -66,6 +69,7 @@ export async function currentTraining(
   const character = await db.character.findUnique({
     where: { id: characterId },
     select: {
+      allowedSourcebookIds: true,
       familyProfile: { select: { bonus: true } },
       initialSchool: {
         select: {
@@ -142,7 +146,11 @@ export async function currentTraining(
     .filter((name) => !knownNames.has(name));
   const catalogMatches = missingNames.length
     ? await db.skill.findMany({
-        where: { name: { in: missingNames }, supersededById: null },
+        where: {
+          sourcebookId: { in: character.allowedSourcebookIds },
+          name: { in: missingNames },
+          supersededById: null,
+        },
         orderBy: [{ sourcebook: { isCore: "desc" } }, { id: "asc" }],
         select: draftSkillFields,
       })
@@ -155,6 +163,8 @@ export async function currentTraining(
     rows.push({ skill, purchases: [], emphases: [] });
   }
 
+  const allowed = ({ sourcebookId }: { sourcebookId: string }) =>
+    character.allowedSourcebookIds.includes(sourcebookId);
   const acquired = rows.map(({ skill, purchases, emphases }) => {
     const starting = summary.skills.find(({ name }) => name === skill.name);
     const schoolRank = schoolRanks.get(skill.id) ?? 0;
@@ -170,6 +180,8 @@ export async function currentTraining(
     const selectedEmphases = [...names];
     return {
       ...skill,
+      sourceRestricted: !allowed(skill),
+      emphases: skill.emphases.filter(allowed),
       ...trainingRank(
         starting?.rank ?? 0,
         grantedRank,
@@ -178,8 +190,11 @@ export async function currentTraining(
       ),
       schoolSkill: schoolRank > 0,
       selectedEmphases,
-      availableEmphases: skill.emphases.filter(({ name }) => !names.has(name)),
-      masteries: skill.masteries.map(({ effects, ...mastery }) => ({
+      availableEmphases: skill.emphases
+        .filter(allowed)
+        .filter(({ name }) => !names.has(name))
+        .map(({ id, name }) => ({ id, name })),
+      masteries: skill.masteries.filter(allowed).map(({ effects, ...mastery }) => ({
         ...mastery,
         effects: skillMasteryEffectsSchema.nullable().safeParse(effects).data ?? undefined,
       })),
@@ -226,6 +241,7 @@ export async function currentTraining(
       ...legacySkills.map((skill) => ({ ...skill, masteries: [] })),
     ]),
     acquired,
+    allowedSourcebookIds: character.allowedSourcebookIds,
     attributes,
     scores,
     rings,
@@ -238,7 +254,7 @@ export async function pendingSchoolTransition(db: Prisma.TransactionClient, char
     select: {
       traitSelectionId: true,
       nextInsightRank: true,
-      targetSchool: { select: { id: true, slug: true, name: true } },
+      targetSchool: { select: { id: true, slug: true, name: true, sourcebookId: true } },
     },
   });
 }
@@ -319,7 +335,12 @@ export async function refreshSchoolTransition(
     currentTraining(tx, characterId, snapshot),
     loadSchoolSkills(pending.targetSchool.slug, tx),
   ]);
-  if (!training || !school) return;
+  if (
+    !training ||
+    !school ||
+    !training.allowedSourcebookIds.includes(pending.targetSchool.sourcebookId)
+  )
+    return;
 
   const requirements = schoolRequirements(training, school);
   if (

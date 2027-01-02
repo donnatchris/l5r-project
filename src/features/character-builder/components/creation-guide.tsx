@@ -5,15 +5,16 @@ import styles from "./character-builder.module.css";
 
 const steps = [
   [
+    "Campagne",
+    "Validez avec le MJ les seuils de blessure, les XP de départ, les options et les livres autorisés.",
+  ],
+  [
     "Clan",
     "Choisissez un clan, les Familles Impériales, la Confrérie de Shinsei ou un parcours de rônin.",
   ],
   ["Famille", "Selon votre origine, choisissez votre famille ou votre ordre monastique."],
   ["École", "Choisissez votre formation et les options de départ qui vous sont proposées."],
-  [
-    "Nom et XP",
-    "Nommez votre personnage et indiquez les XP de départ et l’héroïsme fixés par votre meneur de jeu.",
-  ],
+  ["Nom", "Nommez votre personnage et complétez vos choix de départ."],
 ];
 
 export function CreationGuide() {
@@ -21,7 +22,7 @@ export function CreationGuide() {
     <div className={styles.form}>
       <div className="grid lg:grid-cols-2">
         <section className="p-(--gutter)">
-          <h2 className="font-serif text-2xl">Les quatre étapes du formulaire</h2>
+          <h2 className="font-serif text-2xl">Les cinq étapes du formulaire</h2>
           <ol className="mt-6 grid gap-5">
             {steps.map(([title, description], index) => (
               <li key={title} className="grid grid-cols-[auto_1fr] gap-x-4">

@@ -118,6 +118,7 @@ type Rank = {
 };
 
 export type DraftSkill = {
+  sourceRestricted?: boolean;
   description?: string;
   subtitle?: string;
   source?: Source;
@@ -216,7 +217,8 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
   const obtuse = base.traits.some(({ trait }) => trait.slug === "obtuse");
   for (const [id, rank] of Object.entries(draft.skills)) {
     const skill = skills.get(id);
-    if (!skill) return { error: "Cette compétence est indisponible." } as const;
+    if (!skill || skill.sourceRestricted)
+      return { error: "Cette compétence est indisponible." } as const;
     if (rank < skill.minimum)
       return { error: "Le rang minimum accordé au personnage est atteint." } as const;
     if (rank < skill.rank && skill.selectedEmphases.length > getSkillEmphasisLimit(rank))
@@ -235,6 +237,7 @@ export function previewSheetDraft(base: SheetDraftBase, draft: SheetDraft) {
 
   for (const { skillId, choice } of draft.emphases) {
     const skill = skills.get(skillId);
+    if (skill?.sourceRestricted) return { error: "Cette compétence est indisponible." } as const;
     if (!skill || skill.rank === 0)
       return { error: "Achetez d’abord le premier rang de cette compétence." } as const;
     if (skill.selectedEmphases.length >= getSkillEmphasisLimit(skill.rank))

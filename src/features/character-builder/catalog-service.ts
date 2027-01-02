@@ -1,3 +1,4 @@
+import { coreSourcebookId } from "@/rules-engine/sourcebooks";
 import { storedTattooSchema, tattooSchoolSchema, togashiId } from "@/rules-engine/tattoos";
 import { kihoRulesSchema } from "@/rules-engine/kihos";
 import { z } from "zod";
@@ -49,7 +50,7 @@ export function source(row: {
   };
 }
 
-export async function loadOriginCatalog(): Promise<OriginCatalog> {
+export async function loadOriginCatalog(ids = [coreSourcebookId]): Promise<OriginCatalog> {
   const [affiliations, families, schools, differentSchool] = await Promise.all([
     prisma.affiliation.findMany({
       where: { playable: true },
@@ -57,7 +58,7 @@ export async function loadOriginCatalog(): Promise<OriginCatalog> {
       select: { ...identity, kind: true, description: true, primaryColor: true },
     }),
     prisma.familyProfile.findMany({
-      where: { playable: true, affiliation: { playable: true }, sourcebook: { isCore: true } },
+      where: { playable: true, affiliation: { playable: true }, sourcebookId: { in: ids } },
       orderBy: { family: orderByName },
       select: {
         id: true,
@@ -77,7 +78,7 @@ export async function loadOriginCatalog(): Promise<OriginCatalog> {
     prisma.school.findMany({
       where: {
         playable: true,
-        sourcebook: { isCore: true },
+        sourcebookId: { in: ids },
         OR: [
           { category: "BASIC" },
           { category: "ALTERNATE_PATH", affiliations: { some: roninLink } },
@@ -93,7 +94,10 @@ export async function loadOriginCatalog(): Promise<OriginCatalog> {
         types: true,
         prerequisites: true,
         affiliations: {
-          where: { affiliation: { playable: true } },
+          where: {
+            affiliation: { playable: true },
+            OR: [{ sourcebookId: null }, { sourcebookId: { in: ids } }],
+          },
           select: {
             affiliationId: true,
             affiliation: { select: { slug: true } },
@@ -108,7 +112,7 @@ export async function loadOriginCatalog(): Promise<OriginCatalog> {
       },
     }),
     prisma.characterTrait.findUnique({
-      where: { slug: "different-school" },
+      where: { slug: "different-school", sourcebookId: { in: ids } },
       select: { ...identity, ...printedSource },
     }),
   ]);
@@ -162,9 +166,12 @@ export async function loadOriginCatalog(): Promise<OriginCatalog> {
   };
 }
 
-export async function loadTraitCatalog(db: Prisma.TransactionClient = prisma) {
+export async function loadTraitCatalog(
+  db: Prisma.TransactionClient = prisma,
+  ids = [coreSourcebookId],
+) {
   const rows = await db.characterTrait.findMany({
-    where: { sourcebook: { isCore: true } },
+    where: { sourcebookId: { in: ids } },
     orderBy: orderByName,
     select: {
       ...identity,
@@ -198,9 +205,10 @@ export async function loadTraitCatalog(db: Prisma.TransactionClient = prisma) {
 
 export async function loadSpellCatalog(
   db: Prisma.TransactionClient = prisma,
+  ids = [coreSourcebookId],
 ): Promise<CreationCatalog["spells"]> {
   const spells = await db.spell.findMany({
-    where: { sourcebook: { isCore: true } },
+    where: { sourcebookId: { in: ids } },
     orderBy: orderByName,
     select: {
       ...identity,
@@ -226,17 +234,26 @@ export async function loadSpellCatalog(
   }));
 }
 
-export async function loadTattooCatalog(db: Prisma.TransactionClient = prisma) {
-  const rows = await db.tattoo.findMany({ include: { sourcebook } });
+export async function loadTattooCatalog(
+  db: Prisma.TransactionClient = prisma,
+  ids = [coreSourcebookId],
+) {
+  const rows = await db.tattoo.findMany({
+    where: { sourcebookId: { in: ids } },
+    include: { sourcebook },
+  });
   return rows.map(({ sourcebook, ...row }) => ({
     ...storedTattooSchema.parse(row),
     sourcebookName: sourcebook.name,
   }));
 }
 
-export async function loadKihoCatalog(db: Prisma.TransactionClient = prisma) {
+export async function loadKihoCatalog(
+  db: Prisma.TransactionClient = prisma,
+  ids = [coreSourcebookId],
+) {
   const rows = await db.kiho.findMany({
-    where: { sourcebook: { isCore: true } },
+    where: { sourcebookId: { in: ids } },
     orderBy: [{ masteryLevel: "asc" }, orderByName],
     select: {
       ...identity,
@@ -263,9 +280,10 @@ export async function loadKihoCatalog(db: Prisma.TransactionClient = prisma) {
 
 export async function loadKataCatalog(
   db: Prisma.TransactionClient = prisma,
+  ids = [coreSourcebookId],
 ): Promise<CreationCatalog["katas"]> {
   const katas = await db.kata.findMany({
-    where: { sourcebook: { isCore: true } },
+    where: { sourcebookId: { in: ids } },
     orderBy: orderByName,
     select: {
       ...identity,
@@ -281,7 +299,10 @@ export async function loadKataCatalog(
           school: {
             select: {
               affiliations: {
-                where: { kind: "LISTED" },
+                where: {
+                  kind: "LISTED",
+                  OR: [{ sourcebookId: null }, { sourcebookId: { in: ids } }],
+                },
                 select: { affiliationId: true },
               },
             },
@@ -312,8 +333,12 @@ export async function loadKataCatalog(
   }));
 }
 
-export async function loadTrainingOptions(origins: OriginCatalog, origin: OriginChoices) {
-  const catalog = await loadCreationCatalog(origins, origin, { trainingOnly: true });
+export async function loadTrainingOptions(
+  origins: OriginCatalog,
+  origin: OriginChoices,
+  ids = [coreSourcebookId],
+) {
+  const catalog = await loadCreationCatalog(origins, origin, { trainingOnly: true, ids });
   return (
     catalog && {
       school: catalog.school,
@@ -327,7 +352,7 @@ export async function loadTrainingOptions(origins: OriginCatalog, origin: Origin
 export async function loadCreationCatalog(
   originCatalog: OriginCatalog,
   origin: OriginChoices,
-  { trainingOnly = false } = {},
+  { trainingOnly = false, ids = [coreSourcebookId] } = {},
 ): Promise<CreationCatalog | null> {
   const selection = evaluateOrigin(originCatalog, origin);
   if (selection.issues.length) return null;
@@ -336,7 +361,7 @@ export async function loadCreationCatalog(
   const [school, schoolSkills, skills, traits, spells, katas, kihos] = await Promise.all([
     schoolId
       ? prisma.school.findUniqueOrThrow({
-          where: { id: schoolId },
+          where: { id: schoolId, sourcebookId: { in: ids } },
           select: {
             ...identity,
             ...printedSource,
@@ -348,9 +373,20 @@ export async function loadCreationCatalog(
             affinityDeficiency: true,
             additionalOptions: true,
             prerequisites: true,
-            affiliations: { where: { kind: "LISTED" }, select: { affiliationId: true } },
+            affiliations: {
+              where: {
+                kind: "LISTED",
+                OR: [{ sourcebookId: null }, { sourcebookId: { in: ids } }],
+              },
+              select: { affiliationId: true },
+            },
             techniques: {
-              where: startingTechniqueWhere,
+              where: {
+                AND: [
+                  startingTechniqueWhere,
+                  { OR: [{ sourcebookId: null }, { sourcebookId: { in: ids } }] },
+                ],
+              },
               select: { id: true, name: true, description: true, sourcebook, sourcePage: true },
             },
           },
@@ -358,7 +394,7 @@ export async function loadCreationCatalog(
       : null,
     selection.school ? loadSchoolSkills(selection.school.slug) : null,
     prisma.skill.findMany({
-      where: { supersededById: null, sourcebook: { isCore: true } },
+      where: { supersededById: null, sourcebookId: { in: ids } },
       orderBy: orderByName,
       select: {
         ...identity,
@@ -366,17 +402,24 @@ export async function loadCreationCatalog(
         description: trainingOnly,
         group: true,
         lowUse: true,
-        emphases: { orderBy: orderByName, select: { id: true, name: true } },
+        emphases: {
+          where: { sourcebookId: { in: ids } },
+          orderBy: orderByName,
+          select: { id: true, name: true },
+        },
         masteries: {
+          where: { sourcebookId: { in: ids } },
           orderBy: { rank: "asc" },
           select: { rank: true, description: true, sourcePage: true, effects: true },
         },
       },
     }),
-    trainingOnly ? [] : loadTraitCatalog(),
-    !trainingOnly && schoolTypes.includes("SHUGENJA") ? loadSpellCatalog() : [],
-    !trainingOnly && schoolTypes.includes("BUSHI") ? loadKataCatalog() : [],
-    schoolTypes.some((t) => ["MONK", "SHUGENJA", "NINJA"].includes(t)) ? loadKihoCatalog() : [],
+    trainingOnly ? [] : loadTraitCatalog(prisma, ids),
+    !trainingOnly && schoolTypes.includes("SHUGENJA") ? loadSpellCatalog(prisma, ids) : [],
+    !trainingOnly && schoolTypes.includes("BUSHI") ? loadKataCatalog(prisma, ids) : [],
+    schoolTypes.some((t) => ["MONK", "SHUGENJA", "NINJA"].includes(t))
+      ? loadKihoCatalog(prisma, ids)
+      : [],
   ]);
   const affinity = schoolAffinitySchema.safeParse(school?.affinityDeficiency);
   const affinityChoice = getSchoolAffinityChoice(school?.slug);
@@ -460,7 +503,7 @@ export async function loadCreationCatalog(
     })),
     traits,
     spells,
-    tattoos: schoolId === togashiId ? await loadTattooCatalog() : [],
+    tattoos: schoolId === togashiId ? await loadTattooCatalog(prisma, ids) : [],
     kihos,
     katas,
   };

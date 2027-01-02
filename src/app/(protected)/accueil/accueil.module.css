@@ -43,10 +43,20 @@
     linear-gradient(90deg, #f3e7d0a8, transparent 56%);
 }
 
-.panorama h1 {
+.intro {
   width: min(72rem, 90%);
   margin: 0 auto 3rem;
   color: #281e1b;
+}
+
+.intro p {
+  max-width: 34ch;
+  margin-top: 0.5rem;
+  font-size: clamp(0.875rem, 1.6vw, 1.125rem);
+  text-shadow: 0 0 8px #f3e7d0;
+}
+
+.panorama h1 {
   font-size: clamp(1.05rem, 2vw, 2rem);
   letter-spacing: 0.13em;
 }

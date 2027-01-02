@@ -184,18 +184,18 @@ Une école ne doit pas être annoncée comme entièrement prise en charge si ses
 
 ## 14. Critères d'acceptation du MVP
 
-| Situation | Résultat attendu |
-|---|---|
-| Le joueur sélectionne une famille | Le bonus applicable apparaît et son origine est identifiable. |
-| Le joueur change de famille ou d'école | Les anciens bonus sont retirés, les nouveaux appliqués et les incompatibilités signalées. |
-| Une école impose des choix libres | Le joueur peut les résoudre dans les limites prévues. |
-| Une dépense est modifiée ou annulée | Le budget et les statistiques sont recalculés sans double comptage. |
-| Une option est inaccessible | Le motif est consultable. |
-| Une règle nécessite le MJ | Elle est signalée comme non automatiquement validée. |
-| Un brouillon est sauvegardé puis rouvert | Les choix et l'état de création sont restaurés. |
-| Un personnage comporte des erreurs | Il peut rester en brouillon mais ne peut pas être présenté comme conforme. |
-| Un personnage valide est finalisé | Sa fiche présente les données acquises et les statistiques cohérentes. |
-| Le joueur consulte sa fiche sur mobile | Les informations essentielles restent lisibles et accessibles. |
+| Situation                                | Résultat attendu                                                                          |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Le joueur sélectionne une famille        | Le bonus applicable apparaît et son origine est identifiable.                             |
+| Le joueur change de famille ou d'école   | Les anciens bonus sont retirés, les nouveaux appliqués et les incompatibilités signalées. |
+| Une école impose des choix libres        | Le joueur peut les résoudre dans les limites prévues.                                     |
+| Une dépense est modifiée ou annulée      | Le budget et les statistiques sont recalculés sans double comptage.                       |
+| Une option est inaccessible              | Le motif est consultable.                                                                 |
+| Une règle nécessite le MJ                | Elle est signalée comme non automatiquement validée.                                      |
+| Un brouillon est sauvegardé puis rouvert | Les choix et l'état de création sont restaurés.                                           |
+| Un personnage comporte des erreurs       | Il peut rester en brouillon mais ne peut pas être présenté comme conforme.                |
+| Un personnage valide est finalisé        | Sa fiche présente les données acquises et les statistiques cohérentes.                    |
+| Le joueur consulte sa fiche sur mobile   | Les informations essentielles restent lisibles et accessibles.                            |
 
 ## 15. Décisions restant à valider
 

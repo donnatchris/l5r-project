@@ -40,20 +40,20 @@ Ne pas mettre en place une Clean Architecture, une architecture hexagonale stric
 
 ## 3. Stack technique
 
-| Responsabilité | Technologie |
-|---|---|
-| Application web | Next.js 16, App Router |
-| UI | React, TypeScript strict |
-| Composants et styles | shadcn/ui, Tailwind CSS, Lucide |
-| Persistance | PostgreSQL, Prisma 7 |
-| Authentification et sessions | Better Auth |
-| Validation des entrées et structures JSON | Zod |
-| État de création | React Hook Form sur une page, Zustand si plusieurs écrans indépendants partagent le brouillon |
-| Cache des données distantes côté client | TanStack Query, lorsque nécessaire |
-| Formulaires classiques | React Hook Form, lorsque pertinent |
-| Tests unitaires et d'intégration | Vitest, proposé |
-| Tests de parcours | Playwright, proposé |
-| Gestionnaire de paquets | pnpm |
+| Responsabilité                            | Technologie                                                                                   |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Application web                           | Next.js 16, App Router                                                                        |
+| UI                                        | React, TypeScript strict                                                                      |
+| Composants et styles                      | shadcn/ui, Tailwind CSS, Lucide                                                               |
+| Persistance                               | PostgreSQL, Prisma 7                                                                          |
+| Authentification et sessions              | Better Auth                                                                                   |
+| Validation des entrées et structures JSON | Zod                                                                                           |
+| État de création                          | React Hook Form sur une page, Zustand si plusieurs écrans indépendants partagent le brouillon |
+| Cache des données distantes côté client   | TanStack Query, lorsque nécessaire                                                            |
+| Formulaires classiques                    | React Hook Form, lorsque pertinent                                                            |
+| Tests unitaires et d'intégration          | Vitest, proposé                                                                               |
+| Tests de parcours                         | Playwright, proposé                                                                           |
+| Gestionnaire de paquets                   | pnpm                                                                                          |
 
 Respecter les versions installées, les conventions existantes et le fichier de verrouillage. Les bibliothèques facultatives ne doivent pas être installées avant d'être utiles. Ne pas remplacer un mécanisme natif de React ou de Next.js par une dépendance sans bénéfice identifié.
 
@@ -126,19 +126,19 @@ Arborescence cible indicative :
 
 Ne créer que les dossiers et fichiers réellement nécessaires. Les modules futurs ne doivent pas être implémentés par anticipation.
 
-| Dossier | Responsabilité |
-|---|---|
-| `app/` | Routage, entrées HTTP, layouts et composition |
-| `components/` | Composants graphiques transversaux |
-| `features/` | Fonctionnalités et orchestration propres à un domaine |
-| `rules-engine/` | Règles de L5R et calculs purs |
-| `lib/` | Infrastructure technique et intégrations |
-| `hooks/` | Hooks génériques sans logique propre à une fonctionnalité |
-| `config/` | Configuration globale ; pas de règles de jeu implicites |
-| `types/` | Types réellement transversaux |
-| `generated/` | Code généré, jamais modifié manuellement |
-| `prisma/` | Schéma, migrations et données de référence initiales |
-| `public/` | Ressources statiques autorisées à la diffusion |
+| Dossier         | Responsabilité                                            |
+| --------------- | --------------------------------------------------------- |
+| `app/`          | Routage, entrées HTTP, layouts et composition             |
+| `components/`   | Composants graphiques transversaux                        |
+| `features/`     | Fonctionnalités et orchestration propres à un domaine     |
+| `rules-engine/` | Règles de L5R et calculs purs                             |
+| `lib/`          | Infrastructure technique et intégrations                  |
+| `hooks/`        | Hooks génériques sans logique propre à une fonctionnalité |
+| `config/`       | Configuration globale ; pas de règles de jeu implicites   |
+| `types/`        | Types réellement transversaux                             |
+| `generated/`    | Code généré, jamais modifié manuellement                  |
+| `prisma/`       | Schéma, migrations et données de référence initiales      |
+| `public/`       | Ressources statiques autorisées à la diffusion            |
 
 ## 5. Organisation par fonctionnalités
 
@@ -219,11 +219,11 @@ Les layouts gèrent les éléments communs de navigation et de présentation ; l
 
 ### 6.2. Classement des composants
 
-| Catégorie | Emplacement |
-|---|---|
-| Primitives UI génériques | `components/ui/` |
-| Composants transversaux de layout, navigation, formulaire ou feedback | `components/<catégorie>/` |
-| Composants liés à une fonctionnalité | `features/<feature>/components/` |
+| Catégorie                                                             | Emplacement                      |
+| --------------------------------------------------------------------- | -------------------------------- |
+| Primitives UI génériques                                              | `components/ui/`                 |
+| Composants transversaux de layout, navigation, formulaire ou feedback | `components/<catégorie>/`        |
+| Composants liés à une fonctionnalité                                  | `features/<feature>/components/` |
 
 Les composants d'une fonctionnalité doivent être organisés dans des sous-dossiers cohérents lorsque leur nombre le justifie : `steps/`, `selectors/`, `summary/`, `dialogs/`, etc.
 
@@ -246,15 +246,15 @@ La logique d'affichage, les événements utilisateur et les états de chargement
 
 L'organisation suivante est disponible dans chaque fonctionnalité, seulement lorsque nécessaire :
 
-| Fichier | Responsabilité |
-|---|---|
-| `queries.ts` | Lecture et projection des données via Prisma |
-| `mutations.ts` | Écriture et persistance, transactions si nécessaires |
-| `actions.ts` | Server Actions : authentification, autorisation, validation et appel des opérations |
-| `service.ts` | Orchestration de plusieurs opérations ou étapes métier |
-| `schemas.ts` | Validation des entrées, DTO et structures spécifiques |
-| `types.ts` | Contrats de la fonctionnalité |
-| `dto.ts` | Transformation en données transférables, si nécessaire |
+| Fichier        | Responsabilité                                                                      |
+| -------------- | ----------------------------------------------------------------------------------- |
+| `queries.ts`   | Lecture et projection des données via Prisma                                        |
+| `mutations.ts` | Écriture et persistance, transactions si nécessaires                                |
+| `actions.ts`   | Server Actions : authentification, autorisation, validation et appel des opérations |
+| `service.ts`   | Orchestration de plusieurs opérations ou étapes métier                              |
+| `schemas.ts`   | Validation des entrées, DTO et structures spécifiques                               |
+| `types.ts`     | Contrats de la fonctionnalité                                                       |
+| `dto.ts`       | Transformation en données transférables, si nécessaire                              |
 
 Flux de lecture :
 
@@ -420,15 +420,15 @@ Ne jamais inventer une formule, une limite, un budget, une exception ou mélange
 
 ## 11. État de l'application et persistance du personnage
 
-| Nature de l'état | Responsable |
-|---|---|
-| État local d'un composant | React |
-| Formulaire autonome | React ou React Hook Form |
-| Choix du personnage en cours de création | React Hook Form, partagé par les sections du builder |
-| Catalogue et ressources distantes | Données serveur, TanStack Query si nécessaire |
-| Paramètres de navigation et filtres partageables | URL lorsque pertinent |
-| Personnage enregistré | PostgreSQL |
-| Statistiques et coûts dérivés | Rules Engine |
+| Nature de l'état                                 | Responsable                                          |
+| ------------------------------------------------ | ---------------------------------------------------- |
+| État local d'un composant                        | React                                                |
+| Formulaire autonome                              | React ou React Hook Form                             |
+| Choix du personnage en cours de création         | React Hook Form, partagé par les sections du builder |
+| Catalogue et ressources distantes                | Données serveur, TanStack Query si nécessaire        |
+| Paramètres de navigation et filtres partageables | URL lorsque pertinent                                |
+| Personnage enregistré                            | PostgreSQL                                           |
+| Statistiques et coûts dérivés                    | Rules Engine                                         |
 
 Le formulaire conserve les décisions de l'utilisateur : identifiants sélectionnés, achats, choix libres, informations narratives et état d'interaction utile. Les choix multiples doivent conserver leur identité et leur contexte lorsqu'ils sont nécessaires à la validation.
 
@@ -488,17 +488,17 @@ Ne jamais exposer les variables d'environnement privées, journaliser des secret
 
 ## 14. Conventions de développement
 
-| Élément | Convention | Exemple |
-|---|---|---|
-| Fichiers et dossiers | kebab-case | `school-selector.tsx` |
-| Composants React | PascalCase | `SchoolSelector` |
-| Fonctions et variables | camelCase | `calculateExperience` |
-| Hooks | Préfixe `use` | `useAvailableSchools` |
-| Types et interfaces métier définis manuellement | Préfixe `T` | `TRequirement` |
-| Schémas Zod | camelCase, suffixe `Schema` | `requirementSchema` |
-| Constantes globales stables | UPPER_SNAKE_CASE | `CATALOG_VERSION` |
-| Modèles et enums Prisma | PascalCase ; valeurs d'enum en UPPER_SNAKE_CASE | `SchoolCategory.BASIC` |
-| Tests unitaires | suffixe `.test.ts` ou `.test.tsx` | `evaluate.test.ts` |
+| Élément                                         | Convention                                      | Exemple                |
+| ----------------------------------------------- | ----------------------------------------------- | ---------------------- |
+| Fichiers et dossiers                            | kebab-case                                      | `school-selector.tsx`  |
+| Composants React                                | PascalCase                                      | `SchoolSelector`       |
+| Fonctions et variables                          | camelCase                                       | `calculateExperience`  |
+| Hooks                                           | Préfixe `use`                                   | `useAvailableSchools`  |
+| Types et interfaces métier définis manuellement | Préfixe `T`                                     | `TRequirement`         |
+| Schémas Zod                                     | camelCase, suffixe `Schema`                     | `requirementSchema`    |
+| Constantes globales stables                     | UPPER_SNAKE_CASE                                | `CATALOG_VERSION`      |
+| Modèles et enums Prisma                         | PascalCase ; valeurs d'enum en UPPER_SNAKE_CASE | `SchoolCategory.BASIC` |
+| Tests unitaires                                 | suffixe `.test.ts` ou `.test.tsx`               | `evaluate.test.ts`     |
 
 - Activer le mode strict TypeScript ; éviter `any`, les assertions arbitraires et les contournements du typage.
 - Privilégier les exports nommés, sauf conventions imposées par Next.js ou une bibliothèque.

@@ -10,7 +10,7 @@ Les nouveaux intitulés français sont des propositions de travail fondées sur 
 
 Les techniques des rangs 1, 3 et 5 matérialisent les dons de deux tatouages (VO, p. 114–115). Les fiches séparées suivent la pagination imprimée (13 p. 115 et 7 p. 116). « Rang de maîtrise » désigne le rang d’école Togashi. La VO ne précise pas l’unité de déplacement du Mille-pattes. L’épuisement s’applique à toute fin de l’effet.
 
-La Mante reste active en permanence. L’Océan remplace le tatouage ordinaire actif. Par convention, le Phénix se déclenche sans l’interrompre, point non précisé p. 116. Le seuil « Épuisé » reprend le libellé de la feuille pour *Down*. Les délais sont suivis manuellement en temps de jeu. Aucun tarif ordinaire en XP n’est indiqué.
+La Mante reste active en permanence. L’Océan remplace le tatouage ordinaire actif. Par convention, le Phénix se déclenche sans l’interrompre, point non précisé p. 116. Le seuil « Épuisé » reprend le libellé de la feuille pour _Down_. Les délais sont suivis manuellement en temps de jeu. Aucun tarif ordinaire en XP n’est indiqué.
 
 ## Terminologie
 

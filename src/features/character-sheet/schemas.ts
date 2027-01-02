@@ -33,5 +33,4 @@ export type ChangeSpellSlotRequest = z.infer<typeof changeSpellSlotSchema>;
 export type SpendSpellCastRequest = z.infer<typeof spendSpellCastSchema>;
 export type SheetEditResult = { error?: string; notice?: string };
 export type StepTarget =
-  | { kind: "attribute"; attribute: Attribute }
-  | { kind: "skill"; skillId: string };
+  { kind: "attribute"; attribute: Attribute } | { kind: "skill"; skillId: string };

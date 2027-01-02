@@ -1,3 +1,4 @@
+import { techniqueSource } from "@/lib/sourcebooks";
 import type { Prisma } from "@/generated/prisma/client";
 import type { FreeKind } from "@/rules-engine/progression/sheet-draft";
 
@@ -26,8 +27,17 @@ function printedOption<T extends Prisma.SpellGetPayload<{ select: typeof printed
   };
 }
 
-export async function freeCatalog(db: Prisma.TransactionClient, kind: FreeKind, ids?: string[]) {
-  const query = { where: ids ? { id: { in: ids } } : {}, orderBy: { name: "asc" } } as const;
+export async function freeCatalog(
+  db: Prisma.TransactionClient,
+  kind: FreeKind,
+  ids?: string[],
+  sources?: string[],
+) {
+  const byId = ids ? { id: { in: ids } } : {};
+  const query = {
+    where: { ...byId, ...(sources && { sourcebookId: { in: sources } }) },
+    orderBy: { name: "asc" },
+  } as const;
   if (kind === "spell") {
     const rows = await db.spell.findMany({ ...query, select: { ...printed, rings: true } });
     return rows.map((row) => ({ ...printedOption(row), kind }));
@@ -56,6 +66,7 @@ export async function freeCatalog(db: Prisma.TransactionClient, kind: FreeKind, 
   }
   const rows = await db.technique.findMany({
     ...query,
+    where: { ...byId, ...(sources && techniqueSource(sources)) },
     select: {
       ...identity,
       rank: true,

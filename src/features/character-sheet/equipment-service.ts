@@ -1,3 +1,4 @@
+import { coreSourcebookId } from "@/rules-engine/sourcebooks";
 import { Prisma } from "@/generated/prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -16,15 +17,28 @@ function matchItem(name: string, catalog: Entry[]) {
   return found.length === 1 ? found[0] : undefined;
 }
 
-export async function grantedItems(tx: Prisma.TransactionClient, names: string[]) {
-  const catalog = await tx.equipment.findMany({ select: { id: true, slug: true, name: true } });
+export async function grantedItems(
+  tx: Prisma.TransactionClient,
+  names: string[],
+  ids = [coreSourcebookId],
+) {
+  const catalog = await tx.equipment.findMany({
+    where: { sourcebookId: { in: ids } },
+    select: { id: true, slug: true, name: true },
+  });
   return names
     .flatMap((name) => (/^daisho$/i.test(name) ? ["Katana", "Wakizashi"] : [name]))
     .map((name) => ({ name, equipmentId: matchItem(name, catalog)?.id }));
 }
 
-export async function loadEquipment(db: Prisma.TransactionClient = prisma) {
-  const rows = await db.equipment.findMany({ orderBy: { name: "asc" } });
+export async function loadEquipment(
+  db: Prisma.TransactionClient = prisma,
+  ids = [coreSourcebookId],
+) {
+  const rows = await db.equipment.findMany({
+    where: { sourcebookId: { in: ids } },
+    orderBy: { name: "asc" },
+  });
   return rows.map(({ profile, ...fields }) =>
     equipmentSchema.parse({ ...z.record(z.string(), z.json()).parse(profile), ...fields }),
   );
@@ -64,7 +78,7 @@ export async function applyInventoryChange(
 ) {
   const person = await tx.character.findFirstOrThrow({
     where: { id: characterId, ownerId, finalizedAt: { not: null } },
-    select: { equipment: true },
+    select: { equipment: true, allowedSourcebookIds: true },
   });
   const current = person.equipment.find((e) => e.id === change.id);
   if (change.id !== null && !current) throw new Error("Objet introuvable.");
@@ -73,6 +87,7 @@ export async function applyInventoryChange(
     return;
   }
   const catalog = await tx.equipment.findMany({
+    where: { sourcebookId: { in: person.allowedSourcebookIds } },
     select: { id: true, slug: true, name: true, category: true },
   });
   if (change.action === "save") {
@@ -81,7 +96,7 @@ export async function applyInventoryChange(
       throw new Error("Profil inconnu.");
     if (custom?.weapon)
       await tx.skill.findUniqueOrThrow({
-        where: { slug: custom.weapon.skillSlug },
+        where: { slug: custom.weapon.skillSlug, sourcebookId: { in: person.allowedSourcebookIds } },
         select: { id: true },
       });
     const data = { ...fields, equipmentId, custom: custom ?? Prisma.DbNull };

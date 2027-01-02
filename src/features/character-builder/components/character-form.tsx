@@ -8,6 +8,9 @@ import { useEffect, useRef, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import type { CSSProperties } from "react";
+import { SourcebooksField } from "@/components/sourcebooks-field";
+import type { SourcebookOption } from "@/rules-engine/sourcebooks";
+import { allowedSourcebooksSchema, coreSourcebookId } from "@/rules-engine/sourcebooks";
 import { FreeAdditionsField } from "@/components/free-additions-field";
 import { WoundOptions } from "@/components/wound-options";
 import { defaultWoundMultiplier, woundMultiplierSchema } from "@/rules-engine/wounds";
@@ -32,7 +35,7 @@ import {
   startingAttributes,
 } from "@/rules-engine/creation/character-rules";
 import { evaluateOrigin, isTrueRonin } from "@/rules-engine/creation/origin-rules";
-import { fetchCreationOptions, saveCharacterAction } from "../actions";
+import { fetchOrigins, fetchCreationOptions, saveCharacterAction } from "../actions";
 import styles from "./character-builder.module.css";
 import { clanColor } from "../clan-color";
 import { OriginFields } from "./origin-fields";
@@ -43,12 +46,19 @@ type BuilderState = { id: string; revision: string | null; draft: CharacterDraft
 type TrainingOptions = Extract<OptionsResult, { ok: true }>["catalog"];
 type OptionsResult = Awaited<ReturnType<typeof fetchCreationOptions>>;
 
+function optionsKey(draft: CharacterDraft) {
+  return JSON.stringify({
+    origin: getOriginChoices(draft),
+    ids: draft.allowedSourcebookIds ?? [coreSourcebookId],
+  });
+}
+
 function useCreationOptions(
   originKey: string,
   initialOptions: TrainingOptions | null,
   initialDraft: CharacterDraft,
 ) {
-  const initialKey = JSON.stringify(getOriginChoices(initialDraft));
+  const initialKey = optionsKey(initialDraft);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{
     key: string;
@@ -86,7 +96,8 @@ function useCreationOptions(
 
 export function CharacterForm({
   campaigns,
-  origins,
+  origins: initialOrigins,
+  sourcebooks,
   initial,
   initialOptions,
 }: {
@@ -96,6 +107,7 @@ export function CharacterForm({
     disadvantageCreditLimit: number;
     woundMultiplier: number;
   }[];
+  sourcebooks: SourcebookOption[];
   origins: OriginCatalog;
   initial: BuilderState;
   initialOptions: TrainingOptions | null;
@@ -110,9 +122,12 @@ export function CharacterForm({
   const [startingXp, setStartingXp] = useState(String(defaultStartingXp));
   const [issues, setIssues] = useState<string[]>([]);
   const [created, setCreated] = useState(false);
+  const [origins, setOrigins] = useState(initialOrigins);
+  const [loading, setLoading] = useState(false);
+  const ids = draft.allowedSourcebookIds ?? [coreSourcebookId];
   const origin = evaluateOrigin(origins, draft);
   const { response, retry } = useCreationOptions(
-    origin.issues.length ? "" : JSON.stringify(getOriginChoices(draft)),
+    origin.issues.length ? "" : optionsKey(draft),
     initialOptions,
     initial.draft,
   );
@@ -132,6 +147,13 @@ export function CharacterForm({
   const navigation = useRef<HTMLElement>(null);
   const ronin = isTrueRonin(draft.path);
   const steps = [
+    {
+      label: "Campagne",
+      title: "Réglez les options de campagne",
+      description:
+        "Validez ces paramètres avec votre meneur de jeu (MJ) selon ce qu’il autorise dans sa campagne. L’héroïsme détermine les seuils de blessure et les XP de départ servent à améliorer votre personnage.",
+      selection: campaign?.name ?? startingXp + " XP",
+    },
     {
       label: "Clan",
       title: "Choisissez votre origine",
@@ -170,15 +192,21 @@ export function CharacterForm({
       selection: draft.path === "RONIN_WITHOUT_SCHOOL" ? "Sans école" : origin.school?.name,
     },
     {
-      label: "Nom et XP",
-      title: "Nom, expérience et héroïsme",
+      label: "Nom",
+      title: "Nommez votre personnage",
       description:
-        "Donnez un nom à votre personnage et reprenez les valeurs fixées par votre meneur de jeu. Les points d’expérience (XP) servent à améliorer le personnage et l’héroïsme détermine combien de blessures il peut encaisser.",
+        "Complétez vos derniers choix. Vous pourrez dépenser vos XP de départ sur la fiche.",
       selection: draft.name.trim(),
     },
   ];
   const canAdvance =
-    step === 1 ? !!origin.affiliation : step === 2 ? ronin || !!origin.family : !!catalog;
+    step === 1
+      ? true
+      : step === 2
+        ? !!origin.affiliation
+        : step === 3
+          ? ronin || !!origin.family
+          : !!catalog;
 
   function goTo(target: number) {
     setIssues([]);
@@ -186,7 +214,40 @@ export function CharacterForm({
     navigation.current?.focus({ preventScroll: true });
     navigation.current?.scrollIntoView({ block: "start" });
   }
-  const submitting = form.formState.isSubmitting || created;
+  const submitting = form.formState.isSubmitting || created || loading;
+
+  async function confirmSettings(data: FormData) {
+    const selection = allowedSourcebooksSchema.safeParse(data.getAll("allowedSourcebookIds"));
+    if (!selection.success) return setIssues(["Choisissez au moins une source autorisée."]);
+    if (!startingXp.trim() || !startingXpSchema.safeParse(Number(startingXp)).success)
+      return setIssues(["Vérifiez les XP de départ."]);
+    if (JSON.stringify(selection.data) !== JSON.stringify(ids)) {
+      setLoading(true);
+      try {
+        const next = await fetchOrigins(selection.data);
+        setOrigins(next);
+        form.setValue("allowedSourcebookIds", selection.data);
+        if (ids.some((id) => !selection.data.includes(id))) {
+          if (!next.families.some((f) => f.id === draft.familyProfileId))
+            form.setValue("familyProfileId", "");
+          if (!next.schools.some((s) => s.id === draft.schoolId)) form.setValue("schoolId", "");
+          form.setValue("schoolSkills", {});
+          form.setValue("tattoos", []);
+          form.setValue("kihos", []);
+          form.setValue("equipment", {});
+          form.setValue("affinity", "");
+          form.setValue("trainingKey", getTrainingKey(form.getValues()));
+        }
+      } catch {
+        return setIssues(["Impossible de charger les sources. Réessayez."]);
+      } finally {
+        setLoading(false);
+      }
+    }
+    if (!draft.allowOptionalKihos && !catalog?.school?.kihoRules && draft.kihos?.length)
+      form.setValue("kihos", []);
+    goTo(2);
+  }
 
   const submit = form.handleSubmit(
     async (values) => {
@@ -223,9 +284,11 @@ export function CharacterForm({
         className={styles.form}
         style={{ "--accent": clanColor(origin.affiliation) } as CSSProperties}
         onSubmit={(event) => {
-          if (step === 4 && catalog && !submitting) return submit(event);
+          if (step === 5 && catalog && !submitting) return submit(event);
           event.preventDefault();
-          if (canAdvance && !submitting && step < 4) goTo(step + 1);
+          if (step === 1 && !submitting)
+            return void confirmSettings(new FormData(event.currentTarget));
+          if (canAdvance && !submitting && step < 5) goTo(step + 1);
         }}
       >
         <nav
@@ -253,54 +316,10 @@ export function CharacterForm({
             <h2 className="font-serif">{steps[step - 1].title}</h2>
             <p>{steps[step - 1].description}</p>
           </header>
-          {step < 4 && <OriginFields catalog={origins} draft={draft} step={step} />}
-          {step === 3 && (
-            <>
-              {response && !response.ok && (
-                <div className={styles.notice}>
-                  <p role="alert" className="text-destructive">
-                    {response.message}
-                  </p>
-                  <Button type="button" variant="outline" onClick={retry}>
-                    Réessayer
-                  </Button>
-                </div>
-              )}
-              {origin.issues.length === 0 && !response && (
-                <p role="status" className={styles.notice}>
-                  Chargement de la formation…
-                </p>
-              )}
-              {catalog && (
-                <div onChange={() => form.setValue("trainingKey", getTrainingKey(draft))}>
-                  <TrainingFields catalog={catalog} draft={draft} />
-                </div>
-              )}
-            </>
-          )}
-          {step === 4 && (
-            <div className={styles.identity}>
-              <label className="grid content-start gap-1.5 text-sm font-medium">
-                Nom du personnage
-                <Input pattern=".*\S.*" maxLength={100} required {...form.register("name")} />
-              </label>
-              <label className="grid gap-1.5 text-sm font-medium">
-                XP de départ
-                <Input
-                  type="number"
-                  min={0}
-                  step={1}
-                  required
-                  value={startingXp}
-                  onChange={(event) => setStartingXp(event.target.value)}
-                />
-                {draft.path === "RONIN_WITHOUT_SCHOOL" && (
-                  <small>+25 XP pour ce parcours de rônin.</small>
-                )}
-                {draft.path === "RONIN_PATH" && <small>+10 XP pour ce parcours de rônin.</small>}
-              </label>
+          {step === 1 && (
+            <div className="grid items-start gap-5 md:grid-cols-2">
               {campaigns.length > 0 && (
-                <label className="grid content-start gap-1.5 text-sm font-medium">
+                <label className="col-span-full grid content-start gap-1.5 text-sm font-medium">
                   Campagne
                   <select
                     className="rounded-md border bg-background p-2"
@@ -343,6 +362,22 @@ export function CharacterForm({
                   Indemne reste à Terre × 5. Ce choix s’applique aux sept niveaux suivants.
                 </small>
               </label>
+              <label className="grid gap-1.5 text-sm font-medium">
+                XP de départ
+                <Input
+                  type="number"
+                  min={0}
+                  max={startingXpSchema.maxValue ?? undefined}
+                  step={1}
+                  required
+                  value={startingXp}
+                  onChange={(event) => setStartingXp(event.target.value)}
+                />
+                {draft.path === "RONIN_WITHOUT_SCHOOL" && (
+                  <small>+25 XP pour ce parcours de rônin.</small>
+                )}
+                {draft.path === "RONIN_PATH" && <small>+10 XP pour ce parcours de rônin.</small>}
+              </label>
               <FreeAdditionsField {...form.register("allowFreeAdditions")} />
               <label className="flex items-start gap-2 text-sm font-medium">
                 <input
@@ -352,6 +387,40 @@ export function CharacterForm({
                 />
                 Autoriser les kiho hors Confrérie (autres moines, shugenja et ninjas mystiques avec
                 accord du MJ)
+              </label>
+              <SourcebooksField books={sourcebooks} selected={ids} />
+            </div>
+          )}
+          {step > 1 && step < 5 && <OriginFields catalog={origins} draft={draft} step={step - 1} />}
+          {step === 4 && (
+            <>
+              {response && !response.ok && (
+                <div className={styles.notice}>
+                  <p role="alert" className="text-destructive">
+                    {response.message}
+                  </p>
+                  <Button type="button" variant="outline" onClick={retry}>
+                    Réessayer
+                  </Button>
+                </div>
+              )}
+              {origin.issues.length === 0 && !response && (
+                <p role="status" className={styles.notice}>
+                  Chargement de la formation…
+                </p>
+              )}
+              {catalog && (
+                <div onChange={() => form.setValue("trainingKey", getTrainingKey(draft))}>
+                  <TrainingFields catalog={catalog} draft={draft} />
+                </div>
+              )}
+            </>
+          )}
+          {step === 5 && (
+            <div className={styles.identity}>
+              <label className="grid content-start gap-1.5 text-sm font-medium">
+                Nom du personnage
+                <Input pattern=".*\S.*" maxLength={100} required {...form.register("name")} />
               </label>
               {tattooPlan.groups.length > 0 && (
                 <section className="col-span-full grid gap-2 rounded-lg border p-4">
@@ -414,7 +483,7 @@ export function CharacterForm({
               </button>
             )}
             <Button type="submit" className={styles.submit} disabled={submitting || !canAdvance}>
-              {step < 4 ? "Continuer" : submitting ? "Création…" : "Créer le personnage"}
+              {step < 5 ? "Continuer" : submitting ? "Création…" : "Créer le personnage"}
               <ArrowRight aria-hidden="true" size={17} />
             </Button>
           </div>

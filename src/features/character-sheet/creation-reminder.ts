@@ -27,6 +27,7 @@ export function remainingCreationChoices({
   const choices = [];
   if (spells) choices.push(`${spells} sort${spells > 1 ? "s" : ""}`);
   if (kihoCount) choices.push(`${kihoCount} kiho`);
-  if (tattooCount && tattooCount > 0) choices.push(`${tattooCount} tatouage${tattooCount > 1 ? "s" : ""}`);
+  if (tattooCount && tattooCount > 0)
+    choices.push(`${tattooCount} tatouage${tattooCount > 1 ? "s" : ""}`);
   return new Intl.ListFormat("fr").format(choices);
 }

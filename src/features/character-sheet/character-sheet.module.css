@@ -218,7 +218,9 @@
   border-right: 3px solid var(--lacquer);
   background: linear-gradient(90deg, #f5f3ecd9, #f5f3ecf5);
   color: var(--ink);
-  font: italic clamp(1rem, 1.4vw, 1.2rem) / 1.25 Georgia, serif;
+  font:
+    italic clamp(1rem, 1.4vw, 1.2rem) / 1.25 Georgia,
+    serif;
   text-align: right;
   text-wrap: balance;
   display: -webkit-box;

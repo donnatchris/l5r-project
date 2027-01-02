@@ -1,3 +1,5 @@
+import { coreSourcebookId } from "@/rules-engine/sourcebooks";
+import { techniqueSource } from "@/lib/sourcebooks";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import {
@@ -23,12 +25,14 @@ export async function loadTechniqueCatalog(
   steps: Step[],
   pendingRank: number | undefined,
   affiliation?: string,
+  ids = [coreSourcebookId],
 ) {
   const paths = Object.keys(alternatePaths).filter((slug) =>
     steps.some(({ school }) => alternatePaths[slug].schools[school.slug]),
   );
   const rows = await db.technique.findMany({
     where: {
+      AND: [techniqueSource(ids)],
       OR: [
         { schoolId: { in: steps.map((s) => s.school.id) }, rank: { gt: 1 } },
         {
@@ -36,7 +40,7 @@ export async function loadTechniqueCatalog(
             slug: { in: paths },
             category: "ALTERNATE_PATH",
             playable: true,
-            sourcebook: { isCore: true },
+            sourcebookId: { in: ids },
           },
         },
       ],

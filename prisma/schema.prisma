@@ -808,6 +808,7 @@ model Character {
     currentInitiative Int?
     allowOptionalKihos Boolean @default(false)
     allowFreeAdditions Boolean @default(false)
+    allowedSourcebookIds String[] @default(["l5r-4e-core"])
 
     attributePurchases CharacterAttributePurchase[]
     skills             CharacterSkill[]

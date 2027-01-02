@@ -9,13 +9,13 @@ démarrage par défaut. La route `/` permet de vérifier que le serveur répond.
 
 Définir ces variables dans l’environnement d’exécution de l’application.
 
-| Variable | Valeur |
-| --- | --- |
-| `DATABASE_URL` | URL PostgreSQL existante, accessible depuis le conteneur |
-| `BETTER_AUTH_URL` | Origine publique HTTPS de l’application |
-| `BETTER_AUTH_SECRET` | Secret stable de l’application |
-| `RESEND_API_KEY` | Clé API Resend |
-| `EMAIL_FROM` | Adresse d’expédition vérifiée dans Resend |
+| Variable             | Valeur                                                   |
+| -------------------- | -------------------------------------------------------- |
+| `DATABASE_URL`       | URL PostgreSQL existante, accessible depuis le conteneur |
+| `BETTER_AUTH_URL`    | Origine publique HTTPS de l’application                  |
+| `BETTER_AUTH_SECRET` | Secret stable de l’application                           |
+| `RESEND_API_KEY`     | Clé API Resend                                           |
+| `EMAIL_FROM`         | Adresse d’expédition vérifiée dans Resend                |
 
 Seul `NEXT_PUBLIC_APP_NAME` est un argument de construction facultatif
 (`L5R` par défaut). Sa modification nécessite une reconstruction.

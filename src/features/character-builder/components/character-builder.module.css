@@ -140,7 +140,7 @@
 }
 .steps {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   scroll-margin-top: 5rem;
   background: var(--panel);
 }
@@ -332,12 +332,13 @@
 .fields input {
   scroll-margin-block: 6rem;
 }
-@media (max-width: 48rem) {
+@media (max-width: 60rem) {
   .steps button {
     grid-template-columns: 1fr;
     justify-items: center;
     gap: 0.25rem;
-    font-size: 0.78rem;
+    font-size: clamp(0.625rem, 3vw, 0.78rem);
+    overflow-wrap: anywhere;
     padding: 0.75rem 0;
     text-align: center;
   }

@@ -1,3 +1,4 @@
+import { allowedSourcebooksSchema } from "@/rules-engine/sourcebooks";
 import { tattooChoiceSchema } from "@/rules-engine/tattoos";
 import { kihoChoiceSchema } from "../kihos";
 import { z } from "zod";
@@ -61,6 +62,7 @@ export const draftSchema = baseOriginSchema.extend({
   tattoos: z.array(tattooChoiceSchema).max(2).optional(),
   kihos: z.array(kihoChoiceSchema).max(44).optional(),
   allowFreeAdditions: z.boolean().optional(),
+  allowedSourcebookIds: allowedSourcebooksSchema.optional(),
   campaignId: key.or(z.literal("")).optional(),
   spells: z.record(
     z.string().regex(/^\d{1,3}$/),

@@ -72,9 +72,7 @@ function matchesTab(item: Searchable, tab?: CatalogFilter) {
   if (typeof tab === "number") return item.rank === tab;
   if (tab === "UNRANKED") return item.rank === null;
   return (
-    item.category === tab ||
-    item.subtype === tab ||
-    elementsOf(item).some((ring) => ring === tab)
+    item.category === tab || item.subtype === tab || elementsOf(item).some((ring) => ring === tab)
   );
 }
 

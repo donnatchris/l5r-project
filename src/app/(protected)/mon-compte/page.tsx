@@ -15,7 +15,7 @@ export default function AccountPage() {
   return (
     <div className={styles.landscape}>
       <main className="mx-auto w-full max-w-2xl px-4 pt-12 pb-12 sm:px-8 sm:pt-6">
-        <MenuLink className="mb-3 text-shadow-md text-shadow-black" />
+        <MenuLink className="mb-3 text-shadow-black text-shadow-md" />
         <h1 className="mb-6 font-serif text-4xl tracking-tight sm:text-5xl">Mon compte</h1>
         <Suspense fallback={<p role="status">Chargement du compte…</p>}>
           <AccountDetails />

@@ -1,3 +1,5 @@
+import { coreSourcebookId } from "@/rules-engine/sourcebooks";
+import { validSourcebooks } from "@/lib/sourcebooks";
 import { skillOption, skillOptionFields } from "../catalog/queries";
 import {
   applySheetTraits,
@@ -64,14 +66,17 @@ type Character = NonNullable<Awaited<ReturnType<typeof readCharacter>>>;
 
 export async function sheetSkillOptions(
   db: Prisma.TransactionClient = prisma,
+  ids = [coreSourcebookId],
 ): Promise<DraftSkill[]> {
   const skills = await db.skill.findMany({
-    where: { supersededById: null, sourcebook: { isCore: true } },
+    where: { supersededById: null, sourcebookId: { in: ids } },
     select: {
       ...skillOptionFields,
       ...draftSkillFields,
+      emphases: { ...draftSkillFields.emphases, where: { sourcebookId: { in: ids } } },
       masteries: {
         ...skillOptionFields.masteries,
+        where: { sourcebookId: { in: ids } },
         select: { ...skillOptionFields.masteries.select, effects: true },
       },
     },
@@ -175,17 +180,23 @@ export async function saveSheet(
         throw new SheetEditError(
           "L’ajout libre est désactivé. Retirez les ajouts du brouillon ou réactivez l’option dans Configuration.",
         );
-      const catalog = Object.keys(draft.skills).length ? await sheetSkillOptions(tx) : [];
+      const catalog = Object.keys(draft.skills).length
+        ? await sheetSkillOptions(tx, character.allowedSourcebookIds)
+        : [];
       const kataCatalog =
-        draft.katas?.length && character.kataTraining ? await loadKataCatalog(tx) : [];
+        draft.katas?.length && character.kataTraining
+          ? await loadKataCatalog(tx, character.allowedSourcebookIds)
+          : [];
       const spellCatalog =
-        draft.rankSpells?.length || draft.startingSpells?.length ? await loadSpellCatalog(tx) : [];
+        draft.rankSpells?.length || draft.startingSpells?.length
+          ? await loadSpellCatalog(tx, character.allowedSourcebookIds)
+          : [];
       const base = sheetDraftBase(
         character,
         catalog,
         kataCatalog,
         spellCatalog,
-        draft.kihos?.length ? await loadKihoCatalog(tx) : [],
+        draft.kihos?.length ? await loadKihoCatalog(tx, character.allowedSourcebookIds) : [],
       );
       const campaign = draft.acquisitions?.length
         ? await sheetTraitOptions(ownerId, characterId, tx)
@@ -442,6 +453,7 @@ export async function saveSheet(
             tx,
             kind,
             requested.map((item) => item.id),
+            character.allowedSourcebookIds,
           );
           const unavailable = "Un ajout libre est déjà acquis ou indisponible.";
           if (rows.length !== requested.length) throw new SheetEditError(unavailable);
@@ -723,6 +735,11 @@ export async function changeHealth(
     if (lock.error) return { error: lock.error };
     const data: Prisma.CharacterUpdateInput = { updatedAt: lock.updatedAt };
     if ("woundMultiplier" in request) {
+      if (request.allowedSourcebookIds) {
+        if (!(await validSourcebooks(tx, request.allowedSourcebookIds)))
+          return { error: "Vérifiez les sources autorisées." };
+        data.allowedSourcebookIds = request.allowedSourcebookIds;
+      }
       data.woundMultiplier = request.woundMultiplier;
       if (request.allowOptionalKihos !== undefined)
         data.allowOptionalKihos = request.allowOptionalKihos;

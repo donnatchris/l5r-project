@@ -36,16 +36,16 @@ erDiagram
     CharacterExperienceEntry o|--o| CharacterExperienceEntry : remboursement_de
 ```
 
-| Partie | Données enregistrées ou reconstruites |
-|---|---|
-| `Character` | `ownerId` obligatoire vers `User`, identifiant, nom, portrait, âge, description, histoire, motivations et notes. État de création, dates, contexte historique si retenu, affiliation, profil familial et école initiale. Ces choix peuvent être incomplets en brouillon. |
-| Traits et Vide | Améliorations choisies pour les caractéristiques de l’enum `Attribute`, avec le Vide. Le moteur combine les valeurs de départ, les bonus accordés et les achats. Les anneaux et les valeurs effectives sont calculés. |
-| Compétences et spécialisations | Une entrée par personnage et compétence canonique pour les choix persistés. Enregistrer les augmentations achetées et les spécialisations choisies. Relier une spécialisation de catalogue à la bonne compétence. Les spécialisations libres suivent les paramètres autorisés du catalogue. Le moteur reconstruit les rangs effectifs et les capacités de maîtrise. |
-| Avantages et désavantages | Une sélection vers `CharacterTrait`, avec les paramètres propres à l’option. Une sélection a son propre identifiant pour représenter plusieurs occurrences quand les règles le permettent. |
-| Choix accordés | Résolution des choix de famille ou d’école, avec leur origine et le groupe qui les a accordés. Utiliser une relation quand la cible est stable, et du JSON typé validé par Zod pour les paramètres variables. Les octrois automatiques sont reconstruits à partir du catalogue. |
-| Formation et options | École initiale, sorts et katas reliés à leurs catalogues. Techniques et capacités accordées automatiquement déduites de la formation. Les choix explicites sont conservés. Les étapes de formation représentent les rangs, écoles avancées et voies alternatives tout en conservant l’école initiale. Une fiche qui couvre les kihos dépend d’un référentiel et de règles vérifiés pour ces options. |
-| État de jeu | Honneur, gloire, statut, blessures et Vide courant lorsque leur suivi est prévu. Distinguer une valeur courante saisie d’une valeur initiale ou dérivée. L’initiative, le ND d’armure et la réduction sont calculés dans la mesure des règles prises en charge. |
-| Équipement et ressources | Entrées d’inventaire décrivant objet, quantité et état équipé le cas échéant. Les ressources et la monnaie courantes sont saisies selon les besoins de la fiche. Les choix de dotation initiale conservent leur origine. |
+| Partie                         | Données enregistrées ou reconstruites                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Character`                    | `ownerId` obligatoire vers `User`, identifiant, nom, portrait, âge, description, histoire, motivations et notes. État de création, dates, contexte historique si retenu, affiliation, profil familial et école initiale. Ces choix peuvent être incomplets en brouillon.                                                                                                                             |
+| Traits et Vide                 | Améliorations choisies pour les caractéristiques de l’enum `Attribute`, avec le Vide. Le moteur combine les valeurs de départ, les bonus accordés et les achats. Les anneaux et les valeurs effectives sont calculés.                                                                                                                                                                                |
+| Compétences et spécialisations | Une entrée par personnage et compétence canonique pour les choix persistés. Enregistrer les augmentations achetées et les spécialisations choisies. Relier une spécialisation de catalogue à la bonne compétence. Les spécialisations libres suivent les paramètres autorisés du catalogue. Le moteur reconstruit les rangs effectifs et les capacités de maîtrise.                                  |
+| Avantages et désavantages      | Une sélection vers `CharacterTrait`, avec les paramètres propres à l’option. Une sélection a son propre identifiant pour représenter plusieurs occurrences quand les règles le permettent.                                                                                                                                                                                                           |
+| Choix accordés                 | Résolution des choix de famille ou d’école, avec leur origine et le groupe qui les a accordés. Utiliser une relation quand la cible est stable, et du JSON typé validé par Zod pour les paramètres variables. Les octrois automatiques sont reconstruits à partir du catalogue.                                                                                                                      |
+| Formation et options           | École initiale, sorts et katas reliés à leurs catalogues. Techniques et capacités accordées automatiquement déduites de la formation. Les choix explicites sont conservés. Les étapes de formation représentent les rangs, écoles avancées et voies alternatives tout en conservant l’école initiale. Une fiche qui couvre les kihos dépend d’un référentiel et de règles vérifiés pour ces options. |
+| État de jeu                    | Honneur, gloire, statut, blessures et Vide courant lorsque leur suivi est prévu. Distinguer une valeur courante saisie d’une valeur initiale ou dérivée. L’initiative, le ND d’armure et la réduction sont calculés dans la mesure des règles prises en charge.                                                                                                                                      |
+| Équipement et ressources       | Entrées d’inventaire décrivant objet, quantité et état équipé le cas échéant. Les ressources et la monnaie courantes sont saisies selon les besoins de la fiche. Les choix de dotation initiale conservent leur origine.                                                                                                                                                                             |
 
 ### Expérience
 
@@ -55,13 +55,13 @@ erDiagram
 - **Annulation achat par achat.** Pour une même caractéristique, annuler d’abord la dernière augmentation active, quelle que soit sa phase d’achat. Une annulation après finalisation conserve la phase et le coût de l’achat initial dans l’historique. Si un autre choix perd un prérequis, indiquer ce choix pour que le joueur le résolve avant l’annulation.
 - **Remboursement proposé.** Ajouter un remboursement lié au débit d’origine, unique pour cet achat et du même montant avec le signe inverse. Dans la même transaction, écarter l’augmentation des achats actifs et recalculer la fiche à partir des choix restants. Une nouvelle tentative retrouve le remboursement existant.
 
-| Action illustrative | Écriture XP | Solde disponible | Valeur de la caractéristique |
-|---|---:|---:|---:|
-| Solde de départ de l’exemple | | 30 | 2 |
-| Achat du passage de 2 à 3 | −8 | 22 | 3 |
-| Achat du passage de 3 à 4 | −12 | 10 | 4 |
-| Annulation du passage de 3 à 4 | +12 | 22 | 3 |
-| Annulation du passage de 2 à 3 | +8 | 30 | 2 |
+| Action illustrative            | Écriture XP | Solde disponible | Valeur de la caractéristique |
+| ------------------------------ | ----------: | ---------------: | ---------------------------: |
+| Solde de départ de l’exemple   |             |               30 |                            2 |
+| Achat du passage de 2 à 3      |          −8 |               22 |                            3 |
+| Achat du passage de 3 à 4      |         −12 |               10 |                            4 |
+| Annulation du passage de 3 à 4 |         +12 |               22 |                            3 |
+| Annulation du passage de 2 à 3 |          +8 |               30 |                            2 |
 
 Les montants de l’exemple illustrent la comptabilité. Un nouvel achat après annulation reçoit son propre débit au coût alors applicable.
 

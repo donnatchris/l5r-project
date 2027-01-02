@@ -9,12 +9,12 @@
 
 ## Classer avant de coder
 
-| Classe | Décision | Exemple du Livre de base |
-| --- | --- | --- |
-| Attaque directe | L’effet inflige des dégâts, même si une condition, un contact ou un jet adverse les déclenche. Créer une ligne. | Tempête d’Air, p. 167, `l5r-4e-core-spell-tempest-of-air` donne une incantation et 1g1 dégâts. L’opposition Terre contre Air reste dans le texte. |
-| Variante | L’action emploie une attaque existante selon une modalité particulière. La proposer sur les seuls modes compatibles. | Coup dévastateur, p. 106, `l5r-4e-core-hida-bushi-school-devastating-blow` ignore 4 de Réduction avec une arme lourde, 1 fois par rencontre. |
-| Modificateur | Ajuster le jet ou son résultat sur place. Distinguer effet permanent, choix et activation. | Mains de pierre, p. 150, `l5r-4e-core-trait-hands-of-stone` ajoute 0g1 aux dégâts à mains nues. |
-| Hors tableau | Aucun dégât direct ni changement de l’attaque compatible. Garder la fiche de la capacité. | Comme les déferlantes, p. 265, `l5r-4e-core-kiho-as-the-breakers` retire une action simple. La frappe atemi ne suffit pas à en faire une attaque de dégâts. |
+| Classe          | Décision                                                                                                             | Exemple du Livre de base                                                                                                                                    |
+| --------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Attaque directe | L’effet inflige des dégâts, même si une condition, un contact ou un jet adverse les déclenche. Créer une ligne.      | Tempête d’Air, p. 167, `l5r-4e-core-spell-tempest-of-air` donne une incantation et 1g1 dégâts. L’opposition Terre contre Air reste dans le texte.           |
+| Variante        | L’action emploie une attaque existante selon une modalité particulière. La proposer sur les seuls modes compatibles. | Coup dévastateur, p. 106, `l5r-4e-core-hida-bushi-school-devastating-blow` ignore 4 de Réduction avec une arme lourde, 1 fois par rencontre.                |
+| Modificateur    | Ajuster le jet ou son résultat sur place. Distinguer effet permanent, choix et activation.                           | Mains de pierre, p. 150, `l5r-4e-core-trait-hands-of-stone` ajoute 0g1 aux dégâts à mains nues.                                                             |
+| Hors tableau    | Aucun dégât direct ni changement de l’attaque compatible. Garder la fiche de la capacité.                            | Comme les déferlantes, p. 265, `l5r-4e-core-kiho-as-the-breakers` retire une action simple. La frappe atemi ne suffit pas à en faire une attaque de dégâts. |
 
 Autre contre-exemple, Rage inextinguible (p. 185, `everburning-rage`) simule un niveau de blessure sans infliger de Blessures. Les soins, la perte d’Anneaux et les changements de durée d’action seuls restent hors tableau. Une arme élémentaire utilisable par le lanceur donne accès à son attaque après l’incantation. Un esprit doté de ses propres caractéristiques agit pour son compte.
 
@@ -44,16 +44,16 @@ npm run lint
 
 Périmètre du relevé initial, catalogues VO et VF de `prisma/data/l5r-4e-core`. Compter une source une fois, même si elle possède plusieurs modes ou effets. Les 63 désavantages ne sont pas compris dans les 68 avantages. Les règles générales de posture et les maîtrises restent dans leurs modules existants.
 
-| Catalogue | Examinées | Intégrées | Exclues | En attente |
-| --- | ---: | ---: | ---: | ---: |
-| Équipement, mains nues comprises | 137 | 47 | 90 | 0 |
-| Sorts | 216 | 39 | 177 | 0 |
-| Kihos | 44 | 9 | 35 | 0 |
-| Techniques | 270 | 79 | 191 | 0 |
-| Avantages | 68 | 7 | 61 | 0 |
-| Katas | 17 | 7 | 10 | 0 |
-| Tatouages | 20 | 4 | 16 | 0 |
-| **Total** | **772** | **192** | **580** | **0** |
+| Catalogue                        | Examinées | Intégrées | Exclues | En attente |
+| -------------------------------- | --------: | --------: | ------: | ---------: |
+| Équipement, mains nues comprises |       137 |        47 |      90 |          0 |
+| Sorts                            |       216 |        39 |     177 |          0 |
+| Kihos                            |        44 |         9 |      35 |          0 |
+| Techniques                       |       270 |        79 |     191 |          0 |
+| Avantages                        |        68 |         7 |      61 |          0 |
+| Katas                            |        17 |         7 |      10 |          0 |
+| Tatouages                        |        20 |         4 |      16 |          0 |
+| **Total**                        |   **772** |   **192** | **580** |      **0** |
 
 Les 47 entrées physiques comprennent 42 profils d’attaque et 5 munitions (p. 199). Les 145 autres profils comprennent les variantes et les modificateurs. Une intégration peut se limiter à une règle appliquée à la table, par exemple le choix des dés à modifier après un jet. Les attaques des esprits de Lève-toi, Air, Terre et Eau (p. 173, 180 et 192) sont exclues car elles utilisent les caractéristiques des esprits.
 

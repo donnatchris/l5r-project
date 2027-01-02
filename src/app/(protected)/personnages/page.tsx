@@ -18,7 +18,7 @@ export default function CharactersPage() {
   return (
     <div className={styles.landscape}>
       <main className="mx-auto w-full max-w-5xl px-4 pt-12 pb-12 sm:px-8 sm:pt-6">
-        <MenuLink className="mb-3 text-shadow-md text-shadow-black" />
+        <MenuLink className="mb-3 text-shadow-black text-shadow-md" />
         <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">Mes personnages</h1>
           <Link href="/character-builder" className={buttonVariants()}>

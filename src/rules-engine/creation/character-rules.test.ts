@@ -490,13 +490,17 @@ test("Infâme convertit la Gloire initiale et la Souillure de l’Outremonde don
       source: { sourcebook: "Core Rulebook", page: trait.sourcePageStart },
     }));
   function scores(...slugs: string[]) {
-    const { glory, infamy, taint } = evaluateCreation(origins, { ...catalog, traits }, {
-      ...standard,
-      traits: slugs.map((slug) => ({
-        traitId: traits.find((trait) => trait.slug === slug)!.id,
-        choices: {},
-      })),
-    });
+    const { glory, infamy, taint } = evaluateCreation(
+      origins,
+      { ...catalog, traits },
+      {
+        ...standard,
+        traits: slugs.map((slug) => ({
+          traitId: traits.find((trait) => trait.slug === slug)!.id,
+          choices: {},
+        })),
+      },
+    );
     return { glory, infamy, taint };
   }
   assert.deepEqual(scores(), { glory: 1, infamy: 0, taint: 0 });

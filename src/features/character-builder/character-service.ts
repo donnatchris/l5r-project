@@ -1,3 +1,5 @@
+import { coreSourcebookId } from "@/rules-engine/sourcebooks";
+import { validSourcebooks } from "@/lib/sourcebooks";
 import { coreCombatActions } from "@/rules-engine/core-combat";
 import { grantedItems } from "@/features/character-sheet/equipment-service";
 import { togashiId } from "@/rules-engine/tattoos";
@@ -175,6 +177,7 @@ const paginatedEntryFields = {
 
 const sheetSchoolFields = {
   ...paginatedEntryFields,
+  sourcebookId: true,
   slug: true,
   types: true,
   additionalOptions: true,
@@ -183,7 +186,7 @@ const sheetSchoolFields = {
   affiliations: { where: { kind: "LISTED" }, select: { affiliationId: true } },
   techniques: {
     where: startingTechniqueWhere,
-    select: { ...entryFields, sourcePage: true },
+    select: { ...entryFields, sourcePage: true, sourcebookId: true },
   },
 } as const;
 
@@ -300,6 +303,7 @@ export async function readCharacter(
       woundMultiplier: true,
       allowOptionalKihos: true,
       allowFreeAdditions: true,
+      allowedSourcebookIds: true,
       campaign: { select: { woundMultiplier: true } },
       voidPoints: true,
       currentInitiative: true,
@@ -387,7 +391,18 @@ export async function readCharacter(
         },
       },
       katas: { select: { kata: { select: paginatedEntryFields } } },
-      equipment: { orderBy: { id: "asc" }, select: { id:true,name:true,quantity:true,notes:true,equipped:true,equipmentId:true,custom:true } },
+      equipment: {
+        orderBy: { id: "asc" },
+        select: {
+          id: true,
+          name: true,
+          quantity: true,
+          notes: true,
+          equipped: true,
+          equipmentId: true,
+          custom: true,
+        },
+      },
       resources: { select: { name: true, amount: true } },
       rulesSnapshot: { select: { data: true } },
     },
@@ -451,6 +466,7 @@ export async function readCharacter(
               steps,
               pending?.nextInsightRank,
               character.affiliation?.slug,
+              character.allowedSourcebookIds,
             )
           ).filter((t) => !freeTechniqueIds.includes(t.id))
         : [],
@@ -499,13 +515,17 @@ export async function readCharacter(
   const freeTechniques = freeTechniqueIds.length
     ? await db.technique.findMany({
         where: { id: { in: freeTechniqueIds } },
-        select: { ...entryFields, sourcePage: true },
+        select: { ...entryFields, sourcePage: true, sourcebookId: true },
       })
     : [];
   const techniqueRows = [
     ...freeTechniques,
-    ...(initialSchool?.techniques ?? []),
-    ...schoolSteps.flatMap(({ school }) => school.techniques),
+    ...[initialSchool, ...schoolSteps.map(({ school }) => school)].flatMap(
+      (school) =>
+        school?.techniques.filter((technique) =>
+          character.allowedSourcebookIds.includes(technique.sourcebookId ?? school.sourcebookId),
+        ) ?? [],
+    ),
   ];
   const visibleSkills =
     summary && current
@@ -617,7 +637,7 @@ export async function readCharacter(
       known: tattoos,
       catalog:
         tattoos.length || steps.some((s) => s.school.id === togashiId)
-          ? await loadTattooCatalog(db)
+          ? await loadTattooCatalog(db, character.allowedSourcebookIds)
           : [],
       steps: steps.flatMap(({ school, schoolRank, insightRank }, i) =>
         school.id === togashiId
@@ -668,17 +688,21 @@ export async function readCharacter(
     })),
     effectiveAttributes,
     weaknesses: selectedEffects.weaknesses,
-    combatActions: coreCombatActions([
-      ...techniqueRows.map((t) => t.id),
-      ...techniqueTraining.learned.map((t) => t.id),
-      ...activeTraits.map(t => t.trait.id),
-      ...spells.map(s => s.spell.id),
-      ...kihos.map(k => k.kihoId),
-      ...katas.map(k => k.kata.id),
-      ...tattoos.map(t => t.tattooId),
-    ], activeTraits.map(({trait, choices}) => ({
-      id: trait.id, choices: traitValuesSchema.safeParse(choices ?? {}).data ?? {},
-    }))),
+    combatActions: coreCombatActions(
+      [
+        ...techniqueRows.map((t) => t.id),
+        ...techniqueTraining.learned.map((t) => t.id),
+        ...activeTraits.map((t) => t.trait.id),
+        ...spells.map((s) => s.spell.id),
+        ...kihos.map((k) => k.kihoId),
+        ...katas.map((k) => k.kata.id),
+        ...tattoos.map((t) => t.tattooId),
+      ],
+      activeTraits.map(({ trait, choices }) => ({
+        id: trait.id,
+        choices: traitValuesSchema.safeParse(choices ?? {}).data ?? {},
+      })),
+    ),
     startingTechniqueIds: techniqueRows.map(({ id }) => id),
     kataIds: katas.map(({ kata }) => kata.id),
     traitSlugs: activeTraits.map(({ trait }) => trait.slug),
@@ -977,7 +1001,7 @@ async function writeFinalizedCharacter(
           }
         : undefined,
       spells: { create: result.spells.map(({ id }) => ({ spellId: id })) },
-      equipment: { create: await grantedItems(tx,result.items) },
+      equipment: { create: await grantedItems(tx, result.items, choices.allowedSourcebookIds) },
       resources: {
         create: Object.entries(result.currency).map(([name, amount]) => ({ name, amount })),
       },
@@ -999,9 +1023,12 @@ export async function saveCharacter(ownerId: string, request: SaveRequest) {
   const draft = { ...emptyDraft, ...stored?.draft, ...request.draft };
   if (stored && getTrainingKey(stored.draft) !== getTrainingKey(draft)) draft.spells = {};
 
-  const origins = await loadOriginCatalog();
+  const ids = draft.allowedSourcebookIds ?? [coreSourcebookId];
+  if (!(await validSourcebooks(prisma, ids)))
+    return { ok: false as const, issues: ["Vérifiez les sources autorisées."] };
+  const origins = await loadOriginCatalog(ids);
   const origin = evaluateOrigin(origins, draft);
-  const catalog = await loadCreationCatalog(origins, draft);
+  const catalog = await loadCreationCatalog(origins, draft, { ids });
   if (!catalog) return { ok: false as const, issues: origin.issues };
 
   const references = {
@@ -1053,6 +1080,7 @@ export async function saveCharacter(ownerId: string, request: SaveRequest) {
       campaignId: draft.campaignId || null,
       woundMultiplier: draft.woundMultiplier ?? null,
       allowOptionalKihos: draft.allowOptionalKihos ?? false,
+      allowedSourcebookIds: ids,
       allowFreeAdditions: draft.allowFreeAdditions ?? false,
       name: draft.name || null,
       notes: draft.notes || null,

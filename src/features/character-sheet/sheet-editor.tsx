@@ -58,7 +58,10 @@ export function useSheetEditor(
   afterCreation: boolean,
 ) {
   const initial = useMemo(() => beginEditing(base, revision), [base, revision]);
-  const [editing, setEditing] = useState<Editing | null>(afterCreation ? initial : null);
+  const [session, setEditing] = useState<Editing | null>(afterCreation ? initial : null);
+  // A settings change refreshes the available catalogs, even in edit mode.
+  const editing =
+    session && !session.preview.dirty && session.revision !== revision ? initial : session;
   const [spellRank, setSpellRank] = useState<number>();
   const [loss, setLoss] = useState<ReturnType<typeof prepareRankChange>["loss"]>();
   const [destination, setDestination] = useState<Leave | null>(null);

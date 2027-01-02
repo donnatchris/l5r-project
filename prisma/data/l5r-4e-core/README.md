@@ -15,7 +15,7 @@ See the [catalog data guide](../README.md) for conventions when adding sources a
 | `school-family-profiles.json` | `SchoolFamilyProfile` |   79 |
 | `techniques.json`             | `Technique`           |  270 |
 | `spells.json`                 | `Spell`               |  216 |
-| `kihos.json`                     | `Kiho`           |   44 |
+| `kihos.json`                  | `Kiho`                |   44 |
 | `tattoos.json`                | `Tattoo`              |   20 |
 | `katas.json`                  | `Kata`                |   17 |
 | `kata-schools.json`           | `KataSchool`          |   33 |
