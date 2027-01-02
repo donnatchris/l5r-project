@@ -1423,14 +1423,6 @@
     border: 0;
   }
 }
-@media screen and (max-width: 34rem) {
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .stats > div:nth-child(odd) {
-    border: 0;
-  }
-}
 @media screen and (max-width: 70rem) {
   .ring {
     grid-template-columns: 1fr;
@@ -1572,12 +1564,27 @@
     gap: 0.5rem 1rem;
     font-size: 0.88rem;
   }
+  .stats {
+    row-gap: 0.5rem;
+  }
   .stats dt {
-    font-size: 0.65rem;
-    gap: 0.2rem;
+    font-size: clamp(0.58rem, 2.85vw, 0.75rem);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .stats dt svg {
+    display: none;
   }
   .stats dd {
-    font-size: 1.3rem;
+    font-size: clamp(1rem, 5vw, 1.3rem);
+  }
+  .stats dd label {
+    display: flex;
+    justify-content: center;
+    margin: 0.2rem auto 0;
+  }
+  .stats dd input {
+    width: min(3.5rem, 55%);
   }
   .stats > div {
     padding: 0;
@@ -1690,7 +1697,6 @@
   .toolbar {
     padding-inline: 0.25rem;
   }
-  .stats dt svg,
   .ring > dt svg {
     display: none;
   }
