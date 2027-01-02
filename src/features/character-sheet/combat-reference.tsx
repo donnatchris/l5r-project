@@ -45,14 +45,14 @@ const maneuvers = [
 
 export function CombatReferences() {
   return (
-    <div className="flex gap-1 print:hidden">
+    <div className={styles.combatReferences}>
       <SheetPopover
         triggerClassName={styles.combatReference}
         title="Postures de combat"
         label={
           <>
             <Shield size={18} aria-hidden="true" />
-            <span className="sr-only">Postures de combat</span>
+            <span>Postures<span className="sr-only"> de combat</span></span>
           </>
         }
       >
@@ -118,7 +118,7 @@ export function CombatReferences() {
         label={
           <>
             <Swords size={18} aria-hidden="true" />
-            <span className="sr-only">Manœuvres de combat</span>
+            <span>Manœuvres<span className="sr-only"> de combat</span></span>
           </>
         }
       >
@@ -146,7 +146,7 @@ export function CombatReferences() {
         label={
           <>
             <ListChecks size={18} aria-hidden="true" />
-            <span className="sr-only">Actions de combat</span>
+            <span>Actions<span className="sr-only"> de combat</span></span>
           </>
         }
       >

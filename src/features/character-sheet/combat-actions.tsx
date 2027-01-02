@@ -287,7 +287,7 @@ export function ActionRow({
             </DiceRoller>
           )}
         </td>
-        <td>
+        <td className={styles.damageRoll}>
           {!inactive && (
             <Damage
               action={a}

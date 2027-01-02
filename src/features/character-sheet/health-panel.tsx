@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition, type FormEvent } from "react";
-import { Settings } from "lucide-react";
+import { HeartPulse, Settings } from "lucide-react";
 import { cinzel } from "@/app/fonts";
 import { FreeAdditionsField } from "@/components/free-additions-field";
 import { WoundOptions } from "@/components/wound-options";
@@ -191,25 +191,26 @@ export function HealthPanel({
 	const recovery = nightRecovery(stamina, insightRank, traits);
 	return (
 		<section aria-labelledby="health-title" className={styles.health}>
-			<div className={styles.healthSummary}>
-				<div role="status" className="flex flex-wrap items-baseline gap-x-4">
-					<strong className="text-xl text-[var(--lacquer)]">{current?.name ?? "Mort"}</strong>
-					<b>
-						{remaining} / {maxWounds} PV restants
-					</b>
-					{current?.penalty != null && <span>ND +{current.penalty}</span>}
-					<span>{wounds} PV perdus</span>
-					<span>
-						Terre {effectiveEarth} × {multiplier}
-					</span>
-				</div>
+			<h3 id="health-title" className="mb-2 flex items-center gap-2 font-semibold text-[var(--clan-ink)] print:hidden">
+				<HeartPulse size={16} aria-hidden="true" /> Blessures
+			</h3>
+			<div role="status" className={styles.healthStatus}>
+				<strong className="text-xl text-[var(--lacquer)]">{current?.name ?? "Mort"}</strong>
+				<b>
+					{remaining} / {maxWounds} PV restants
+				</b>
+				{current?.penalty != null && <span>ND +{current.penalty}</span>}
+				<span className={styles.lostHealth}>{wounds} PV perdus</span>
+				<span>
+					Terre {effectiveEarth} × {multiplier}
+				</span>
 			</div>
-			<form onSubmit={submit} className="my-2 flex flex-wrap items-end gap-3 print:hidden">
+			<form onSubmit={submit} className="my-2 flex flex-wrap items-end gap-3 max-sm:grid max-sm:grid-cols-2 print:hidden">
 				{(["lost", "healed"] as const).map((key) => (
 					<label key={key} className="grid gap-1">
 						{key === "lost" ? "PV perdus" : "PV récupérés"}
 						<input
-							className={control + " w-20 sm:w-28"}
+							className={control + " w-full min-w-0 max-sm:text-base sm:w-28"}
 							type="number"
 							inputMode="numeric"
 							min={0}
@@ -220,7 +221,7 @@ export function HealthPanel({
 						/>
 					</label>
 				))}
-				<button className={button} disabled={pending || disabled}>
+				<button className={button + " col-span-full"} disabled={pending || disabled}>
 					{pending ? "Enregistrement…" : "Appliquer"}
 				</button>
 			</form>

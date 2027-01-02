@@ -477,12 +477,12 @@ function Rolls({
               : traitControl || traits[result.attribute]}{" "}
             {result.action.attackStat ?? stats.attributes[result.attribute]}
           </td>
-          <td>{result.hasEmphasis ? "Oui" : "Non"}</td>
+          <td className={styles.emphasis}>{result.hasEmphasis ? "Oui" : "Non"}</td>
           {blocked ? (
             <td colSpan={2}>{blocked}</td>
           ) : (
             <>
-              <td>
+              <td className={styles.attackRoll}>
                 {summoned && source && (
                   <>
                     {cast?.(source.id)}
@@ -492,7 +492,7 @@ function Rolls({
                 )}{" "}
                 {button("Attaque", result.attack)}
               </td>
-              <td>
+              <td className={styles.damageRoll}>
                 {damageControl}
                 {kiho?.damage === "star" && stats.training && (
                   <>
@@ -583,10 +583,10 @@ export function DefensePanel({ equipment }: Pick<Props, "equipment">) {
       <div className={styles.bar}>
         <strong>
           <Shield size={17} /> <SheetHelp topic="armorTn">ND d’armure</SheetHelp>{" "}
-          {summary.tn ?? "—"}
+          <b>{summary.tn ?? "—"}</b>
         </strong>
         <strong>
-          <SheetHelp topic="reduction">Réduction</SheetHelp> {summary.reduction}
+          <SheetHelp topic="reduction">Réduction</SheetHelp> <b>{summary.reduction}</b>
         </strong>
         <label>
           <input
@@ -599,7 +599,7 @@ export function DefensePanel({ equipment }: Pick<Props, "equipment">) {
           />{" "}
           À cheval
         </label>
-        <label>
+        <label className={styles.stance}>
           Posture{" "}
           <select value={stats.stance} onChange={(e) => changeStance(e.target.value as Stance)}>
             <option value="attack">Attaque</option>
