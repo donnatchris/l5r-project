@@ -1,6 +1,7 @@
 "use client";
 
 import { perceptionBonus, spellCombatBonuses } from "@/rules-engine/combat-actions";
+import { SheetSection } from "./sheet-section";
 import { SheetHelp, SheetPopover } from "./sheet-help";
 import { skillCategories } from "@/features/skill-categories";
 import { AttackTable, DefensePanel, EquipmentPanel, useSheetEquipment } from "./equipment-panel";
@@ -520,10 +521,7 @@ export function CharacterSheet({
 					)}
 
 					{summary && (
-						<section className={styles.skills} aria-labelledby="sheet-skills">
-							<h2 id="sheet-skills" className={cinzel.className}>
-								<SheetHelp topic="skills">Compétences</SheetHelp>
-							</h2>
+						<SheetSection id="sheet-skills" title="Compétences" topic="skills">
 							{!summary.skills.length && (
 								<p className={`${styles.muted} print:hidden`}>Aucune compétence acquise.</p>
 							)}
@@ -555,15 +553,12 @@ export function CharacterSheet({
 									)}
 								</div>
 							)}
-						</section>
+						</SheetSection>
 					)}
 
 					{summary && (
-						<section aria-labelledby="sheet-combat" className={styles.combat}>
+						<SheetSection id="sheet-combat" title="Combat" topic="combat" className={styles.combat}>
 							<div className={styles.combatHeading}>
-								<h2 id="sheet-combat" className={cinzel.className}>
-									<SheetHelp topic="combat">Combat</SheetHelp>
-								</h2>
 								<CombatReferences />
 								{(effectiveAttributes.REFLEXES ?? 0) > 0 ? (
 									<InitiativePanel
@@ -606,10 +601,10 @@ export function CharacterSheet({
 									disabled={editor.pending}
 								/>
 							)}
-						</section>
+						</SheetSection>
 					)}
 
-					<LedgerSection title="Équipement et ressources" className={styles.equipment}>
+					<SheetSection title="Équipement et ressources" className={styles.equipment}>
 						<EquipmentPanel id={id} equipment={equipment} catalog={equipmentCatalog}
 							disabled={editor.pending} />
 						{resources.length > 0 && <ul className={styles.ledger}>
@@ -617,18 +612,18 @@ export function CharacterSheet({
 								<li key={name}><span>{name}</span><span className={styles.quantity}>{amount}</span></li>
 							))}
 						</ul>}
-					</LedgerSection>
+					</SheetSection>
 
 					<div className={styles.traitsBlock}>
 						<div className={styles.traitColumns}>
-							<LedgerSection title={<SheetHelp topic="advantage">Avantages</SheetHelp>}>
+							<SheetSection title="Avantages" topic="advantage">
 								{advantages.length ? (
 									<EntryList entries={advantages} />
 								) : (
 									<p className={styles.muted}>Aucun avantage acquis.</p>
 								)}
-							</LedgerSection>
-							<LedgerSection title={<SheetHelp topic="disadvantage">Désavantages</SheetHelp>}>
+							</SheetSection>
+							<SheetSection title="Désavantages" topic="disadvantage">
 								{disadvantages.length ? (
 									<EntryList entries={disadvantages} />
 								) : (
@@ -639,7 +634,7 @@ export function CharacterSheet({
 										{disadvantageCredit} XP crédités à la création après application du plafond.
 									</p>
 								)}
-							</LedgerSection>
+							</SheetSection>
 						</div>
 						{editor.active && (
 							<div className={styles.sectionActions}>
@@ -659,15 +654,15 @@ export function CharacterSheet({
 						</div>
 					)}
 					<div className={styles.trainingColumns}>
-						<LedgerSection title={<SheetHelp topic="technique">Techniques</SheetHelp>}>
+						<SheetSection title="Techniques" topic="technique">
 							{techniques.length ? (
 								<EntryList entries={techniques} />
 							) : (
 								<p className={styles.muted}>Aucune technique acquise.</p>
 							)}
 							<TechniquePicker editor={editor} rank={summary?.insightRank ?? 1} />
-						</LedgerSection>
-						<LedgerSection title={<SheetHelp topic="kata">Katas</SheetHelp>}>
+						</SheetSection>
+						<SheetSection title="Katas" topic="kata">
 							{katas.length ? (
 								<EntryList entries={katas} />
 							) : (
@@ -676,19 +671,19 @@ export function CharacterSheet({
 							{editor.active && base.katas && (
 								<KataPicker editor={editor} schoolId={base.katas.access.schoolId} remainingXp={remainingXp} />
 							)}
-						</LedgerSection>
+						</SheetSection>
 					</div>
 
 					{editor.tattoos && (editor.tattoos.groups.length > 0 || editor.tattoos.acquired.length > 0 || editor.tattoos.incomplete) && (
-						<LedgerSection title="Tatouages">
+						<SheetSection title="Tatouages">
 							<TattooList editor={editor} plan={editor.tattoos} alert={!!summary?.rings.EARTH && phoenixThreshold(
 								summary.rings.EARTH,
 								woundMultiplierSchema.parse(character.woundMultiplier ?? character.campaign?.woundMultiplier ?? defaultWoundMultiplier),
 								character.wounds, character.traitSlugs, character.voidPoints
 							)} />
-						</LedgerSection>
+						</SheetSection>
 					)}
-					<LedgerSection title={<SheetHelp topic="kiho">Kiho</SheetHelp>}>
+					<SheetSection title="Kiho" topic="kiho">
 						{character.kihos.length ? (
 							<EntryList entries={character.kihos.map(k => ({ name: k.name, variant: kihoDetails(k), reference: k }))} />
 						) : <p className={styles.muted}>Aucun kiho acquis.</p>}
@@ -704,7 +699,7 @@ export function CharacterSheet({
 								/>
 							</div>
 						)}
-					</LedgerSection>
+					</SheetSection>
 
 					<SpellSection casting={casting} id={id} character={character} disabled={editor.pending}>
 						<RankSpellPicker editor={editor} />
@@ -721,7 +716,7 @@ export function CharacterSheet({
 
 					<TwentyQuestions questions={questions} editor={editor} />
 
-					<LedgerSection title="Notes" className={editor.notes.trim() ? undefined : styles.emptyNotes}>
+					<SheetSection title="Notes" className={editor.notes.trim() ? undefined : styles.emptyNotes}>
 						{editor.active ? (
 							<SheetTextarea
 								aria-label="Notes"
@@ -733,14 +728,10 @@ export function CharacterSheet({
 						) : (
 							<p className={styles.notes}>{editor.notes}</p>
 						)}
-					</LedgerSection>
+					</SheetSection>
 
 					{sources.length > 0 && (
-						<details className={styles.sources}>
-							<summary>
-								Sources du personnage
-								<ChevronDown size={16} aria-hidden="true" />
-							</summary>
+						<SheetSection title="Sources du personnage" className={styles.sources}>
 							<ul>
 								{sources.map(({ name, sourcebook, page, endPage }, index) => (
 									<li key={`${name}-${index}`}>
@@ -752,7 +743,7 @@ export function CharacterSheet({
 									</li>
 								))}
 							</ul>
-						</details>
+						</SheetSection>
 					)}
 				</div>
 			</article>
@@ -783,7 +774,7 @@ function TwentyQuestions({
 	editor: ReturnType<typeof useSheetEditor>;
 }) {
 	return (
-		<LedgerSection title="Jeu des 20 questions">
+		<SheetSection title="Jeu des 20 questions">
 			<dl className={styles.questions}>
 				{questions.map(({ position, title, description }) => {
 					const answer = editor.questionAnswers[position] ?? "";
@@ -812,7 +803,7 @@ function TwentyQuestions({
 					);
 				})}
 			</dl>
-		</LedgerSection>
+		</SheetSection>
 	);
 }
 
@@ -1080,10 +1071,7 @@ function RingPanel({
 	disabled: boolean;
 }) {
 	return (
-		<section className={styles.rings} aria-labelledby="sheet-rings">
-			<h2 id="sheet-rings" className={cinzel.className}>
-				<SheetHelp topic="rings">Anneaux et Traits</SheetHelp>
-			</h2>
+		<SheetSection id="sheet-rings" title="Anneaux et Traits" topic="rings">
 			<dl className={styles.ringGrid}>
 				{ringDisplay.map(({ key, icon: Icon, color }) => (
 					<div
@@ -1144,20 +1132,7 @@ function RingPanel({
 					</div>
 				))}
 			</dl>
-		</section>
-	);
-}
-
-function LedgerSection({ title, children, className = "" }: {
-	title: ReactNode;
-	children: ReactNode;
-	className?: string;
-}) {
-	return (
-		<section className={`${styles.ledgerSection} ${className}`}>
-			<h2 className={cinzel.className}>{title}</h2>
-			{children}
-		</section>
+		</SheetSection>
 	);
 }
 
@@ -1214,7 +1189,7 @@ function SpellSection({
 	const hasUnclassified = unclassified.length > 0 || unresolvedSpells.length > 0;
 
 	return (
-		<LedgerSection title={<SheetHelp topic="spell">Sorts</SheetHelp>} className={styles.spellSummary}>
+		<SheetSection title="Sorts" topic="spell" className={styles.spellSummary}>
 			{children}
 			<ResetSpellSlots id={id} disabled={disabled || !spellSlotUses.length} />
 			<dl className={styles.spellAffinities}>
@@ -1329,7 +1304,7 @@ function SpellSection({
 					)}
 				</div>
 			)}
-		</LedgerSection>
+		</SheetSection>
 	);
 }
 

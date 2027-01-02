@@ -444,11 +444,75 @@
   background: var(--lacquer);
   rotate: 45deg;
 }
-.folio h2::after {
+.folio h2:not(.sectionHeading)::after,
+.sectionToggle::after {
   content: "";
   flex: 1;
   border-top: 2px solid var(--lacquer);
 }
+
+.folio .sectionHeading {
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.sectionToggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sectionToggle svg {
+  flex: none;
+  order: 1;
+  color: var(--clan-ink);
+}
+
+.sectionToggle[aria-expanded="false"] svg {
+  rotate: -90deg;
+}
+
+.sectionHeading > button:not(.sectionToggle) {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--clan-ink);
+}
+
+.sectionHeading > button:is(:hover, :focus-visible) {
+  color: var(--lacquer);
+}
+
+@media screen {
+  .sectionBody {
+    padding-top: 0.6rem;
+  }
+
+  .sectionBody[data-collapsed] {
+    display: none;
+  }
+}
+
+@media print {
+  .sectionHeading > button:not(.sectionToggle),
+  .sectionToggle svg {
+    display: none;
+  }
+
+  .sectionToggle {
+    min-height: 0;
+  }
+
+  .folio .sectionHeading {
+    margin-bottom: 0.35rem;
+  }
+}
+
 .ringGrid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -580,8 +644,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.ledgerSection,
-.skills {
+.ledgerSection {
   min-width: 0;
 }
 
@@ -661,11 +724,6 @@
 
 .combatHeading {
   margin-bottom: 0.75rem;
-}
-
-.combatHeading h2 {
-  flex: 1 0 10rem;
-  margin: 0;
 }
 
 .combatReferences {
@@ -763,10 +821,6 @@
 }
 
 @media screen and (max-width: 56rem) {
-  .combatHeading h2 {
-    flex-basis: 100%;
-  }
-
   .combatReferences {
     flex: 1 1 21rem;
   }
@@ -824,10 +878,6 @@
 
   .combatHeading {
     margin-bottom: 1mm;
-  }
-
-  .folio .combatHeading h2 {
-    margin: 0;
   }
 
   .combatReferences,
@@ -1270,31 +1320,6 @@
 
 .muted {
   color: var(--muted-ink);
-}
-
-.sources {
-  border-block: 1px solid var(--line);
-}
-
-.sources summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  cursor: pointer;
-  list-style: none;
-  color: var(--clan-ink);
-  font-size: 0.875rem;
-  font-weight: 650;
-}
-
-.sources summary::-webkit-details-marker {
-  display: none;
-}
-
-.sources[open] summary svg {
-  rotate: 180deg;
 }
 
 .sources ul {
@@ -1953,7 +1978,7 @@
   :is(.traitColumns, .trainingColumns) > .ledgerSection:not(:has(.referenceLedger)),
   .spellSummary:not(:has(.spellTexts)),
   .emptyNotes,
-  .ledgerSection:has(> .questions):not(:has([data-answered="true"])),
+  .ledgerSection:has(.questions):not(:has([data-answered="true"])),
   .questions > [data-answered="false"] {
     display: none;
   }
