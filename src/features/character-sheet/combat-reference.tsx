@@ -75,7 +75,7 @@ export function CombatReferences() {
               <strong>+2g1 aux jets d’attaque</strong> et <strong>−10 au ND d’armure</strong>.
               Seules les attaques de mêlée sont permises en action simple ou complexe. Déplacez-vous
               uniquement vers l’ennemi, avec 5 pieds de plus sur un déplacement par round, sans
-              dépasser la limite du round. Impossible en selle.
+              dépasser la limite du round. En selle, Équitation 3 est nécessaire.
             </dd>
           </div>
           <div>
@@ -84,7 +84,7 @@ export function CombatReferences() {
             </dt>
             <dd>
               Ajoutez <strong>Air + rang de Défense</strong> à votre ND d’armure. Vous pouvez agir
-              librement, sauf pour attaquer.
+              librement, sauf pour attaquer. Au rang 5 de Défense, ajoutez encore 3 au ND dans les deux postures défensives.
             </dd>
           </div>
           <div>
@@ -95,7 +95,7 @@ export function CombatReferences() {
               Dès le choix de cette posture, faites un jet de <strong>Défense / Réflexes</strong>.
               Ajoutez la moitié du résultat, arrondie au supérieur, à votre ND d’armure jusqu’à
               votre prochain tour. Ce jet utilise votre action complexe. Seules les actions
-              gratuites restent possibles.
+              gratuites restent possibles. Dès le rang 3 de Défense, vous pouvez garder le jet précédent si vous maintenez la posture. Le rang 7 autorise une action simple hors attaque (p. 139).
             </dd>
           </div>
           <div>

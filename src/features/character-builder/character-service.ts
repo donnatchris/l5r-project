@@ -1,3 +1,5 @@
+import { coreCombatActions } from "@/rules-engine/core-combat";
+import { grantedItems } from "@/features/character-sheet/equipment-service";
 import { togashiId } from "@/rules-engine/tattoos";
 import { kihoRulesSchema } from "@/rules-engine/kihos";
 import { randomUUID } from "node:crypto";
@@ -356,6 +358,7 @@ export async function readCharacter(
               rings: true,
               masteryLevel: true,
               tradition: true,
+              keywords: true,
             },
           },
         },
@@ -382,7 +385,7 @@ export async function readCharacter(
         },
       },
       katas: { select: { kata: { select: paginatedEntryFields } } },
-      equipment: { select: { name: true, quantity: true } },
+      equipment: { orderBy: { id: "asc" }, select: { id:true,name:true,quantity:true,notes:true,equipped:true,equipmentId:true,custom:true } },
       resources: { select: { name: true, amount: true } },
       rulesSnapshot: { select: { data: true } },
     },
@@ -663,6 +666,17 @@ export async function readCharacter(
     })),
     effectiveAttributes,
     weaknesses: selectedEffects.weaknesses,
+    combatActions: coreCombatActions([
+      ...techniqueRows.map((t) => t.id),
+      ...techniqueTraining.learned.map((t) => t.id),
+      ...activeTraits.map(t => t.trait.id),
+      ...spells.map(s => s.spell.id),
+      ...kihos.map(k => k.kihoId),
+      ...katas.map(k => k.kata.id),
+      ...tattoos.map(t => t.tattooId),
+    ], activeTraits.map(({trait, choices}) => ({
+      id: trait.id, choices: traitValuesSchema.safeParse(choices ?? {}).data ?? {},
+    }))),
     startingTechniqueIds: techniqueRows.map(({ id }) => id),
     kataIds: katas.map(({ kata }) => kata.id),
     traitSlugs: activeTraits.map(({ trait }) => trait.slug),
@@ -726,6 +740,7 @@ export async function readCharacter(
       rings: spell.rings,
       masteryLevel: spell.masteryLevel,
       tradition: spell.tradition,
+      keywords: spell.keywords,
       reference: paginatedReference(spell),
     })),
     unresolvedSpells: (summary?.spells ?? [])
@@ -958,7 +973,7 @@ async function writeFinalizedCharacter(
           }
         : undefined,
       spells: { create: result.spells.map(({ id }) => ({ spellId: id })) },
-      equipment: { create: result.items.map((name) => ({ name })) },
+      equipment: { create: await grantedItems(tx,result.items) },
       resources: {
         create: Object.entries(result.currency).map(([name, amount]) => ({ name, amount })),
       },

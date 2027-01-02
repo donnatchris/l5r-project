@@ -1,5 +1,6 @@
 "use server";
 
+import { updateInventory } from "./equipment-service";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 
@@ -61,7 +62,10 @@ export async function saveSheetAction(id: string, input: unknown): Promise<Sheet
   }
 }
 
-export async function setCurrentInitiativeAction(id: string, input: unknown): Promise<SheetEditResult> {
+export async function setCurrentInitiativeAction(
+  id: string,
+  input: unknown,
+): Promise<SheetEditResult> {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "Reconnectez-vous pour modifier l’initiative." };
   const score = currentInitiativeSchema.safeParse(input);
@@ -148,5 +152,17 @@ export async function changeHealthAction(id: string, input: unknown): Promise<Sh
   } catch (error) {
     console.error("Modification de la santé", error instanceof Error ? error.name : "UnknownError");
     return { error: "La modification n’a pas pu être enregistrée. Réessayez." };
+  }
+}
+
+export async function equipmentAction(id: string, input: unknown): Promise<SheetEditResult> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session || !id || typeof id !== "string") return { error: "Fiche indisponible." };
+  try {
+    await updateInventory(session.user.id, id, input);
+    revalidatePath(`/personnages/${id}`);
+    return {};
+  } catch {
+    return { error: "Modification impossible. Vérifiez l’objet et réessayez." };
   }
 }

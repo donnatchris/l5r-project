@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { backfillSchoolSkills } from "./backfill-school-skills";
 import { frenchCoreCatalog as catalog } from "./data/l5r-4e-core/fr/catalog";
+import { equipmentRows } from "./data/l5r-4e-core/equipment";
 import rawQuestions from "./data/l5r-4e-core/fr/twenty-questions.json";
 
 const questions = z
@@ -14,6 +15,22 @@ const questions = z
   .length(20)
   .parse(rawQuestions)
   .map((question, index) => ({ ...question, position: index + 1 }));
+
+async function seedEquipment(tx: Prisma.TransactionClient) {
+  const { count } = await tx.equipment.createMany({ data: equipmentRows, skipDuplicates: true });
+  const saved = await tx.equipment.findMany({
+    where: { id: { in: equipmentRows.map((x) => x.id) } },
+  });
+  for (const row of equipmentRows)
+    if (
+      !isDeepStrictEqual(
+        row,
+        saved.find((x) => x.id === row.id),
+      )
+    )
+      throw new Error("Équipement absent ou différent : " + row.slug);
+  return { table: "Equipment", fichiers: equipmentRows.length, insérés: count };
+}
 
 async function seedTattoos(tx: Prisma.TransactionClient) {
   const school = await tx.school.findUniqueOrThrow({
@@ -62,10 +79,86 @@ async function seedTattoos(tx: Prisma.TransactionClient) {
   return { table: "Tattoo", fichiers: saved.length, insérés: result.count };
 }
 
+// Empreintes des champs du premier seed français. Une retouche du catalogue
+// par un administrateur doit être conservée, indépendamment des autres champs.
+async function correctCombatTexts(tx: Prisma.TransactionClient) {
+  const corrections = [
+    [
+      "l5r-4e-core-trait-large",
+      "description",
+      "4b887b9ec96b42b6f60eed5ef04cbd0a4484c0d628ded0f5b3bd240b6d687025",
+    ],
+    [
+      "l5r-4e-core-spell-beam-of-the-inferno",
+      "description",
+      "1f99ac774126b75ca07cca37062e1d6c9479ece9965c25b7369864db5d4545ee",
+    ],
+    [
+      "l5r-4e-core-spell-touch-the-emptiness",
+      "description",
+      "af37436fcabb1e3f382d55a87dc48e7b0cbb461e181f784de91d26eaa1e5e868",
+    ],
+    [
+      "l5r-4e-core-spell-no-pure-breaths",
+      "description",
+      "f877cb7ddd9c47a1aa5258d339d41a4b997134c2847b0944c985af48a8d5e1de",
+    ],
+    [
+      "l5r-4e-core-spell-no-pure-breaths",
+      "raises",
+      "50847ab405ba348a40cce200f43538bff37b6a7d01ca9664d2f302ee8b6c088e",
+    ],
+  ] as const;
+  let corrected = 0;
+  let preserved = 0;
+  for (const [id, field, legacy] of corrections) {
+    const where = { id };
+    const trait = id === "l5r-4e-core-trait-large";
+    const expected = trait
+      ? catalog.characterTraits.find((row) => row.id === id)?.description
+      : catalog.spells.find((row) => row.id === id)?.[field];
+    if (!expected) throw new Error("Source de combat absente · " + id);
+    const current = trait
+      ? (await tx.characterTrait.findUniqueOrThrow({ where, select: { description: true } }))
+          .description
+      : (await tx.spell.findUniqueOrThrow({ where, select: { description: true, raises: true } }))[
+          field
+        ];
+    if (current === expected) continue;
+    if (createHash("sha256").update(current).digest("hex") !== legacy) {
+      preserved++;
+      continue;
+    }
+    const result = trait
+      ? await tx.characterTrait.updateMany({
+          where: { id, description: current },
+          data: { description: expected },
+        })
+      : await tx.spell.updateMany({ where: { id, [field]: current }, data: { [field]: expected } });
+    corrected += result.count;
+  }
+  return {
+    table: "Textes de combat",
+    vérifiés: corrections.length,
+    corrigés: corrected,
+    personnalisés: preserved,
+  };
+}
+
 async function seedFrenchCatalog() {
   const { prisma } = await import("../src/lib/prisma");
 
   try {
+    if (process.argv.includes("--combat-texts")) {
+      console.table([
+        await prisma.$transaction(correctCombatTexts, { isolationLevel: "Serializable" }),
+      ]);
+      return;
+    }
+    if (process.argv.includes("--equipment")) {
+      console.table([await prisma.$transaction(seedEquipment)]);
+      return;
+    }
     if (process.argv.includes("--tattoos")) {
       console.table([await prisma.$transaction(seedTattoos, { isolationLevel: "Serializable" })]);
       return;
@@ -155,6 +248,7 @@ async function seedFrenchCatalog() {
           { table: "Technique", fichiers: catalog.techniques.length, insérés: techniqueRows.count },
           { table: "Spell", fichiers: catalog.spells.length, insérés: spellRows.count },
           await seedTattoos(tx),
+          await seedEquipment(tx),
           { table: "Kiho", fichiers: catalog.kihos.length, insérés: kihoRows.count },
           { table: "Kata", fichiers: catalog.katas.length, insérés: kataRows.count },
           {
@@ -172,6 +266,7 @@ async function seedFrenchCatalog() {
             fichiers: questions.length,
             insérés: questionRows.count,
           },
+          await correctCombatTexts(tx),
           ...(await backfillSchoolSkills(tx)),
         ];
       },

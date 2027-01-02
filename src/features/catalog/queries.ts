@@ -6,12 +6,43 @@ import { attributeLabels } from "../character-builder/components/fields";
 import { freeCatalog } from "../character-sheet/free-catalog";
 import type { Category } from "./categories";
 import type { Option } from "./catalog-list";
-import { subtypes } from "./catalog-order";
+import { traitSubtitle } from "./catalog-order";
 import { kihoType } from "./kiho-details";
 
 const name = { select: { name: true } } as const;
 const entry = { id: true, name: true, description: true } as const;
 const printed = { ...entry, sourcebook: name, sourcePageStart: true, sourcePageEnd: true } as const;
+export const skillOptionFields = {
+  ...printed,
+  category: true,
+  usualAttributes: true,
+  emphases: { select: { name: true }, orderBy: { name: "asc" } },
+  masteries: {
+    select: { rank: true, description: true, sourcebook: name, sourcePage: true },
+    orderBy: { rank: "asc" },
+  },
+} satisfies Prisma.SkillSelect;
+
+export function skillOption(r: Prisma.SkillGetPayload<{ select: typeof skillOptionFields }>) {
+  return {
+    category: r.category,
+    id: r.id,
+    name: r.name,
+    source: source(r),
+    subtitle: join(
+      r.category && skillCategories[r.category],
+      r.usualAttributes.map((a) => attributeLabels[a]).join(", "),
+      r.emphases.length ? "Spécialisations — " + r.emphases.map((e) => e.name).join(", ") : null,
+    ),
+    description: [
+      r.description,
+      ...r.masteries.map(
+        (m) => `Rang ${m.rank} — ${m.description} (${m.sourcebook.name}, p. ${m.sourcePage})`,
+      ),
+    ].join("\n\n"),
+  };
+}
+
 export const schoolTypes = {
   ARTISAN: "Artisan",
   BUSHI: "Bushi",
@@ -154,35 +185,9 @@ export async function loadCategory(category: Category): Promise<Option[]> {
     }
     case "competences": {
       const rows = await prisma.skill.findMany({
-        select: {
-          ...printed,
-          category: true,
-          usualAttributes: true,
-          emphases: { select: { name: true }, orderBy: { name: "asc" } },
-          masteries: {
-            select: { rank: true, description: true, sourcebook: name, sourcePage: true },
-            orderBy: { rank: "asc" },
-          },
-        },
+        select: skillOptionFields,
       });
-      return rows.map((r) => ({
-        id: r.id,
-        name: r.name,
-        source: source(r),
-        subtitle: join(
-          r.category && skillCategories[r.category],
-          r.usualAttributes.map((a) => attributeLabels[a]).join(", "),
-          r.emphases.length
-            ? "Spécialisations — " + r.emphases.map((e) => e.name).join(", ")
-            : null,
-        ),
-        description: [
-          r.description,
-          ...r.masteries.map(
-            (m) => `Rang ${m.rank} — ${m.description} (${m.sourcebook.name}, p. ${m.sourcePage})`,
-          ),
-        ].join("\n\n"),
-      }));
+      return rows.map(skillOption);
     }
     case "avantages":
     case "desavantages": {
@@ -196,12 +201,7 @@ export async function loadCategory(category: Category): Promise<Option[]> {
         description: r.description,
         source: source(r),
         subtype: r.subtype,
-        subtitle: join(
-          subtypes[r.subtype],
-          r.basePoints != null
-            ? "Base de " + r.basePoints + " pt" + (r.basePoints > 1 ? "s" : "")
-            : null,
-        ),
+        subtitle: traitSubtitle(r),
       }));
     }
     case "sorts": {

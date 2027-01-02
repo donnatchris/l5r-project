@@ -15,6 +15,8 @@
     "db:deploy:local": "sh scripts/with-local-db.sh prisma migrate deploy --config prisma7.config.ts",
     "db:migrate:local": "sh scripts/with-local-db.sh prisma migrate dev --config prisma7.config.ts",
     "db:seed:local": "sh scripts/with-local-db.sh pnpm db:seed",
+    "db:seed:equipment": "node --import tsx prisma/seed.ts --equipment",
+    "db:seed:equipment:local": "sh scripts/with-local-db.sh pnpm db:seed:equipment",
     "db:seed:tattoos": "node --import tsx prisma/seed.ts --tattoos",
     "db:seed:kihos": "node --import tsx prisma/seed.ts --kihos",
     "db:seed": "prisma db seed --config prisma7.config.ts",

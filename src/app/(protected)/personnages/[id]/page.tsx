@@ -1,3 +1,4 @@
+import { loadEquipment, resolveInventory } from "@/features/character-sheet/equipment-service";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -46,22 +47,26 @@ async function SheetContent({ params, searchParams }: PageProps<"/personnages/[i
     ...display
   } = character;
   const starting = display.startingSpells;
-  const [catalog, spellCatalog, kataCatalog, kihoCatalog, questions, query] = await Promise.all([
-    draftTraining ? sheetSkillOptions() : [],
-    display.rankSpellTraining ||
-    (starting && remainingStartingSpellChoices(starting.school.spellRules, starting.choices))
-      ? loadSpellCatalog()
-      : [],
-    display.kataTraining ? loadKataCatalog() : [],
-    display.kihoTraining.steps.some(({ school }) => school.kihoRules || display.allowOptionalKihos)
-      ? loadKihoCatalog()
-      : [],
-    prisma.characterQuestion.findMany({
-      select: { position: true, title: true, description: true },
-      orderBy: { position: "asc" },
-    }),
-    searchParams,
-  ]);
+  const [catalog, spellCatalog, kataCatalog, kihoCatalog, questions, query, equipmentCatalog] =
+    await Promise.all([
+      draftTraining ? sheetSkillOptions() : [],
+      display.rankSpellTraining ||
+      (starting && remainingStartingSpellChoices(starting.school.spellRules, starting.choices))
+        ? loadSpellCatalog()
+        : [],
+      display.kataTraining ? loadKataCatalog() : [],
+      display.kihoTraining.steps.some(
+        ({ school }) => school.kihoRules || display.allowOptionalKihos,
+      )
+        ? loadKihoCatalog()
+        : [],
+      prisma.characterQuestion.findMany({
+        select: { position: true, title: true, description: true },
+        orderBy: { position: "asc" },
+      }),
+      searchParams,
+      loadEquipment(),
+    ]);
   const base = sheetDraftBase(
     {
       name: display.name,
@@ -90,6 +95,8 @@ async function SheetContent({ params, searchParams }: PageProps<"/personnages/[i
       key={id}
       id={id}
       character={display}
+      inventory={resolveInventory(character.equipment, equipmentCatalog)}
+      equipmentCatalog={equipmentCatalog}
       base={base}
       afterCreation={query.creation === "1"}
       spellCatalog={spellCatalog}

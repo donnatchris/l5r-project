@@ -92,9 +92,16 @@ test(
             ["katas", (await tx.kata.findFirstOrThrow()).id],
             ["tatouages", (await tx.tattoo.findFirstOrThrow()).id],
           ];
+          // A rankless technique is granted to every character in its school.
+          // Keep the temporary school until its technique has been removed.
+          let testSchool: string | undefined;
           for (const [category, sample] of samples) {
             const template = formOf(await editorFields(tx, { category, id: sample }));
-            if (category === "techniques") template.set("rank", "");
+            if (category === "techniques") {
+              assert.ok(testSchool);
+              template.set("schoolId", testSchool);
+              template.set("rank", "");
+            }
             template.set("name", "Test " + category);
             const added = await saveEntry(tx, { category, id: null }, template);
             const target = { category, id: added.id };
@@ -106,9 +113,17 @@ test(
             assert.equal(updated.id, added.id);
             assert.equal(updated.slug, added.slug);
             assert.equal(formOf(await editorFields(tx, target)).get("name"), "Modification");
+            if (category === "ecoles") {
+              testSchool = added.id;
+              continue;
+            }
             await removeEntry(tx, target);
             await assert.rejects(editorFields(tx, target));
           }
+          assert.ok(testSchool);
+          const temporary = { category: "ecoles", id: testSchool } as const;
+          await removeEntry(tx, temporary);
+          await assert.rejects(editorFields(tx, temporary));
           const school = await tx.technique.findFirstOrThrow();
           await assert.rejects(
             removeEntry(tx, { category: "ecoles", id: school.schoolId }),

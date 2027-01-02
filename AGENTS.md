@@ -8,6 +8,7 @@ L5R 4th Edition Character Builder.
 
 - docs/PRODUCT-DESIGN.md
 - docs/ARCHITECTURE.md
+- docs/EXTRACTION-ACTIONS-COMBAT.md
 
 ## Development principles
 

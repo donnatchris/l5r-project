@@ -82,7 +82,8 @@ export function getSpellCastingPool(
   ringRank: number | undefined,
   schoolRank: number | null,
   modifier: number | null,
+  spellcraft = 0,
 ) {
   if (!ringRank || ringRank < 1 || !schoolRank || schoolRank < 1 || modifier === null) return null;
-  return { rolled: ringRank + schoolRank + modifier, kept: ringRank };
+  return { rolled: ringRank + schoolRank + modifier + (spellcraft >= 5 ? 1 : 0), kept: ringRank };
 }

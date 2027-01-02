@@ -1895,7 +1895,7 @@
     "rings": ["FIRE"],
     "masteryLevel": 6,
     "keywords": [],
-    "description": "C’est peut-être le sort le plus mortel disponible pour un shugenja, et l’un des sortes les plus effrayants jamais développés dans l’Empire. La prière invoque une énorme explosion de feu contre la cible choisie, qui prend 10 000 10 Blessures. Le sort met tout le Feu kami dans la région dans un état d’agitation, et les feux normaux à portée de main brûleront plus chaud et plus violemment pendant de nombreuses minutes après ce sort.",
+    "description": "Ce sort, l’un des plus redoutables jamais conçus dans l’Empire, est peut-être le plus meurtrier dont dispose un shugenja. Votre prière déchaîne un puissant rayon de feu qui inflige 10g10 Blessures à la cible. Le sort agite tous les kami du Feu des environs. Pendant de longues minutes, les feux ordinaires à proximité brûlent avec une chaleur et une violence accrues.",
     "range": "200 pieds",
     "areaOfEffect": "Une cible",
     "duration": "Instantanée",
@@ -2664,7 +2664,7 @@
     "rings": ["VOID"],
     "masteryLevel": 1,
     "keywords": [],
-    "description": "La sensation de vivre la Vide de première main peut être extrêmement dérangeante pour ceux qui ne sont pas habitués à elle. La cible de ce sort est 1k1 et est Hébété.",
+    "description": "L’expérience directe du Vide peut profondément troubler ceux qui n’y sont pas habitués. La cible subit 1g1 dégâts et se retrouve dans l’état Hébété.",
     "range": "30",
     "areaOfEffect": "Une personne ciblée",
     "duration": "Instantanée",
@@ -3478,11 +3478,11 @@
     "rings": ["AIR"],
     "masteryLevel": 4,
     "keywords": [],
-    "description": "L’un des sorts les plus effrayants de maho, No Pure Breaths, transforme instantanément l’air à l’intérieur des poumons de la cible en kansen contaminé qui émerge violemment du corps, ravageant les poumons et les voies respiratoires, laissant la victime saigner du nez, de la bouche et des oreilles. Le sort a un VD égal au anneau d’Air de la victime dans les dés, mais en plus, les effets du sort laissent les poumons et la gorge si ravagés que la respiration elle-même devient intensément douloureuse. La victime subit une pénalité continue +10 ND pour toutes les actions. Cet effet ne peut pas être terminé de manière naturelle, même si les dégâts sont guéris - cependant, tout sort de sort de guérison magique, kiho, ou autre effet de guérison surnaturel restaurera les poumons et mettra fin à la peine ND.",
+    "description": "Nul souffle pur est l’un des sorts de maho les plus redoutables. L’air contenu dans les poumons de la cible se transforme instantanément en un kansen Souillé qui s’échappe violemment de son corps. Il ravage ses poumons et ses voies respiratoires, la faisant saigner du nez, de la bouche et des oreilles. Pour les dégâts, lancez et gardez autant de dés que le rang de l’Anneau d’Air de la victime. Chaque respiration devient si douloureuse que le ND de toutes ses actions augmente de 10. Ce malus persiste même si les Blessures guérissent naturellement. Tout sort de soins, kiho de guérison ou autre effet de guérison surnaturel rétablit les poumons et met fin au malus.",
     "range": "100 pieds",
     "areaOfEffect": "Une créature ciblée",
     "duration": "Instantanée (voir la description)",
-    "raises": "Les déchets (+1k0 par Augmentation), la portée (+20’ par Augmentation), les cibles (+1 cible par 2 Augmentations)"
+    "raises": "Dégâts (+1g0 par Augmentation), portée (+20 pieds par Augmentation), cibles (+1 cible par tranche de 2 Augmentations)"
   },
   {
     "id": "l5r-4e-core-spell-stealing-the-soul",

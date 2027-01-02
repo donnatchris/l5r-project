@@ -1,0 +1,966 @@
+[
+  {
+    "id": "l5r-4e-core-spell-yari-of-air",
+    "page": 168,
+    "kind": "spell",
+    "damage": "summon",
+    "weapon": "yari"
+  },
+  {
+    "id": "l5r-4e-core-spell-tetsubo-of-earth",
+    "page": 175,
+    "kind": "spell",
+    "damage": "summon",
+    "weapon": "tetsubo"
+  },
+  {
+    "id": "l5r-4e-core-spell-katana-of-fire",
+    "page": 181,
+    "kind": "spell",
+    "damage": "summon",
+    "weapon": "katana"
+  },
+  {
+    "id": "l5r-4e-core-spell-bo-of-water",
+    "page": 187,
+    "kind": "spell",
+    "damage": "summon",
+    "weapon": "bo"
+  },
+  { "id": "l5r-4e-core-spell-tempest-of-air", "page": 167, "kind": "spell", "damage": [1, 1] },
+  {
+    "id": "l5r-4e-core-spell-slayers-knives",
+    "page": 172,
+    "kind": "spell",
+    "damage": "airPlusTwo"
+  },
+  {
+    "id": "l5r-4e-core-spell-wrath-of-kaze-no-kami-hurricane",
+    "page": 173,
+    "kind": "spell",
+    "damage": [1, 1],
+    "frequency": "1 fois par mois dans une même zone · dégâts par minute",
+    "options": { "Débris (1 chance sur 10)": [5, 5] }
+  },
+  { "id": "l5r-4e-core-spell-jade-strike", "page": 174, "kind": "spell", "damage": [3, 3] },
+  { "id": "l5r-4e-core-spell-earth-becomes-sky", "page": 175, "kind": "spell", "damage": "earth" },
+  { "id": "l5r-4e-core-spell-symbol-of-earth", "page": 178, "kind": "spell", "damage": [2, 2] },
+  {
+    "id": "l5r-4e-core-spell-tomb-of-jade",
+    "page": 178,
+    "kind": "spell",
+    "damage": [2, 2],
+    "frequency": "Chaque round si l’opposition réussit"
+  },
+  {
+    "id": "l5r-4e-core-spell-earthquake",
+    "page": 179,
+    "kind": "spell",
+    "damage": [2, 1],
+    "options": { "Dans un bâtiment": [6, 6] }
+  },
+  { "id": "l5r-4e-core-spell-envious-flames", "page": 181, "kind": "spell", "damage": [2, 2] },
+  {
+    "id": "l5r-4e-core-spell-fires-of-purity",
+    "page": 181,
+    "kind": "spell",
+    "damage": [2, 2],
+    "frequency": "Au contact ou en mêlée"
+  },
+  {
+    "id": "l5r-4e-core-spell-the-fires-that-cleanse",
+    "page": 181,
+    "kind": "spell",
+    "damage": "fire"
+  },
+  {
+    "id": "l5r-4e-core-spell-fury-of-osano-wo",
+    "page": 181,
+    "kind": "spell",
+    "damage": [5, 2],
+    "options": { "Orage modéré": [6, 2], "Tempête violente ou ouragan": [6, 3] }
+  },
+  {
+    "id": "l5r-4e-core-spell-enticing-dance-of-the-flame",
+    "page": 182,
+    "kind": "spell",
+    "damage": [3, 2],
+    "frequency": "À l’entrée en effet",
+    "options": { "Rounds suivants": [2, 1] }
+  },
+  {
+    "id": "l5r-4e-core-spell-the-fires-from-within",
+    "page": 182,
+    "kind": "spell",
+    "damage": "fire"
+  },
+  {
+    "id": "l5r-4e-core-spell-tail-of-the-fire-dragon",
+    "page": 183,
+    "kind": "spell",
+    "damage": "tail"
+  },
+  {
+    "id": "l5r-4e-core-spell-ward-of-purity",
+    "page": 183,
+    "kind": "spell",
+    "damage": "ward",
+    "frequency": "Chaque round dans la zone"
+  },
+  {
+    "id": "l5r-4e-core-spell-breath-of-the-fire-dragon",
+    "page": 183,
+    "kind": "spell",
+    "damage": "fire",
+    "frequency": "1 fois par round pendant 4 rounds"
+  },
+  {
+    "id": "l5r-4e-core-spell-the-fist-of-osano-wo",
+    "page": 184,
+    "kind": "spell",
+    "damage": "fire"
+  },
+  { "id": "l5r-4e-core-spell-ravenous-swarms", "page": 184, "kind": "spell", "damage": [4, 3] },
+  {
+    "id": "l5r-4e-core-spell-shining-light",
+    "page": 184,
+    "kind": "spell",
+    "damage": [2, 2],
+    "frequency": "Après chaque attaque de mêlée subie"
+  },
+  { "id": "l5r-4e-core-spell-symbol-of-fire", "page": 185, "kind": "spell", "damage": [3, 3] },
+  { "id": "l5r-4e-core-spell-wall-of-fire", "page": 185, "kind": "spell", "damage": [6, 6] },
+  { "id": "l5r-4e-core-spell-destructive-wave", "page": 185, "kind": "spell", "damage": [7, 7] },
+  { "id": "l5r-4e-core-spell-follow-the-flame", "page": 186, "kind": "spell", "damage": [6, 5] },
+  {
+    "id": "l5r-4e-core-spell-light-of-the-sun",
+    "page": 186,
+    "kind": "spell",
+    "damage": [2, 2],
+    "frequency": "Chaque round"
+  },
+  {
+    "id": "l5r-4e-core-spell-beam-of-the-inferno",
+    "page": 186,
+    "kind": "spell",
+    "damage": [10, 10]
+  },
+  {
+    "id": "l5r-4e-core-spell-strike-of-the-tsunami",
+    "page": 190,
+    "kind": "spell",
+    "damage": [3, 3]
+  },
+  { "id": "l5r-4e-core-spell-touch-the-emptiness", "page": 194, "kind": "spell", "damage": [1, 1] },
+  { "id": "l5r-4e-core-spell-void-strike", "page": 196, "kind": "spell", "damage": "void" },
+  {
+    "id": "l5r-4e-core-spell-bleeding",
+    "page": 268,
+    "kind": "spell",
+    "damage": "bleeding",
+    "frequency": "Au début de chaque tour de la victime"
+  },
+  {
+    "id": "l5r-4e-core-spell-no-pure-breaths",
+    "page": 273,
+    "kind": "spell",
+    "damage": "targetAir"
+  },
+  { "id": "l5r-4e-core-spell-touch-of-death", "page": 274, "kind": "spell", "damage": [7, 7] },
+  { "id": "l5r-4e-core-kiho-rest-my-brother", "page": 263, "kind": "kiho", "damage": "taint" },
+  { "id": "l5r-4e-core-kiho-falling-star-strike", "page": 264, "kind": "kiho", "damage": "star" },
+  {
+    "id": "l5r-4e-core-kiho-way-of-the-earth",
+    "page": 264,
+    "kind": "kiho",
+    "damage": "grapple",
+    "frequency": "Chaque round de lutte, en réactions"
+  },
+  {
+    "id": "l5r-4e-core-kiho-the-body-is-an-anvil",
+    "page": 264,
+    "kind": "kiho",
+    "damage": "contact",
+    "frequency": "À chaque contact"
+  },
+  {
+    "id": "l5r-4e-core-tattoo-dragon",
+    "page": 115,
+    "kind": "other",
+    "damage": "fire",
+    "frequency": "Pendant l’activation du tatouage"
+  },
+  {
+    "id": "l5r-4e-core-storm-riders-strength-of-suitengu",
+    "page": 249,
+    "kind": "other",
+    "damage": "air"
+  },
+  {
+    "id": "l5r-4e-core-hida-bushi-school-the-way-of-the-crab",
+    "page": 106,
+    "kind": "modifier",
+    "target": "heavy",
+    "automatic": true,
+    "damageRolled": 1
+  },
+  {
+    "id": "l5r-4e-core-hida-bushi-school-devastating-blow",
+    "page": 106,
+    "kind": "variant",
+    "target": "heavy",
+    "ignore": 4,
+    "frequency": "1 fois par rencontre"
+  },
+  {
+    "id": "l5r-4e-core-kuni-shugenja-school-gaze-into-shadow",
+    "page": 107,
+    "kind": "modifier",
+    "target": "spell",
+    "damageRolled": 1,
+    "damageKept": 1,
+    "special": "kuni"
+  },
+  {
+    "id": "l5r-4e-core-hiruma-bushi-school-torchs-flame-flickers",
+    "page": 108,
+    "kind": "modifier",
+    "target": "attack",
+    "automatic": true,
+    "attackRolled": 1
+  },
+  {
+    "id": "l5r-4e-core-hiruma-bushi-school-daylight-wastes-no-movement",
+    "page": 108,
+    "kind": "modifier",
+    "target": "all",
+    "frequency": "Jamais deux attaques consécutives"
+  },
+  {
+    "id": "l5r-4e-core-kakita-bushi-school-speed-of-lightning",
+    "page": 109,
+    "kind": "modifier",
+    "target": "all",
+    "attackRolled": 2
+  },
+  {
+    "id": "l5r-4e-core-daidoji-iron-warrior-the-force-of-honor",
+    "page": 111,
+    "kind": "modifier",
+    "target": "attack",
+    "automatic": true,
+    "attackRolled": 1
+  },
+  {
+    "id": "l5r-4e-core-daidoji-iron-warrior-vigilance-of-mind",
+    "page": 111,
+    "kind": "modifier",
+    "target": "all",
+    "attackRolled": 2,
+    "damageRolled": 2,
+    "attackKept": 1,
+    "damageKept": 1
+  },
+  {
+    "id": "l5r-4e-core-mirumoto-bushi-school-furious-retaliation",
+    "page": 113,
+    "kind": "modifier",
+    "target": "all",
+    "attackRolled": 3
+  },
+  {
+    "id": "l5r-4e-core-mirumoto-bushi-school-heart-of-the-dragon",
+    "page": 113,
+    "kind": "variant",
+    "target": "wakizashi"
+  },
+  {
+    "id": "l5r-4e-core-togashi-tattooed-order-body-of-stone",
+    "page": 115,
+    "kind": "modifier",
+    "target": "unarmed",
+    "automatic": true,
+    "attackRolled": 1,
+    "damageRolled": 1,
+    "attackKept": 1,
+    "damageKept": 1
+  },
+  {
+    "id": "l5r-4e-core-akodo-bushi-school-the-way-of-the-lion",
+    "page": 117,
+    "kind": "modifier",
+    "target": "all",
+    "attackRolled": 1,
+    "special": "akodo",
+    "frequency": "Première mêlée par cible ou après une Augmentation adverse"
+  },
+  {
+    "id": "l5r-4e-core-matsu-berserker-school-the-lions-roar",
+    "page": 119,
+    "kind": "modifier",
+    "target": "all",
+    "automatic": true,
+    "special": "honorDamage"
+  },
+  {
+    "id": "l5r-4e-core-matsu-berserker-school-matsus-fury",
+    "page": 119,
+    "kind": "variant",
+    "target": "fullAttack"
+  },
+  {
+    "id": "l5r-4e-core-matsu-berserker-school-the-lions-victory",
+    "page": 119,
+    "kind": "modifier",
+    "target": "all",
+    "frequency": "1 fois par rencontre"
+  },
+  {
+    "id": "l5r-4e-core-yoritomo-bushi-school-the-way-of-the-mantis",
+    "page": 120,
+    "kind": "modifier",
+    "target": "all",
+    "automatic": true,
+    "attackRolled": 1,
+    "special": "mantis"
+  },
+  {
+    "id": "l5r-4e-core-yoritomo-bushi-school-voice-of-the-storm",
+    "page": 120,
+    "kind": "variant",
+    "target": "melee"
+  },
+  {
+    "id": "l5r-4e-core-yoritomo-bushi-school-the-rolling-wave",
+    "page": 120,
+    "kind": "variant",
+    "target": "melee"
+  },
+  {
+    "id": "l5r-4e-core-yoritomo-bushi-school-hand-of-osano-wo",
+    "page": 120,
+    "kind": "modifier",
+    "target": "all",
+    "special": "keepStrength"
+  },
+  {
+    "id": "l5r-4e-core-tsuruchi-archer-school-always-be-ready",
+    "page": 122,
+    "kind": "modifier",
+    "target": "bow",
+    "automatic": true,
+    "attackRolled": 1
+  },
+  {
+    "id": "l5r-4e-core-tsuruchi-archer-school-the-arrow-knows-the-way",
+    "page": 122,
+    "kind": "modifier",
+    "target": "bow",
+    "automatic": true,
+    "damageRolled": 2
+  },
+  {
+    "id": "l5r-4e-core-tsuruchi-archer-school-flight-of-no-mind",
+    "page": 122,
+    "kind": "variant",
+    "target": "bow",
+    "special": "flight",
+    "frequency": "1 fois par escarmouche"
+  },
+  {
+    "id": "l5r-4e-core-tsuruchi-archer-school-tsuruchis-eye",
+    "page": 122,
+    "kind": "variant",
+    "target": "ranged",
+    "special": "eye",
+    "attackRolled": 4,
+    "damageRolled": 4,
+    "attackKept": 1,
+    "damageKept": 1
+  },
+  {
+    "id": "l5r-4e-core-bayushi-bushi-school-strike-at-the-tail",
+    "page": 126,
+    "kind": "variant",
+    "target": "all"
+  },
+  {
+    "id": "l5r-4e-core-bayushi-bushi-school-the-pincers-hold-the-tail-strikes",
+    "page": 126,
+    "kind": "variant",
+    "target": "meleeWeapon",
+    "frequency": "1 fois par rencontre"
+  },
+  {
+    "id": "l5r-4e-core-shosuro-infiltrator-school-the-final-silence",
+    "page": 129,
+    "kind": "modifier",
+    "target": "all"
+  },
+  {
+    "id": "l5r-4e-core-moto-bushi-school-the-way-of-the-unicorn",
+    "page": 130,
+    "kind": "modifier",
+    "target": "all",
+    "damageRolled": 1,
+    "special": "moto"
+  },
+  {
+    "id": "l5r-4e-core-moto-bushi-school-the-charge-of-madness",
+    "page": 130,
+    "kind": "variant",
+    "target": "all",
+    "frequency": "1 fois par escarmouche"
+  },
+  {
+    "id": "l5r-4e-core-moto-bushi-school-moto-cannot-yield",
+    "page": 130,
+    "kind": "modifier",
+    "target": "mountedOrFull",
+    "automatic": true,
+    "special": "halfStrength"
+  },
+  {
+    "id": "l5r-4e-core-utaku-battle-maiden-riding-in-harmony",
+    "page": 132,
+    "kind": "modifier",
+    "target": "all",
+    "special": "riding",
+    "frequency": "1 fois par round"
+  },
+  {
+    "id": "l5r-4e-core-utaku-battle-maiden-wind-never-stops",
+    "page": 132,
+    "kind": "variant",
+    "target": "mounted",
+    "damageRolled": 2,
+    "damageKept": 1
+  },
+  {
+    "id": "l5r-4e-core-utaku-battle-maiden-otakus-blessing",
+    "page": 132,
+    "kind": "modifier",
+    "target": "all",
+    "special": "honorBoth"
+  },
+  {
+    "id": "l5r-4e-core-daigotsu-bushi-school-aura-of-blood",
+    "page": 212,
+    "kind": "modifier",
+    "target": "all",
+    "damageRolled": 2
+  },
+  {
+    "id": "l5r-4e-core-daigotsu-bushi-school-devouring-wrath",
+    "page": 212,
+    "kind": "variant",
+    "target": "melee"
+  },
+  {
+    "id": "l5r-4e-core-daigotsu-bushi-school-inhuman-assault",
+    "page": 213,
+    "kind": "variant",
+    "target": "melee",
+    "frequency": "1 fois par escarmouche"
+  },
+  {
+    "id": "l5r-4e-core-order-of-the-spider-monks-the-dark-path",
+    "page": 215,
+    "kind": "modifier",
+    "target": "handsOrPolearm",
+    "automatic": true,
+    "attackRolled": 1
+  },
+  {
+    "id": "l5r-4e-core-order-of-the-spider-monks-darkness-unleashed",
+    "page": 215,
+    "kind": "modifier",
+    "target": "all",
+    "damageRolled": 1,
+    "damageKept": 1,
+    "frequency": "Par jour, le plus haut rang entre Terre et Souillure en points supplémentaires"
+  },
+  {
+    "id": "l5r-4e-core-ichiro-bushi-school-strength-of-the-badger",
+    "page": 216,
+    "kind": "modifier",
+    "target": "all",
+    "frequency": "Rang de Force fois par séance"
+  },
+  {
+    "id": "l5r-4e-core-ichiro-bushi-school-crushing-blow",
+    "page": 216,
+    "kind": "modifier",
+    "target": "all",
+    "special": "crushing"
+  },
+  {
+    "id": "l5r-4e-core-ichiro-bushi-school-return-the-strike",
+    "page": 216,
+    "kind": "modifier",
+    "target": "all",
+    "special": "strengthBoth",
+    "frequency": "Deux premiers rounds de l’escarmouche"
+  },
+  {
+    "id": "l5r-4e-core-heichi-bushi-school-the-charge-of-the-boar",
+    "page": 218,
+    "kind": "modifier",
+    "target": "spear",
+    "automatic": true,
+    "damageKept": 1
+  },
+  {
+    "id": "l5r-4e-core-heichi-bushi-school-beyond-the-mountains",
+    "page": 218,
+    "kind": "variant",
+    "target": "boar",
+    "attackRolled": 2,
+    "frequency": "Une attaque en Défense totale"
+  },
+  {
+    "id": "l5r-4e-core-toritaka-bushi-school-the-falcons-eyes",
+    "page": 219,
+    "kind": "modifier",
+    "target": "all",
+    "damageRolled": 1
+  },
+  {
+    "id": "l5r-4e-core-toritaka-bushi-school-claws-of-the-falcon",
+    "page": 219,
+    "kind": "modifier",
+    "target": "all",
+    "automatic": true,
+    "ignore": 5
+  },
+  {
+    "id": "l5r-4e-core-usagi-bushi-school-leap-of-the-hare",
+    "page": 221,
+    "kind": "variant",
+    "target": "fullAttack"
+  },
+  {
+    "id": "l5r-4e-core-usagi-bushi-school-kick-of-the-hare",
+    "page": 221,
+    "kind": "variant",
+    "target": "melee"
+  },
+  {
+    "id": "l5r-4e-core-usagi-bushi-school-reichins-style",
+    "page": 221,
+    "kind": "variant",
+    "target": "melee"
+  },
+  {
+    "id": "l5r-4e-core-toku-bushi-school-tokus-lesson",
+    "page": 222,
+    "kind": "modifier",
+    "target": "all",
+    "attackRolled": 1
+  },
+  {
+    "id": "l5r-4e-core-toku-bushi-school-the-strength-of-one-man",
+    "page": 222,
+    "kind": "modifier",
+    "target": "all",
+    "attackRolled": 1,
+    "damageRolled": 1,
+    "attackKept": 1,
+    "damageKept": 1
+  },
+  {
+    "id": "l5r-4e-core-morito-bushi-school-legacy-of-the-four-winds",
+    "page": 224,
+    "kind": "modifier",
+    "target": "mounted",
+    "automatic": true,
+    "attackRolled": 1
+  },
+  {
+    "id": "l5r-4e-core-morito-bushi-school-fast-and-furious",
+    "page": 224,
+    "kind": "modifier",
+    "target": "all",
+    "attackRolled": 2,
+    "damageRolled": 2,
+    "attackKept": 2,
+    "damageKept": 2
+  },
+  {
+    "id": "l5r-4e-core-chuda-shugenja-school-original-to-punish-the-wicked",
+    "page": 224,
+    "kind": "modifier",
+    "target": "spell",
+    "special": "schoolDamage"
+  },
+  {
+    "id": "l5r-4e-core-suzume-bushi-school-all-things-in-time",
+    "page": 225,
+    "kind": "modifier",
+    "target": "all",
+    "attackRolled": 1,
+    "damageRolled": 1
+  },
+  {
+    "id": "l5r-4e-core-suzume-bushi-school-slow-and-deadly",
+    "page": 225,
+    "kind": "modifier",
+    "target": "all",
+    "attack": 10,
+    "damageBonus": 10
+  },
+  {
+    "id": "l5r-4e-core-seppun-guardsman-school-the-clouds-part",
+    "page": 228,
+    "kind": "modifier",
+    "target": "all",
+    "special": "honorBoth"
+  },
+  {
+    "id": "l5r-4e-core-the-temple-of-osano-wo-monk-the-hand-of-thunder",
+    "page": 233,
+    "kind": "modifier",
+    "target": "unarmed",
+    "automatic": true,
+    "damageKept": 1
+  },
+  {
+    "id": "l5r-4e-core-forest-killers-strength-of-the-forest",
+    "page": 235,
+    "kind": "modifier",
+    "target": "melee",
+    "special": "stamina"
+  },
+  {
+    "id": "l5r-4e-core-tengokus-justice-heavens-curse",
+    "page": 235,
+    "kind": "modifier",
+    "target": "strength",
+    "special": "doubleStrength"
+  },
+  {
+    "id": "l5r-4e-core-the-tessen-folds-of-the-iron-fan",
+    "page": 235,
+    "kind": "modifier",
+    "target": "fan",
+    "automatic": true,
+    "special": "offHand"
+  },
+  {
+    "id": "l5r-4e-core-kenshinzen-a-single-moment",
+    "page": 247,
+    "kind": "variant",
+    "target": "all",
+    "frequency": "Une seule attaque ce tour"
+  },
+  {
+    "id": "l5r-4e-core-the-lions-pride-matsus-technique",
+    "page": 248,
+    "kind": "variant",
+    "target": "all"
+  },
+  {
+    "id": "l5r-4e-core-the-white-guard-fury-of-heaven",
+    "page": 250,
+    "kind": "modifier",
+    "target": "all",
+    "special": "theology"
+  },
+  {
+    "id": "l5r-4e-core-empress-guard-to-defend-unto-death",
+    "page": 252,
+    "kind": "modifier",
+    "target": "all",
+    "automatic": true,
+    "special": "halfHonor"
+  },
+  {
+    "id": "l5r-4e-core-crab-berserker-berserkers-rage",
+    "page": 251,
+    "kind": "modifier",
+    "target": "all",
+    "attackRolled": 2,
+    "damageRolled": 2,
+    "attackKept": 1,
+    "damageKept": 1,
+    "frequency": "1 fois par escarmouche"
+  },
+  {
+    "id": "l5r-4e-core-mirumoto-mountaineer-heart-of-the-mountain",
+    "page": 252,
+    "kind": "modifier",
+    "target": "ranged",
+    "automatic": true,
+    "special": "athletics"
+  },
+  {
+    "id": "l5r-4e-core-tamori-warrior-priest-strength-of-the-soul",
+    "page": 252,
+    "kind": "modifier",
+    "target": "all",
+    "attackRolled": 1,
+    "frequency": "Rang d’école en emplacements par round"
+  },
+  {
+    "id": "l5r-4e-core-deathseeker-honor-of-the-lion",
+    "page": 253,
+    "kind": "modifier",
+    "target": "all",
+    "special": "deathseeker",
+    "frequency": "1 fois par tour"
+  },
+  {
+    "id": "l5r-4e-core-bishamons-chosen-scion-of-strength",
+    "page": 253,
+    "kind": "modifier",
+    "target": "meleeWeapon",
+    "damageRolled": 1,
+    "special": "bishamon"
+  },
+  {
+    "id": "l5r-4e-core-shinjo-scout-the-swift-soul",
+    "page": 255,
+    "kind": "modifier",
+    "target": "mounted",
+    "automatic": true,
+    "attackRolled": 1
+  },
+  {
+    "id": "l5r-4e-core-akodo-bushi-school-strength-of-purity",
+    "page": 117,
+    "kind": "modifier",
+    "target": "all",
+    "special": "honorAttack",
+    "frequency": "Un seul jet pendant votre tour"
+  },
+  {
+    "id": "l5r-4e-core-shosuro-infiltrator-school-whisper-of-steel",
+    "page": 129,
+    "kind": "variant",
+    "target": "all",
+    "frequency": "Une seule attaque par round"
+  },
+  {
+    "id": "l5r-4e-core-kakita-bushi-school-the-way-of-the-crane",
+    "page": 109,
+    "kind": "modifier",
+    "target": "all",
+    "attackRolled": 1,
+    "attackKept": 1,
+    "special": "schoolAttack"
+  },
+  {
+    "id": "l5r-4e-core-shosuro-infiltrator-school-strike-from-darkness",
+    "page": 129,
+    "kind": "modifier",
+    "target": "all",
+    "special": "ambush"
+  },
+  {
+    "id": "l5r-4e-core-moto-bushi-school-shinseis-smile",
+    "page": 130,
+    "kind": "modifier",
+    "target": "all",
+    "special": "wounds"
+  },
+  {
+    "id": "l5r-4e-core-daigotsu-bushi-school-the-way-of-the-spider",
+    "page": 212,
+    "kind": "modifier",
+    "target": "all",
+    "special": "taintBonus"
+  },
+  {
+    "id": "l5r-4e-core-obsidian-warrior-my-strength-has-no-limits",
+    "page": 250,
+    "kind": "modifier",
+    "target": "meleeWeapon",
+    "special": "taintDice"
+  },
+  {
+    "id": "l5r-4e-core-obsidian-magistrate-strength-in-terror",
+    "page": 255,
+    "kind": "modifier",
+    "target": "all",
+    "special": "honorGap"
+  },
+  {
+    "id": "l5r-4e-core-jade-legionnaire-purity-in-purpose-deed",
+    "page": 257,
+    "kind": "modifier",
+    "target": "all",
+    "special": "higherHonor"
+  },
+  {
+    "id": "l5r-4e-core-trait-dark-paragon",
+    "page": 147,
+    "kind": "modifier",
+    "target": "all",
+    "choice": { "key": "tenet", "value": "strength" },
+    "damageBonus": 5,
+    "frequency": "1 fois par séance"
+  },
+  {
+    "id": "l5r-4e-core-trait-seven-fortunes-blessing",
+    "page": 153,
+    "kind": "modifier",
+    "target": "all",
+    "choice": { "key": "fortune", "value": "bishamon" }
+  },
+  {
+    "id": "l5r-4e-core-trait-touch-of-the-spirit-realms",
+    "page": 154,
+    "kind": "modifier",
+    "target": "all",
+    "choice": { "key": "realm", "value": "jigoku" },
+    "special": "jigoku"
+  },
+  {
+    "id": "l5r-4e-core-trait-large",
+    "page": 151,
+    "kind": "modifier",
+    "target": "largeMelee",
+    "automatic": true,
+    "damageRolled": 1
+  },
+  {
+    "id": "l5r-4e-core-trait-hands-of-stone",
+    "page": 150,
+    "kind": "modifier",
+    "target": "unarmed",
+    "automatic": true,
+    "damageKept": 1
+  },
+  {
+    "id": "l5r-4e-core-trait-kharmic-tie",
+    "page": 151,
+    "kind": "modifier",
+    "target": "all",
+    "attackRolled": 1,
+    "attackKept": 1,
+    "frequency": "1 fois par séance et par point investi, pour la personne liée"
+  },
+  {
+    "id": "l5r-4e-core-trait-prodigy",
+    "page": 152,
+    "kind": "modifier",
+    "target": "schoolSkill",
+    "automatic": true,
+    "attackRolled": 1
+  },
+  {
+    "id": "l5r-4e-core-kata-striking-as-fire",
+    "page": 259,
+    "kind": "modifier",
+    "target": "fullAttack",
+    "special": "fireAttack",
+    "frequency": "1 fois par round"
+  },
+  {
+    "id": "l5r-4e-core-kata-disappearing-world-style",
+    "page": 259,
+    "kind": "modifier",
+    "target": "strength",
+    "special": "agilityDamage",
+    "frequency": "1 fois par tour contre l’adversaire choisi"
+  },
+  {
+    "id": "l5r-4e-core-kata-hidden-blade-style",
+    "page": 259,
+    "kind": "variant",
+    "target": "melee"
+  },
+  {
+    "id": "l5r-4e-core-kata-iron-forest-style",
+    "page": 260,
+    "kind": "modifier",
+    "target": "polearms",
+    "special": "airAttack"
+  },
+  {
+    "id": "l5r-4e-core-kata-strength-in-arms-style",
+    "page": 260,
+    "kind": "modifier",
+    "target": "heavy",
+    "special": "strengthAttack",
+    "frequency": "1 fois par tour"
+  },
+  {
+    "id": "l5r-4e-core-kata-strength-of-purity-style",
+    "page": 260,
+    "kind": "modifier",
+    "target": "strength",
+    "special": "purity",
+    "frequency": "1 fois par tour"
+  },
+  {
+    "id": "l5r-4e-core-kata-spinning-blades-style",
+    "page": 260,
+    "kind": "variant",
+    "target": "meleeWeapon",
+    "frequency": "1 fois par tour"
+  },
+  {
+    "id": "l5r-4e-core-tattoo-blaze",
+    "page": 115,
+    "kind": "modifier",
+    "target": "unarmed",
+    "special": "blaze",
+    "automatic": true
+  },
+  { "id": "l5r-4e-core-tattoo-scorpion", "page": 116, "kind": "modifier", "target": "unarmed" },
+  { "id": "l5r-4e-core-tattoo-storm", "page": 116, "kind": "variant", "target": "unarmed" },
+  {
+    "id": "l5r-4e-core-kiho-air-fist",
+    "page": 262,
+    "kind": "modifier",
+    "target": "unarmed",
+    "special": "airFist"
+  },
+  {
+    "id": "l5r-4e-core-kiho-way-of-the-willow",
+    "page": 263,
+    "kind": "variant",
+    "target": "unarmed",
+    "frequency": "1 interruption par activation, sous un jour"
+  },
+  { "id": "l5r-4e-core-kiho-breaking-blow", "page": 264, "kind": "variant", "target": "unarmed" },
+  {
+    "id": "l5r-4e-core-kiho-destinys-strike",
+    "page": 264,
+    "kind": "variant",
+    "target": "unarmed",
+    "frequency": "Après chaque coup de mêlée reçu"
+  },
+  {
+    "id": "l5r-4e-core-kiho-waves-in-all-things",
+    "page": 265,
+    "kind": "variant",
+    "target": "unarmed"
+  },
+  {
+    "id": "l5r-4e-core-spell-biting-steel",
+    "page": 180,
+    "kind": "modifier",
+    "target": "blade",
+    "damageRolled": 1,
+    "damageKept": 1
+  },
+  {
+    "id": "l5r-4e-core-spell-burning-kiss-of-steel",
+    "page": 180,
+    "kind": "modifier",
+    "target": "meleeWeapon",
+    "attackRolled": 1,
+    "attackKept": 1,
+    "special": "burning"
+  },
+  {
+    "id": "l5r-4e-core-spell-hungry-blade",
+    "page": 184,
+    "kind": "modifier",
+    "target": "weapon",
+    "attackRolled": 1,
+    "special": "hungry"
+  }
+]

@@ -1,0 +1,420 @@
+.panel,
+.defense {
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+  margin-bottom: 1rem;
+}
+.bar,
+.bar strong,
+.actions,
+.itemLabel,
+.panel button,
+.dialog button {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.bar {
+  background: var(--clan-wash);
+  color: var(--clan-ink);
+  padding: 0.65rem 0.85rem;
+  gap: 0.6rem 1.25rem;
+}
+.panel button,
+.dialog fieldset button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--action-paper);
+  color: var(--clan-ink);
+  padding: 0.38rem 0.75rem;
+  border-radius: 0.32rem;
+}
+.panel button:hover,
+.dialog fieldset button:hover {
+  border-color: var(--clan-ink);
+}
+.panel button.primary,
+.dialog fieldset button.primary {
+  background: var(--clan-ink);
+  color: var(--action-paper);
+  border-color: transparent;
+}
+.panel button:disabled,
+.dialog button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.panel > button {
+  font-size: 0.8rem;
+  padding: 0.25rem 0.5rem;
+  gap: 0.3rem;
+}
+.inventory {
+  --check-width: 3.75rem;
+  --row-height: 1.75rem;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+  margin-top: 0.35rem;
+  font-size: 0.84rem;
+  line-height: 1.3;
+}
+.inventory thead {
+  background: var(--clan-wash);
+  color: var(--clan-ink);
+  font-size: 0.76rem;
+}
+.inventory thead th {
+  padding: 0.3rem 0.25rem;
+}
+.category {
+  padding: 0.4rem 0.25rem 0.15rem calc(var(--check-width) + 0.25rem);
+  color: var(--clan-ink);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.inventory tbody + tbody {
+  border-top: 1px solid var(--line);
+}
+.inventory td {
+  vertical-align: middle;
+}
+.inventory tr:has(.entry):is(:hover, :focus-within) {
+  background: color-mix(in srgb, var(--clan-wash) 55%, transparent);
+}
+.equipped {
+  width: var(--check-width);
+  text-align: center;
+  white-space: nowrap;
+}
+td.equipped {
+  color: var(--muted-ink);
+}
+.inventory tr:has(.entry[open]) .equipped {
+  vertical-align: top;
+  line-height: var(--row-height);
+}
+.equipped input {
+  display: block;
+  margin-inline: auto;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.inventory tr:has(.entry[open]) .equipped input {
+  margin-top: calc((var(--row-height) - 0.9rem) / 2);
+}
+.equipped input:enabled {
+  cursor: pointer;
+}
+.entry > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--row-height);
+  gap: 0.4rem;
+  cursor: pointer;
+  padding: 0.15rem 0.5rem 0.15rem 0.25rem;
+  list-style: none;
+}
+.entry > summary::-webkit-details-marker {
+  display: none;
+}
+.itemLabel {
+  flex: 1;
+  gap: 0.1rem 0.5rem;
+}
+.itemLabel b {
+  flex: 1 1 8rem;
+  font-weight: 500;
+}
+.entry > summary svg {
+  flex: none;
+  color: var(--muted-ink);
+}
+.entry[open] > summary svg {
+  transform: rotate(180deg);
+}
+.entry[open] > summary {
+  background: var(--clan-wash);
+}
+.content,
+.rolls,
+.dialog fieldset,
+.effect {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.content {
+  padding: 0.85rem 1rem;
+  background: var(--action-paper);
+  line-height: 1.55;
+  border-left: 3px solid var(--clan-ink);
+}
+.content p {
+  white-space: pre-line;
+  max-width: 85ch;
+}
+.panel small,
+.dialog small {
+  color: var(--muted-ink);
+  font-size: 0.82rem;
+}
+.panel > small,
+.itemLabel small {
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.panel > small {
+  display: block;
+  line-height: 1.35;
+  margin-top: 0.35rem;
+}
+.panel input,
+.dialog input {
+  accent-color: var(--clan-ink);
+}
+.panel select,
+.panel input[type="number"],
+.dialog fieldset :is(select, textarea, input:not([type="checkbox"])) {
+  background: white;
+  border: 1px solid #aaa79e;
+  border-radius: 0.28rem;
+  color: var(--ink);
+  padding: 0.4rem 0.5rem;
+  max-width: 100%;
+  min-width: 0;
+}
+.panel input[type="number"] {
+  width: 5rem;
+}
+.panel :focus-visible,
+.dialog :focus-visible {
+  outline: 2px solid var(--lacquer);
+  outline-offset: 2px;
+}
+.pack {
+  columns: 14rem;
+  list-style: disc inside;
+}
+.rolls {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.8rem;
+  justify-items: start;
+}
+.dialog[data-slot="dialog-content"] {
+  --ink: #202627;
+  --clan-ink: #253f3b;
+  --line: #d7d2c6;
+  --muted-ink: #535b59;
+  --action-paper: #fffef9;
+  --lacquer: #922f29;
+  color-scheme: light;
+  color: var(--ink);
+  background: #f5f3ec;
+  max-height: 90dvh;
+  overflow: auto;
+  width: min(34rem, 94vw);
+  max-width: 94vw;
+  padding: 1.4rem;
+}
+.dialog form,
+.dialog label {
+  min-width: 0;
+}
+.dialog fieldset :is(select, textarea, input:not([type="checkbox"])) {
+  display: block;
+  width: 100%;
+  margin-top: 0.2rem;
+}
+.dialog summary {
+  cursor: pointer;
+}
+.dialog .actions {
+  justify-content: space-between;
+}
+.effect {
+  padding: 0.8rem;
+  background: var(--action-paper);
+  border: 1px solid var(--line);
+}
+.row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.8rem;
+}
+@media (max-width: 480px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+  .content {
+    padding: 0.75rem;
+  }
+}
+@media print {
+  .panel button,
+  .panel label,
+  .defense label,
+  .entry svg,
+  .content {
+    display: none;
+  }
+  .inventory {
+    --row-height: 1.25rem;
+  }
+}
+
+.attacks {
+  container-type: inline-size;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+.attacks h3 {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  font-weight: 650;
+  color: var(--clan-ink);
+  margin-bottom: 0.4rem;
+}
+.attacks table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.attacks thead {
+  background: var(--clan-wash);
+  color: var(--clan-ink);
+}
+.attacks :is(th, td) {
+  padding: 0.38rem 0.65rem;
+  text-align: start;
+}
+.attacks tbody {
+  border-bottom: 1px solid var(--line);
+}
+.attacks tbody:hover {
+  background: color-mix(in srgb, var(--clan-wash) 45%, transparent);
+}
+.attacks tbody th {
+  font-weight: 550;
+}
+.options {
+  font-size: 0.82rem;
+  color: var(--muted-ink);
+}
+.options:has(div:empty) {
+  display: none;
+}
+.attacks select,
+.attacks input:not([type="checkbox"]) {
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  background: var(--action-paper);
+  color: var(--clan-ink);
+  padding: 0.12rem 0.25rem;
+  max-width: 100%;
+}
+.attacks input[type="number"] {
+  width: 5rem;
+}
+.attacks td button {
+  white-space: nowrap;
+}
+.attacks :is(input, select):focus-visible {
+  outline: 2px solid var(--clan-ink);
+  outline-offset: 1px;
+}
+@container (max-width: 43rem) {
+  .attacks :is(table, tbody, .options td) {
+    display: block;
+  }
+  .attacks thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .attacks tbody tr:first-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .attacks tbody th {
+    grid-column: 1 / -1;
+    background: var(--clan-wash);
+    color: var(--clan-ink);
+  }
+  .attacks td[colspan] {
+    grid-column: 1 / -1;
+  }
+  .attacks td:nth-child(4) {
+    grid-column: 1 / -1;
+  }
+  .attacks td:nth-child(4)::before {
+    content: "Spécialisation : ";
+  }
+  .attacks td:nth-child(5):not([colspan])::before {
+    content: "Attaque ";
+  }
+  .attacks td:nth-child(6)::before {
+    content: "Dégâts ";
+  }
+}
+.movement {
+  margin-block: 0.55rem;
+}
+.movement summary {
+  cursor: pointer;
+  color: var(--clan-ink);
+  font-weight: 550;
+}
+.movement .actions {
+  margin-block: 0.5rem;
+}
+.defense select {
+  border: 1px solid var(--line);
+  padding: 0.25rem;
+  background: var(--action-paper);
+  border-radius: 0.28rem;
+}
+
+.attacks .group th {
+  color: var(--clan-ink);
+  background: var(--clan-wash);
+  font-size: 0.85rem;
+  padding-block: 0.3rem;
+}
+.rule {
+  max-width: 46rem;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+}
+.rule summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--clan-ink);
+}
+.rule p {
+  white-space: pre-line;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin-block: 0.45rem;
+}
+.rule small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted-ink);
+}
+.actions:has(.rule) {
+  align-items: flex-start;
+}
+@container (max-width:43rem) {
+  .attacks td[colspan="3"] + td + td::before {
+    content: "Dégâts ";
+  }
+}

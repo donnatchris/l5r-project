@@ -1,7 +1,11 @@
 "use client";
 
+import { perceptionBonus, spellCombatBonuses } from "@/rules-engine/combat-actions";
 import { SheetHelp, SheetPopover } from "./sheet-help";
 import { skillCategories } from "@/features/skill-categories";
+import { AttackTable, DefensePanel, EquipmentPanel, useSheetEquipment } from "./equipment-panel";
+import type { Equipment } from "@/rules-engine/equipment-schema";
+import { armorPenalty, type Gear, type InventoryItem } from "@/rules-engine/equipment";
 import { InitiativePanel } from "./initiative-panel";
 import { CombatReferences } from "./combat-reference";
 import { HealthPanel, SheetSettings } from "./health-panel";
@@ -40,10 +44,11 @@ import { attributeLabels, ringLabels } from "@/features/character-builder/compon
 import type { SpellOption } from "@/rules-engine/creation/character-catalog";
 import { ringTraits } from "@/rules-engine/creation/character-rules";
 import { characterNotesMaxLength } from "@/rules-engine/creation/character-schema";
-import { getSkillBaseRolls } from "@/rules-engine/creation/skill-rules";
+import { recoveryHint, healingPool, focusContexts, poolLabel, skillContexts } from "@/rules-engine/masteries";
+import { getSkillBaseRolls, getSkillMasteries } from "@/rules-engine/creation/skill-rules";
 import type { CharacterQuestion } from "@/generated/prisma/client";
 import { schoolRankAt } from "@/rules-engine/progression/school-transition";
-import type { SheetDraftBase, Step } from "@/rules-engine/progression/sheet-draft";
+import type { DraftSkill, SheetDraftBase, Step } from "@/rules-engine/progression/sheet-draft";
 import {
 	getCastingSchoolRank,
 	getSpellAffinityModifier,
@@ -54,7 +59,7 @@ import {
 } from "@/rules-engine/spell-rules";
 
 import { changeVoidPointsAction, spendSpellCastAction } from "./actions";
-import { AdjustmentInput, PurchaseControl, ResetSpellSlots, SpellSlots, spellSlotPositions, Stepper, VoidPoints } from "./edit-controls";
+import { AdjustmentInput, EmphasisControl, ResetSpellSlots, SpellSlots, spellSlotPositions, Stepper, VoidPoints } from "./edit-controls";
 import { SheetCreationDialog, SheetEditToolbar, useSheetEditor } from "./sheet-editor";
 import { SheetLink } from "./sheet-navigation";
 import type { StepTarget } from "./schemas";
@@ -64,6 +69,7 @@ import { StartingSpellPicker } from "./starting-spell-picker";
 import { FreePicker } from "./free-picker";
 import { TattooList } from "./tattoo-picker";
 import { phoenixThreshold, defaultWoundMultiplier, woundMultiplierSchema } from "@/rules-engine/wounds";
+import { AcquisitionPicker } from "./acquisition-picker";
 import { TraitPicker } from "./trait-picker";
 import { KihoPicker, kihoDetails } from "./kiho-picker";
 import { KataPicker } from "./kata-picker";
@@ -144,7 +150,11 @@ export function CharacterSheet({
 	afterCreation,
 	spellCatalog,
 	questions,
+	inventory,
+	equipmentCatalog,
 }: {
+	inventory: InventoryItem[];
+	equipmentCatalog: Equipment[];
 	id: string;
 	character: Character;
 	base: SheetDraftBase;
@@ -157,7 +167,6 @@ export function CharacterSheet({
 		affiliation,
 		familyProfile,
 		schoolHistory,
-		equipment,
 		resources,
 		traits,
 		disadvantageCredit,
@@ -175,6 +184,7 @@ export function CharacterSheet({
 	for (const attribute of character.weaknesses) {
 		if (effectiveAttributes[attribute] !== undefined) effectiveAttributes[attribute]--;
 	}
+	const trained = preview?.acquired ?? base.training?.skills ?? [];
 	const summary =
 		character.summary && preview?.rings && preview.insight
 			? {
@@ -203,6 +213,27 @@ export function CharacterSheet({
 				),
 			}
 			: character.summary;
+	const casting = spellCasting(id, character, summary, trained.find(s => s.slug === "spellcraft")?.rank);
+	const equipment = useSheetEquipment(inventory, equipmentCatalog, {
+		attributes: effectiveAttributes,
+		training: {
+			actions: character.combatActions,
+			rings: summary?.rings ?? {},
+			insight: summary?.insightRank,
+			honor: social.honor === null ? undefined : Math.floor(social.honor / 10),
+			tattooRank: editor.tattoos?.rank,
+			castingRank: casting.schoolRank ?? undefined,
+			schoolRanks: Object.fromEntries(schoolHistory.flatMap(step => {
+				const rank = schoolRankAt(step, summary?.insightRank);
+				return rank ? [[step.id, rank]] : [];
+			})),
+			activeTattoos: character.tattooTraining.known.filter(t => t.active).map(t => t.tattooId),
+		},
+		skills: trained,
+		water: preview?.rings?.WATER ?? character.summary?.rings.WATER,
+		air: preview?.rings?.AIR ?? character.summary?.rings.AIR,
+	});
+	const perception = perceptionBonus(equipment.stats.training);
 	const acquiredIds = new Set(summary?.skills.map(({ id }) => id));
 	const skillOptions = editor.catalog.filter(({ id }) => !acquiredIds.has(id));
 	const name = character.name || "Personnage sans nom";
@@ -258,7 +289,6 @@ export function CharacterSheet({
 			variant: `${ringLabels[kata.ring]} · Maîtrise ${kata.masteryLevel} · ${kata.masteryLevel} XP à enregistrer`,
 		});
 	}
-	const hasEquipment = equipment.length > 0 || resources.length > 0;
 
 	const missingChoices = !editor.active && remainingCreationChoices({
 		startingSpells: character.startingSpells,
@@ -283,7 +313,6 @@ export function CharacterSheet({
 						className={styles.actionButton}
 						explodeTens
 						rerollOnes={false}
-						allowChoice
 					>
 						<Dices size={19} aria-hidden="true" />
 					</DiceRoller>
@@ -480,6 +509,7 @@ export function CharacterSheet({
 					)}
 					{summary && (
 						<RingPanel
+							perception={perception}
 							id={id}
 							summary={summary}
 							effectiveAttributes={effectiveAttributes}
@@ -498,7 +528,12 @@ export function CharacterSheet({
 								<p className={`${styles.muted} print:hidden`}>Aucune compétence acquise.</p>
 							)}
 							<SkillTable
+								perception={perception}
 								skills={summary.skills}
+								trained={trained}
+								armor={equipment.summary.armor}
+								mounted={equipment.mounted}
+								voidRank={summary.rings.VOID}
 								effectiveAttributes={effectiveAttributes}
 								references={references.skills}
 								stepFor={stepFor}
@@ -506,11 +541,18 @@ export function CharacterSheet({
 							/>
 							{editor.active && (
 								<div className={styles.sectionActions}>
-									<PurchaseControl
-										purchase={{ kind: "buySkill", choose: editor.buySkill }}
-										options={skillOptions}
-										disabled={editor.pending}
-									/>
+									{skillOptions.length ? (
+										<AcquisitionPicker
+											title="Acheter une compétence"
+											hint={`${remainingXp} XP disponibles`}
+											confirm="Acheter au rang 1"
+											options={skillOptions}
+											pending={editor.pending}
+											acquire={({ id }) => editor.buySkill(id)}
+										/>
+									) : (
+										<p>Toutes les compétences du catalogue sont acquises.</p>
+									)}
 								</div>
 							)}
 						</section>
@@ -531,7 +573,7 @@ export function CharacterSheet({
 										insightRank={summary.insightRank}
 										voidRing={summary.rings.VOID}
 										traits={base.traits}
-										skills={preview?.acquired ?? base.training?.skills ?? []}
+										skills={trained}
 										techniqueIds={[
 											...character.startingTechniqueIds,
 											...(editor.techniques?.learned ?? character.techniqueTraining.learned).map(({ id }) => id),
@@ -540,6 +582,17 @@ export function CharacterSheet({
 									/>
 								) : null}
 							</div>
+							<DefensePanel equipment={equipment} />
+							<AttackTable equipment={equipment} catalog={equipmentCatalog} cast={(sourceId) => {
+								const spell = character.spells.find(s => s.id === sourceId);
+								const element = spell?.rings[0];
+								return spell && element ? (
+									<span className="inline-flex flex-wrap items-center gap-1">
+										<small>{ringLabels[element]} · ND {getSpellTargetNumber(spell.masteryLevel)}</small>
+										<CastButton spell={spell} element={element} {...casting.roll(spell, element)} />
+									</span>
+								) : null;
+							}} />
 							{summary.rings.EARTH && summary.attributes.STAMINA !== undefined && (
 								<HealthPanel
 									id={id}
@@ -555,6 +608,16 @@ export function CharacterSheet({
 							)}
 						</section>
 					)}
+
+					<LedgerSection title="Équipement et ressources" className={styles.equipment}>
+						<EquipmentPanel id={id} equipment={equipment} catalog={equipmentCatalog}
+							disabled={editor.pending} />
+						{resources.length > 0 && <ul className={styles.ledger}>
+							{resources.map(({ name, amount }) => (
+								<li key={name}><span>{name}</span><span className={styles.quantity}>{amount}</span></li>
+							))}
+						</ul>}
+					</LedgerSection>
 
 					<div className={styles.traitsBlock}>
 						<div className={styles.traitColumns}>
@@ -643,7 +706,7 @@ export function CharacterSheet({
 						)}
 					</LedgerSection>
 
-					<SpellSection id={id} character={character} summary={summary} disabled={editor.pending}>
+					<SpellSection casting={casting} id={id} character={character} disabled={editor.pending}>
 						<RankSpellPicker editor={editor} />
 						{character.startingSpells && (
 							<StartingSpellPicker
@@ -655,25 +718,6 @@ export function CharacterSheet({
 							/>
 						)}
 					</SpellSection>
-
-					{hasEquipment && (
-						<LedgerSection title="Équipement et ressources" className={styles.equipment}>
-							<ul className={styles.ledger}>
-								{equipment.map(({ name, quantity }, index) => (
-									<li key={`item-${name}-${index}`}>
-										<span>{name}</span>
-										{quantity > 1 && <span className={styles.quantity}>× {quantity}</span>}
-									</li>
-								))}
-								{resources.map(({ name, amount }) => (
-									<li key={`resource-${name}`}>
-										<span>{name}</span>
-										<span className={styles.quantity}>{amount}</span>
-									</li>
-								))}
-							</ul>
-						</LedgerSection>
-					)}
 
 					<TwentyQuestions questions={questions} editor={editor} />
 
@@ -773,13 +817,23 @@ function TwentyQuestions({
 }
 
 function SkillTable({
+	perception,
+	armor,
+	mounted,
+	trained,
+	voidRank,
 	skills,
 	effectiveAttributes,
 	references,
 	stepFor,
 	editor,
 }: {
+	perception: number;
 	skills: Summary["skills"];
+	armor?: Gear;
+	mounted: boolean;
+	trained: readonly (DraftSkill & { rank: number })[];
+	voidRank?: number;
 	effectiveAttributes: Partial<Summary["attributes"]>;
 	references: ReadonlyMap<string, CharacterEntryReference>;
 	stepFor: StepFor;
@@ -795,7 +849,9 @@ function SkillTable({
 			<table className={styles.skillTable} aria-labelledby="sheet-skills">
 				<thead>
 					<tr>
-						<th scope="col"><SheetHelp topic="skills">Compétence</SheetHelp></th>
+						<th scope="col">
+							<SheetHelp topic="skills">Compétence</SheetHelp>
+						</th>
 						<th scope="col" className={styles.skillNumber}>
 							Rang
 						</th>
@@ -825,106 +881,162 @@ function SkillTable({
 							availableEmphases,
 							openEmphasis,
 							rolls,
-						}) => (
-							<tr key={skillId ?? name}>
-								<th scope="row">
-									<SkillName
-										name={name}
-										reference={references.get(name)}
-										schoolSkill={schoolSkill}
-									/>
-								</th>
-								<td className={styles.skillNumber}>
-									{skillId ? (
-										<Stepper
-											label={name}
-											step={stepFor({ kind: "skill", skillId })}
-											disabled={editor.pending}
-										>
-											{rank}
-										</Stepper>
-									) : (
-										rank
-									)}
-								</td>
-								<td className={styles.skillCategory}>
-									{category ? <SheetHelp topic={category}>{skillCategories[category]}</SheetHelp> : "—"}
-								</td>
-								<td
-									className={styles.specialization}
-									data-empty={!emphases.length && !editor.active}
-								>
-									{emphases.length ? (
-										emphases.join(" · ")
-									) : (
-										<span className={styles.emptyEmphasis}>—</span>
-									)}
-									{skillId && editor.active && (
-										<PurchaseControl
-											purchase={{
-												kind: "emphasis",
-												skillName: name,
-												allowCustom: openEmphasis,
-												choose: (choice) => editor.buyEmphasis(skillId, choice),
-											}}
-											options={availableEmphases}
-											disabled={editor.pending}
+						}) => {
+							const skill = trained.find((s) => s.id === skillId);
+							const contexts = skillContexts(
+								skill?.slug ?? "",
+								rank,
+								trained.find((s) => s.slug === "hunting")?.rank,
+							);
+							const focus = skill?.slug === "iaijutsu" && !!voidRank;
+							const healing = skill?.slug === "medicine" ? healingPool(rank) : null;
+							return (
+								<tr key={skillId ?? name}>
+									<th scope="row">
+										<SkillName
+											rank={rank}
+											masteries={skill?.masteries}
+											name={name}
+											reference={references.get(name)}
+											schoolSkill={schoolSkill}
 										/>
-									)}
-								</td>
-								<td className={styles.skillAttribute}>
-									{rolls.length
-										? rolls.map(({ attribute }) => (
-											<div key={attribute}>{attributeLabels[attribute]}</div>
-										))
-										: "—"}
-								</td>
-								<td className={styles.skillNumber}>
-									{rolls.length ? (
-										rolls.map(({ attribute, pool }) => (
-											<div key={attribute}>
-												{pool && pool.kept > 0 ? (
+									</th>
+									<td className={styles.skillNumber}>
+										{skillId ? (
+											<Stepper
+												label={name}
+												step={stepFor({ kind: "skill", skillId })}
+												disabled={editor.pending}
+											>
+												{rank}
+											</Stepper>
+										) : (
+											rank
+										)}
+									</td>
+									<td className={styles.skillCategory}>
+										{category ? (
+											<SheetHelp topic={category}>{skillCategories[category]}</SheetHelp>
+										) : (
+											"—"
+										)}
+									</td>
+									<td className={styles.specialization} data-empty={!emphases.length && !editor.active}>
+										{emphases.length ? (
+											emphases.join(" · ")
+										) : (
+											<span className={styles.emptyEmphasis}>—</span>
+										)}
+										{skillId && editor.active && (
+											<EmphasisControl
+												purchase={{
+													skillName: name,
+													allowCustom: openEmphasis,
+													choose: (choice) => editor.buyEmphasis(skillId, choice),
+												}}
+												options={availableEmphases}
+												disabled={editor.pending}
+											/>
+										)}
+									</td>
+									<td className={styles.skillAttribute}>
+										{rolls.length
+											? rolls.map(({ attribute }) => (
+													<div key={attribute}>{attributeLabels[attribute]}</div>
+												))
+											: "—"}
+										{focus && <div>Vide</div>}
+										{healing && <div>Soins</div>}
+									</td>
+									<td className={styles.skillNumber}>
+										{rolls.length ? (
+											rolls.map(({ attribute, pool }) => (
+												<div key={attribute}>
+													{pool && pool.kept > 0 ? (
+														<DiceRoller
+															className={styles.roll}
+															label={`${name} · ${attributeLabels[attribute]}`}
+															modifier={attribute === "PERCEPTION" ? perception : 0}
+															tnIncrease={armorPenalty(armor, mounted, skill?.slug ?? "", attribute)}
+															hint={recoveryHint(skill?.slug ?? "", rank)}
+															pool={pool}
+															skillRank={rank}
+															contexts={contexts}
+															{...getSkillDiceOptions(rank)}
+														>
+															{poolLabel(pool, attribute === "PERCEPTION" ? perception : 0)}
+															<Dices size={15} aria-hidden="true" />
+														</DiceRoller>
+													) : (
+														"—"
+													)}
+												</div>
+											))
+										) : (
+											<DiceRoller
+												label={name}
+												className={styles.roll}
+												choices={getSkillBaseRolls(
+													Object.values(ringTraits).flat(),
+													effectiveAttributes,
+													rank,
+												).flatMap(({ attribute, pool }) =>
+													pool && pool.kept > 0 ? [{ label: attributeLabels[attribute], pool, modifier: attribute === "PERCEPTION" ? perception : 0 }] : [],
+												)}
+												skillRank={rank}
+												contexts={contexts}
+												{...getSkillDiceOptions(rank)}
+											>
+												<Dices size={15} aria-hidden="true" />
+											</DiceRoller>
+										)}
+										{healing && (
+											<div>
+												<SpendVoidContext value={null}>
 													<DiceRoller
 														className={styles.roll}
-														label={`${name} · ${attributeLabels[attribute]}`}
-														pool={pool}
-														{...getSkillDiceOptions(rank)}
-														allowChoice
+														pool={healing}
+														explodeTens
+														rerollOnes={false}
+														label="Blessures soignées après réussite · p. 137"
 													>
-														{pool.rolled}g{pool.kept}
-														<Dices size={15} aria-hidden="true" />
+														{poolLabel(healing)} <Dices size={15} aria-hidden="true" />
 													</DiceRoller>
-												) : (
-													"—"
-												)}
+												</SpendVoidContext>
 											</div>
-										))
-									) : (
-										<DiceRoller
-											label={name}
-											className={styles.roll}
-											choices={getSkillBaseRolls(
-												Object.values(ringTraits).flat(),
-												effectiveAttributes,
-												rank,
-											).flatMap(({ attribute, pool }) =>
-												pool && pool.kept > 0 ? [{ label: attributeLabels[attribute], pool }] : [],
-											)}
-											{...getSkillDiceOptions(rank)}
-											allowChoice
-										>
-											<Dices size={15} aria-hidden="true" />
-										</DiceRoller>
-									)}
-								</td>
-							</tr>
-						),
+										)}
+										{focus && (
+											<div>
+												<DiceRoller
+													className={styles.roll}
+													skillRank={rank}
+													label="Iaijutsu · Concentration / Vide"
+													pool={{ rolled: rank + voidRank, kept: voidRank }}
+													contexts={focusContexts(rank)}
+													freeRaise={rank >= 5}
+													explodeTens
+													rerollOnes={emphases.includes("Concentration")}
+												>
+													{poolLabel({ rolled: rank + voidRank, kept: voidRank })}{" "}
+													<Dices size={15} aria-hidden="true" />
+												</DiceRoller>
+											</div>
+										)}
+									</td>
+								</tr>
+							);
+						},
 					)}
 				</tbody>
 				<tbody className={styles.writeInRows} aria-hidden="true">
 					{Array.from({ length: 4 }, (_, index) => (
 						<tr key={index}>
-							<td /><td /><td /><td /><td /><td />
+							<td />
+							<td />
+							<td />
+							<td />
+							<td />
+							<td />
 						</tr>
 					))}
 				</tbody>
@@ -933,17 +1045,17 @@ function SkillTable({
 	);
 }
 
-function RankRoll({ label, rank }: { label: string; rank: number | undefined }) {
+function RankRoll({ label, rank, modifier }: { label: string; rank: number | undefined; modifier?: number }) {
 	const pool = getRankPool(rank);
 	if (!pool) return null;
 	return (
 		<DiceRoller
 			className={styles.rankRoll}
+			modifier={modifier}
 			label={label}
 			pool={pool}
 			explodeTens
 			rerollOnes={false}
-			allowChoice
 		>
 			<Dices size={16} aria-hidden="true" />
 		</DiceRoller>
@@ -951,6 +1063,7 @@ function RankRoll({ label, rank }: { label: string; rank: number | undefined }) 
 }
 
 function RingPanel({
+	perception,
 	id,
 	summary,
 	effectiveAttributes,
@@ -959,6 +1072,7 @@ function RingPanel({
 	disabled,
 }: {
 	id: string;
+	perception: number;
 	effectiveAttributes: Partial<Summary["attributes"]>;
 	summary: { attributes: Partial<Summary["attributes"]>; rings: Summary["rings"] };
 	voidPoints: number | null;
@@ -1019,6 +1133,7 @@ function RingPanel({
 												<RankRoll
 													label={attributeLabels[trait]}
 													rank={effectiveAttributes[trait]}
+													modifier={trait === "PERCEPTION" ? perception : 0}
 												/>
 											</dd>
 										</div>
@@ -1046,40 +1161,43 @@ function LedgerSection({ title, children, className = "" }: {
 	);
 }
 
+function spellCasting(id: string, character: Character, summary: Pick<Summary, "rings" | "insightRank"> | undefined, spellcraft?: number) {
+	const { spellTraining, canUseSpellSlots, spellSlotUses } = character;
+	const profile = spellTraining?.affinity ?? null;
+	const schoolRank = spellTraining ? getCastingSchoolRank(spellTraining.step, summary?.insightRank) : null;
+	const slotCapacity = (ring: keyof typeof ringLabels) =>
+		getSpellSlotCapacity(canUseSpellSlots ? character.summary?.rings[ring] : undefined);
+	function roll(spell: Character["spells"][number], element: keyof typeof ringLabels) {
+		const cost: DiceRollCost = {
+			label: "Emplacement à dépenser",
+			options: getSpellSlotReserves(element).map(ring => ({
+				id: ring,
+				label: ringLabels[ring],
+				remaining: Math.max(0, (slotCapacity(ring) ?? 0) - spellSlotUses.filter(slot => slot.ring === ring).length),
+				spend: useVoid => spendSpellCastAction(id, { spellId: spell.id, element, slotRing: ring, useVoid }),
+			})),
+		};
+		const pool = getSpellCastingPool(summary?.rings[element], schoolRank,
+			profile && getSpellAffinityModifier(profile, element, spell.tradition), spellcraft);
+		return { pool, cost, ...spellCombatBonuses(character.combatActions, spell.keywords) };
+	}
+	return { schoolRank, profile, slotCapacity, roll };
+}
+
 function SpellSection({
-	id,
-	character: {
-		spells,
-		spellTraining,
-		unresolvedSpells,
-		canUseSpellSlots,
-		spellSlotUses,
-		summary: savedSummary,
-	},
-	summary,
-	disabled,
-	children,
+	casting, id, character: { spells, unresolvedSpells, canUseSpellSlots, spellSlotUses }, disabled, children,
 }: {
 	id: string;
-	character: Pick<
-		Character,
-		"spells" | "spellTraining" | "unresolvedSpells" | "canUseSpellSlots" | "spellSlotUses" | "summary"
-	>;
-	summary: Pick<Summary, "rings" | "insightRank"> | undefined;
+	character: Character;
+	casting: ReturnType<typeof spellCasting>;
 	disabled: boolean;
 	children?: ReactNode;
 }) {
 	if (!canUseSpellSlots && !spellSlotUses.length) return null;
-
-	const profile = spellTraining ? spellTraining.affinity : null;
-	const schoolRank = spellTraining
-		? getCastingSchoolRank(spellTraining.step, summary?.insightRank)
-		: null;
+	const { profile, slotCapacity } = casting;
 	const ringName = (ring: keyof typeof ringLabels | null | undefined, none: string) =>
 		ring === null ? none : ring === undefined ? "Non renseignée" : ringLabels[ring];
 	const sortedSpells = [...spells].sort(compareSpells);
-	const slotCapacity = (ring: keyof typeof ringLabels) =>
-		getSpellSlotCapacity(canUseSpellSlots ? savedSummary?.rings[ring] : undefined);
 	const elements = ringDisplay
 		.map((element) => ({
 			...element,
@@ -1139,39 +1257,8 @@ function SpellSection({
 						);
 						const otherSpells = entries.filter(({ slug }) => !universalSpellSlugs.includes(slug));
 						const levels = [...new Set(otherSpells.map(({ masteryLevel }) => masteryLevel))];
-						const reserves = getSpellSlotReserves(key).map((ring) => ({
-							ring,
-							remaining: Math.max(
-								0,
-								(slotCapacity(ring) ?? 0) - spellSlotUses.filter((slot) => slot.ring === ring).length,
-							),
-						}));
 						const renderSpell = (spell: Character["spells"][number]) => (
-							<SpellRow
-								key={spell.id}
-								spell={spell}
-								element={key}
-								cost={{
-									label: "Emplacement à dépenser",
-									options: reserves.map(({ ring, remaining }) => ({
-										id: ring,
-										label: ringLabels[ring],
-										remaining,
-										spend: (useVoid) =>
-											spendSpellCastAction(id, {
-												spellId: spell.id,
-												element: key,
-												slotRing: ring,
-												useVoid,
-											}),
-									})),
-								}}
-								pool={getSpellCastingPool(
-									summary?.rings[key],
-									schoolRank,
-									profile && getSpellAffinityModifier(profile, key, spell.tradition),
-								)}
-							/>
+							<SpellRow key={spell.id} spell={spell} element={key} {...casting.roll(spell, key)} />
 						);
 						return (
 							<div
@@ -1263,33 +1350,38 @@ function SpellDescriptions({ title, spells, children }: {
 	);
 }
 
-function SpellRow({
-	spell: { name, masteryLevel, reference },
-	element,
-	pool,
-	cost,
-}: {
+type SpellRollProps = Partial<ReturnType<typeof spellCombatBonuses>> & {
 	spell: Character["spells"][number];
 	element?: keyof typeof ringLabels;
 	pool: ReturnType<typeof getSpellCastingPool>;
 	cost?: DiceRollCost;
-}) {
-	const target = getSpellTargetNumber(masteryLevel);
+};
+
+function SpellRow(props: SpellRollProps) {
+	const { name, masteryLevel, reference } = props.spell;
 	return (
 		<li className={styles.spellRow}>
 			<EntryDisclosure name={name} reference={reference} />
-			<span className={styles.spellTarget}>ND {target}</span>
-			{pool && element && cost ? (
+			<span className={styles.spellTarget}>ND {getSpellTargetNumber(masteryLevel)}</span>
+			<CastButton {...props} />
+		</li>
+	);
+}
+
+function CastButton({ spell: { name, masteryLevel }, element, pool, cost, contexts, freeRaise }: SpellRollProps) {
+	const target = getSpellTargetNumber(masteryLevel);
+	return pool && element && cost ? (
 				<DiceRoller
 					className={styles.roll}
 					label={`${name} · ${ringLabels[element]} · ND ${target}`}
 					pool={pool}
 					cost={cost}
+					contexts={contexts}
+					freeRaise={freeRaise}
 					explodeTens
 					rerollOnes={false}
-					allowChoice
 				>
-					{pool.rolled}g{pool.kept}
+					{poolLabel(pool)}
 					<Dices size={15} aria-hidden="true" />
 				</DiceRoller>
 			) : (
@@ -1297,9 +1389,7 @@ function SpellRow({
 					<span aria-hidden="true">—</span>
 					<span className="sr-only">Jet indisponible</span>
 				</span>
-			)}
-		</li>
-	);
+			);
 }
 
 function EntryList({ entries }: { entries: SheetEntry[] }) {
@@ -1346,6 +1436,8 @@ function IdentityName({ name, description, source }: {
 }
 
 function SkillName({
+	rank,
+	masteries = [],
 	name,
 	reference,
 	schoolSkill,
@@ -1353,6 +1445,8 @@ function SkillName({
 	name: string;
 	reference?: CharacterEntryReference;
 	schoolSkill: boolean;
+	rank: number;
+	masteries?: DraftSkill["masteries"];
 }) {
 	const label = (
 		<span className={styles.skillLabel}>
@@ -1366,11 +1460,23 @@ function SkillName({
 		</span>
 	);
 	const description = reference?.description.trim();
-	if (!description && !reference?.source) return label;
+	const abilities = getSkillMasteries(masteries, 10).sort((a, b) => a.rank - b.rank);
 	return (
 		<SheetPopover label={label} title={name}>
 			{schoolSkill && <small>Compétence d’école</small>}
 			{description && <Popover.Description>{description}</Popover.Description>}
+			<ol className={styles.masteries} aria-label="Capacités de maîtrise">
+				{abilities.map((ability) => (
+					<li key={ability.rank} data-active={rank >= ability.rank}>
+						<strong>
+							Rang {ability.rank} · {rank >= ability.rank ? "Acquise" : "À venir"}
+						</strong>
+						<span>
+							{ability.description} <small>p. {ability.sourcePage}</small>
+						</span>
+					</li>
+				))}
+			</ol>
 			<EntrySource source={reference?.source} />
 		</SheetPopover>
 	);

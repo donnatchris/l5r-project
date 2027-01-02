@@ -1,3 +1,4 @@
+import { grantedItems } from "@/features/character-sheet/equipment-service";
 import type { Prisma } from "@/generated/prisma/client";
 import { getSkillRankCost } from "@/rules-engine/creation/skill-rules";
 import { Ring } from "@/generated/prisma/enums";
@@ -276,7 +277,7 @@ async function applyTrait(
     });
   if (result.effects.equipment.length)
     await tx.characterEquipment.createMany({
-      data: result.effects.equipment.map((name) => ({ characterId: id, name })),
+      data: (await grantedItems(tx,result.effects.equipment)).map(item => ({characterId:id,...item})),
     });
   for (const skill of freeSkills) {
     if (!skill) continue;

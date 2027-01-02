@@ -1117,7 +1117,7 @@
     "sourcePageStart": 151,
     "kind": "ADVANTAGE",
     "subtype": "PHYSICAL",
-    "description": "Vous êtes nettement plus grand que le rokugani moyen, allant de 6’0 pieds à 6’3 pieds en hauteur. Vous gagnez un bonus de 1 KO au total de jets de dégâts pour toute arme de combat. Les caractères Crabe peuvent acheter cet avantage pour des points 3.",
+    "description": "Vous mesurez entre 6 pieds et 6 pieds 3 pouces, soit nettement plus que la moyenne des Rokugani. Vous bénéficiez d’un bonus de +1g0 aux jets de dégâts des armes de mêlée de grande taille. Les personnages du Clan du Crabe peuvent acheter cet avantage pour 3 points.",
     "basePoints": 4,
     "pricing": {
       "modifiers": [

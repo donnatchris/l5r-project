@@ -209,17 +209,14 @@ export function SpellSlots({
 }
 
 type PurchaseOption = { id: string; name: string };
-type Purchase =
-  | { kind: "buySkill"; choose: (id: string) => boolean }
-  | {
-      kind: "emphasis";
-      skillName: string;
-      allowCustom: boolean;
-      choose: (choice: EmphasisChoice) => boolean;
-    };
+type Purchase = {
+  skillName: string;
+  allowCustom: boolean;
+  choose: (choice: EmphasisChoice) => boolean;
+};
 const customOption = "__custom__";
 
-export function PurchaseControl({
+export function EmphasisControl({
   purchase,
   options,
   disabled,
@@ -231,16 +228,15 @@ export function PurchaseControl({
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState("");
   const formId = useId();
-  const isSkill = purchase.kind === "buySkill";
-  const label = isSkill ? "Acheter une compétence" : "Acheter une spécialisation";
-  const accessibleLabel = isSkill ? label : `${label} · ${purchase.skillName}`;
-  const allowCustom = !isSkill && purchase.allowCustom;
+  const label = "Acheter une spécialisation";
+  const accessibleLabel = `${label} · ${purchase.skillName}`;
+  const allowCustom = purchase.allowCustom;
 
   return (
     <div className={styles.purchase}>
       <button
         type="button"
-        className={isSkill ? styles.actionButton : styles.purchaseToggle}
+        className={styles.purchaseToggle}
         aria-label={accessibleLabel}
         aria-expanded={open}
         aria-controls={open ? formId : undefined}
@@ -249,15 +245,11 @@ export function PurchaseControl({
           if (options.length || allowCustom) {
             setOpen(!open);
           } else {
-            showToast(
-              isSkill
-                ? "Toutes les compétences du catalogue sont acquises."
-                : "Aucune autre spécialisation n’est disponible pour cette compétence.",
-            );
+            showToast("Aucune autre spécialisation n’est disponible pour cette compétence.");
           }
         }}
       >
-        <Plus size={isSkill ? 16 : 13} aria-hidden="true" />
+        <Plus size={13} aria-hidden="true" />
         {label}
       </button>
       {open && (
@@ -267,18 +259,16 @@ export function PurchaseControl({
           onSubmit={(event) => {
             event.preventDefault();
             const name = new FormData(event.currentTarget).get("customName");
-            const accepted = isSkill
-              ? purchase.choose(choice)
-              : purchase.choose(
-                  choice === customOption ? { name: String(name ?? "") } : { id: choice },
-                );
+            const accepted = purchase.choose(
+              choice === customOption ? { name: String(name ?? "") } : { id: choice },
+            );
             if (accepted) {
               setOpen(false);
               setChoice("");
             }
           }}
         >
-          <label htmlFor={`${formId}-choice`}>{isSkill ? "Compétence" : "Spécialisation"}</label>
+          <label htmlFor={`${formId}-choice`}>Spécialisation</label>
           <select
             id={`${formId}-choice`}
             value={choice}
@@ -307,7 +297,7 @@ export function PurchaseControl({
             </>
           )}
           <button type="submit" disabled={disabled}>
-            {isSkill ? "Acheter au rang 1" : `Acheter · ${skillEmphasisRule.experienceCost} XP`}
+            {`Acheter · ${skillEmphasisRule.experienceCost} XP`}
           </button>
         </form>
       )}

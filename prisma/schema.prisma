@@ -215,6 +215,7 @@ model Sourcebook {
     language        String  @default("fr")
     isCore          Boolean @default(false)
 
+    equipment      Equipment[]
     skills         Skill[]
     skillEmphases  SkillEmphasis[]
     skillMasteries SkillMasteryAbility[]
@@ -1057,7 +1058,26 @@ model CharacterKata {
     @@index([kataId])
 }
 
+model Equipment {
+    id              String @id
+    slug            String @unique
+    name            String
+    category        String
+    description     String
+    profile         Json
+    sourcebookId    String
+    sourcePageStart Int
+    sourcePageEnd   Int?
+    sourcebook      Sourcebook @relation(fields: [sourcebookId], references: [id], onDelete: Restrict)
+    items           CharacterEquipment[]
+
+    @@index([sourcebookId])
+}
+
 model CharacterEquipment {
+    equipmentId String?
+    equipment   Equipment? @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+    custom      Json?
     id          String    @id @default(cuid())
     characterId String
     name        String
@@ -1066,6 +1086,7 @@ model CharacterEquipment {
     notes       String?
     character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
 
+    @@index([equipmentId])
     @@index([characterId])
 }
 

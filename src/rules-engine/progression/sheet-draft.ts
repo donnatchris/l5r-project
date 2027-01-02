@@ -21,7 +21,7 @@ import {
   type SkillEmphasisMode,
 } from "@/generated/prisma/enums";
 import { eligibleKatasFor, getAttributeRankCost, getRings } from "../creation/character-rules";
-import type { KataOption } from "../creation/character-catalog";
+import type { KataOption, Source } from "../creation/character-catalog";
 import { characterNotesMaxLength } from "../creation/character-schema";
 import {
   getSkillEmphasisLimit,
@@ -118,6 +118,9 @@ type Rank = {
 };
 
 export type DraftSkill = {
+  description?: string;
+  subtitle?: string;
+  source?: Source;
   id: string;
   name: string;
   slug: string;

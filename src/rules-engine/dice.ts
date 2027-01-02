@@ -24,7 +24,12 @@ const poolSchema = z.union([
 ]);
 
 export type DicePool = z.input<typeof poolSchema>;
-export type DiceOptions = { explodeTens: boolean; rerollOnes: boolean };
+export type DiceOptions = {
+  hungryBlade?: boolean;
+  explodeNines?: boolean;
+  explodeTens: boolean;
+  rerollOnes: boolean;
+};
 
 export function parseDicePool(pool: DicePool) {
   return poolSchema.parse(pool);
@@ -38,6 +43,18 @@ export const customPoolSchema = z
     kept: z.coerce.number().int().min(1).max(maxCustomDice),
   })
   .pipe(counts);
+
+export const diceNotationSchema = z.preprocess(
+  (value) => {
+    if (typeof value !== "string") return null;
+    const match = /^(\d+)g(\d+)(?:\s*([+−-])\s*(\d+))?$/i.exec(value.trim());
+    if (!match) return null;
+    const [, rolled, kept, sign, amount] = match;
+    const modifier = Number(amount ?? 0) * (sign === "-" || sign === "−" ? -1 : 1);
+    return { pool: { rolled, kept }, modifier };
+  },
+  z.object({ pool: customPoolSchema, modifier: z.int() }),
+);
 
 export function getRankPool(rank: number | undefined) {
   return rank && rank > 0 ? { rolled: rank, kept: rank } : null;
@@ -69,7 +86,14 @@ export function rollDice(
 
     const faces = [face];
     let value = face;
-    while (options.explodeTens && face === 10) {
+    // Hungry Blade, Core Rulebook p. 184. Only one 8/9 explosion per die.
+    let lowExplosion = false;
+    while (
+      options.explodeTens &&
+      (face === 10 ||
+        (options.hungryBlade ? face >= 8 && !lowExplosion : options.explodeNines && face === 9))
+    ) {
+      if (face < 10) lowExplosion = true;
       face = draw();
       faces.push(face);
       value += face;
@@ -87,4 +111,13 @@ export function rollDice(
 
 export function formatModifier(value: number) {
   return value ? ` ${value > 0 ? "+" : "−"} ${Math.abs(value)}` : "";
+}
+
+// Core Rulebook p. 77. Apply after all bonuses, including Void.
+export function limitDice(rolled: number, kept: number, modifier = 0) {
+  const extra = Math.max(0, rolled - 10);
+  const converted = Math.min(Math.floor(extra / 2), Math.max(0, 10 - kept));
+  kept += converted;
+  if (kept >= 10) modifier += 2 * (extra - 2 * converted + kept - 10);
+  return { pool: { rolled: Math.min(rolled, 10), kept: Math.min(kept, 10) }, modifier };
 }

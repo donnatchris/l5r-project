@@ -30,3 +30,9 @@ Le [glossaire L5R 4e](../../../../.agents/skills/l5r-translation/references/GLOS
 - Les deux occurrences d’« Armor IN » ont été relues dans le livre de base VO. La technique Suzume « La Pureté du chi » (p. 225) et la voie « Garde de l’Impératrice » (p. 252) portent toutes deux « Armor TN » sur la page imprimée. Leur traduction emploie « ND d’armure ».
 - La VO imprimée donne « Iuchiban » dans le passage sur le Lièvre (p. 220) et « Jiujutsu » dans les compétences de l’école Usagi (p. 221). Les graphies imprimées sont reprises dans les champs d’affichage français.
 - Le bonus des Kitsune reste celui de chaque profil source. Le profil de la Mante donne Intuition (p. 120) et celui du Renard donne Volonté (p. 219). La p. 217 présente pourtant le second comme une reprise du premier.
+
+## Corrections des actions de combat
+
+Les descriptions de Grande taille (p. 151), Rayon infernal (p. 186), Toucher le néant (p. 194) et Nul souffle pur (p. 273) ont été révisées à partir des entrées anglaises. Les dés sont affichés en notation française `g`. Pour Grande taille et Nul souffle pur, les [interprétations validées pour la table](../../../../docs/EXTRACTION-ACTIONS-COMBAT.md#interprétations-validées-pour-cette-table) précisent les passages ambigus.
+
+Sur une base déjà initialisée, le seed général actualise uniquement les champs qui correspondent encore à la transcription d’origine. Pour appliquer ces seules corrections sur Docker local, exécuter `sh scripts/with-local-db.sh node --import tsx prisma/seed.ts --combat-texts`.

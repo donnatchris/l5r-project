@@ -1,0 +1,3496 @@
+[
+  {
+    "id": "l5r-4e-core-equipment-ashigaru-armor",
+    "slug": "ashigaru-armor",
+    "name": "Armure d’ashigaru",
+    "category": "ARMOR",
+    "description": "Bien moins coûteuse à fabriquer que les armures légères ou lourdes des samurai, l’armure d’ashigaru est aussi plus légère et moins encombrante, mais protège moins bien. Ses plaques couvrent la tête, le torse et les cuisses. Il arrive que des éclaireurs de la caste des samurai la préfèrent à leur armure traditionnelle pour se déplacer plus librement en mission. Son prix modique la met aussi à la portée des ronin.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 198,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "KOKU"
+    },
+    "priceText": "5 koku",
+    "rules": {
+      "armorTnBonus": 3,
+      "reduction": 1
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-light-armor",
+    "slug": "light-armor",
+    "name": "Armure légère",
+    "category": "ARMOR",
+    "description": "De loin la plus répandue parmi les samurai des armées des Clans Majeurs, l’armure légère sert de référence pour juger toutes les autres. Ses plaques superposées protègent surtout le torse, la tête, les bras et les cuisses. Les avant-bras et les jambes restent en grande partie découverts pour préserver la mobilité du porteur et l’amplitude de ses mouvements. Les éclaireurs et les fantassins la privilégient, surtout ceux qui doivent se déplacer rapidement sur le champ de bataille.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 198,
+    "price": {
+      "type": "FIXED",
+      "amount": 25,
+      "currency": "KOKU"
+    },
+    "priceText": "25 koku",
+    "rules": {
+      "armorTnBonus": 5,
+      "reduction": 3,
+      "tnPenalty": {
+        "increase": 5,
+        "skills": ["athletics", "stealth"]
+      }
+    },
+    "specialRules": "Le port d’une armure légère augmente de 5 le ND de tous les jets d’Athlétisme et de Discrétion."
+  },
+  {
+    "id": "l5r-4e-core-equipment-heavy-armor",
+    "slug": "heavy-armor",
+    "name": "Armure lourde",
+    "category": "ARMOR",
+    "description": "Si les éclaireurs et les fantassins les plus mobiles portent souvent une armure légère, les troupes de première ligne et les combattants destinés à se retrouver au cœur de la mêlée préfèrent l’armure lourde. Elle protège tout le corps, y compris les bras, les jambes, les mains, les pieds et le visage, que couvre un casque intégral appelé kabuto. Elle entrave considérablement les mouvements, mais beaucoup estiment que le surcroît de protection en vaut la peine.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 198,
+    "price": {
+      "type": "FIXED",
+      "amount": 40,
+      "currency": "KOKU"
+    },
+    "priceText": "40 koku",
+    "rules": {
+      "armorTnBonus": 10,
+      "reduction": 5,
+      "tnPenalty": {
+        "increase": 5,
+        "attributes": ["AGILITY", "REFLEXES"],
+        "skillRollsOnly": true
+      }
+    },
+    "specialRules": "Le port d’une armure lourde augmente de 5 le ND de tous les jets de compétence faisant appel à l’Agilité ou aux Réflexes."
+  },
+  {
+    "id": "l5r-4e-core-equipment-riding-armor",
+    "slug": "riding-armor",
+    "name": "Armure d’équitation",
+    "category": "ARMOR",
+    "description": "Cette variante de l’armure légère est destinée aux cavaliers. Ses plaques sont orientées de manière à dévier les coups portés par les fantassins. Cette modification accroît considérablement l’efficacité de l’armure, mais seulement tant que son porteur est à cheval.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 198,
+    "price": {
+      "type": "FIXED",
+      "amount": 55,
+      "currency": "KOKU"
+    },
+    "priceText": "55 koku",
+    "rules": {
+      "armorTnBonus": 4,
+      "reduction": 4,
+      "mountedArmorTnBonus": 12,
+      "countsAs": "HEAVY",
+      "tnPenalty": {
+        "increase": 5,
+        "attributes": ["AGILITY", "REFLEXES"],
+        "unlessMounted": true
+      }
+    },
+    "specialRules": "L’armure d’équitation compte comme une armure lourde pour tous les effets de jeu qui précisent un type d’armure, notamment ceux des techniques et des avantages. Elle augmente de +5 le ND de tous les jets d’Agilité et de Réflexes, sauf si le porteur est à cheval."
+  },
+  {
+    "id": "l5r-4e-core-equipment-unarmed",
+    "slug": "unarmed",
+    "name": "Mains nues",
+    "category": "WEAPON",
+    "description": "Effectuez un jet de jiujutsu / Agilité contre le ND d’armure de l’adversaire. Pour les dégâts, lancez autant de dés que votre Force et gardez-en un (avec une Force de 3, le jet est de 3k1). Au rang 3, ajoutez +1k0 aux dégâts à mains nues. Le rang 5 accorde une Augmentation gratuite pour engager une lutte. Au rang 7, ajoutez encore +0k1 aux dégâts, soit +1k1 au total. Ce profil de combat est indépendant des armes achetées.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 140,
+    "rules": {
+      "alwaysAvailable": true,
+      "attacks": [
+        {
+          "type": "UNARMED",
+          "skillSlug": "jiujutsu",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 0,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-armor-piercing",
+    "slug": "armor-piercing",
+    "name": "Perce-armure",
+    "category": "AMMUNITION",
+    "description": "Une pointe effilée conçue pour percer les plaques d’armure remplace la large tête de la feuille de saule. Ces flèches traversent efficacement les armures, au prix d’une partie des dégâts qu’elles infligent.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 199,
+    "price": {
+      "type": "FIXED",
+      "amount": 2,
+      "currency": "BU"
+    },
+    "priceText": "2 bu",
+    "rules": {
+      "damage": {
+        "rolled": 1,
+        "kept": 1
+      },
+      "armorBonusMultiplier": 0
+    },
+    "specialRules": "Ignore le bonus au ND d’armure conféré par l’armure."
+  },
+  {
+    "id": "l5r-4e-core-equipment-flesh-cutter",
+    "slug": "flesh-cutter",
+    "name": "Tranche-chair",
+    "category": "AMMUNITION",
+    "description": "Ces flèches à large tête, parfois barbelée, sont conçues pour infliger de terribles dégâts aux cibles sans armure. Presque inutiles contre les cibles en armure, elles ont une portée inférieure à celle des feuilles de saule ordinaires, mais font des ravages contre les adversaires sans protection.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 199,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "BU"
+    },
+    "priceText": "5 bu",
+    "rules": {
+      "damage": {
+        "rolled": 2,
+        "kept": 3
+      },
+      "armorBonusMultiplier": 2,
+      "rangeMultiplier": 0.5
+    },
+    "specialRules": "Double le bonus au ND d’armure conféré par l’armure. Portée réduite de moitié."
+  },
+  {
+    "id": "l5r-4e-core-equipment-humming-bulb",
+    "slug": "humming-bulb",
+    "name": "Bulbe sifflant",
+    "category": "AMMUNITION",
+    "description": "La pointe creuse et émoussée de ces flèches produit un sifflement puissant en vol. Elles servent à transmettre des signaux ou à donner l’alarme et n’infligent généralement que peu de dégâts.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 199,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "BU"
+    },
+    "priceText": "5 bu",
+    "rules": {
+      "damage": {
+        "rolled": 0,
+        "kept": 1
+      },
+      "whistles": true
+    },
+    "specialRules": "Produit un sifflement puissant."
+  },
+  {
+    "id": "l5r-4e-core-equipment-rope-cutter",
+    "slug": "rope-cutter",
+    "name": "Coupe-corde",
+    "category": "AMMUNITION",
+    "description": "La large tête en croissant de ces flèches sert à trancher les cordes et autres liens, comme ceux qui retiennent les bannières.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 199,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "BU"
+    },
+    "priceText": "3 bu",
+    "rules": {
+      "damage": {
+        "rolled": 1,
+        "kept": 1
+      },
+      "freeRaises": 2,
+      "condition": "CALLED_SHOT_INANIMATE_OBJECT",
+      "rangeMultiplier": 0.5
+    },
+    "specialRules": "Accorde 2 Augmentations gratuites pour les tirs ciblés contre des objets inanimés. Portée réduite de moitié."
+  },
+  {
+    "id": "l5r-4e-core-equipment-willow-leaf",
+    "slug": "willow-leaf",
+    "name": "Feuille de saule",
+    "category": "AMMUNITION",
+    "description": "La feuille de saule, ou ya, est la flèche ordinaire des archers de tout l’Empire. C’est avec elle que les samurai apprennent le tir à l’arc dès l’enfance, et les plus grands archers du pays l’utilisent eux aussi. En général, les trois quarts des flèches d’un archer sont des feuilles de saule.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 199,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "1 bu",
+    "rules": {
+      "damage": {
+        "rolled": 2,
+        "kept": 2
+      }
+    },
+    "specialRules": "Aucune.",
+    "aliases": ["ya"]
+  },
+  {
+    "id": "l5r-4e-core-equipment-dai-kyu",
+    "slug": "dai-kyu",
+    "name": "Dai-kyu",
+    "category": "WEAPON",
+    "description": "Conçu pour le tir à cheval, le dai-kyu se compose de plusieurs pièces de bois, de corne ou de tendon assemblées à la colle. C’est de loin le plus puissant des arcs courants des armées de Rokugan. Aux yeux d’un archer, il a presque autant de valeur que son katana.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 200,
+    "price": {
+      "type": "FIXED",
+      "amount": 25,
+      "currency": "KOKU"
+    },
+    "priceText": "25 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "dai-kyu",
+      "attacks": [
+        {
+          "type": "BOW",
+          "skillSlug": "kyujutsu",
+          "attributes": ["REFLEXES"],
+          "rangeFeet": 500,
+          "bowStrength": 4,
+          "ammunitionCategory": "AMMUNITION",
+          "strengthLimitedByArcher": true,
+          "attackTnModifier": {
+            "condition": "ON_FOOT",
+            "increase": 10
+          },
+          "minimumStrength": 3
+        }
+      ]
+    },
+    "specialRules": "À pied, augmentez de +10 le ND de tous les jets d’attaque.",
+    "groupRules": "La tradition veut qu’on transporte les arcs sans leur corde. Comparez la Force de l’arc à celle de l’archer. Ajoutez la plus faible des deux valeurs au nombre de dés lancés pour les dégâts de la flèche. Un yumi de Force 3 qui tire une feuille de saule inflige 5k2 de dégâts si la Force de l’archer est suffisante. La portée indiquée est la distance maximale de tir sans pénalité. On peut tirer jusqu’au double de cette portée en appliquant au jet d’attaque un malus de −1k0 par tranche de 50 pieds au-delà de la portée indiquée. Si la cible est à portée de mêlée de l’archer, appliquez un malus de −10 au total du jet d’attaque.",
+    "groupSourcePageStart": 199
+  },
+  {
+    "id": "l5r-4e-core-equipment-han-kyu",
+    "slug": "han-kyu",
+    "name": "Han-kyu",
+    "category": "WEAPON",
+    "description": "Plus petit que le yumi et généralement plus facile à manier et à transporter, le han-kyu est prisé des magistrats itinérants et des éclaireurs qui comptent sur leur rapidité et leur discrétion. On le taille le plus souvent dans une seule pièce de bois ou de corne.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 200,
+    "price": {
+      "type": "FIXED",
+      "amount": 6,
+      "currency": "KOKU"
+    },
+    "priceText": "6 koku",
+    "rules": {
+      "size": "SMALL",
+      "keywords": [],
+      "emphasisSlug": "han-kyu",
+      "attacks": [
+        {
+          "type": "BOW",
+          "skillSlug": "kyujutsu",
+          "attributes": ["REFLEXES"],
+          "rangeFeet": 100,
+          "bowStrength": 1,
+          "ammunitionCategory": "AMMUNITION",
+          "strengthLimitedByArcher": true,
+          "attackTnModifier": {
+            "condition": "MOUNTED",
+            "increase": 10
+          }
+        }
+      ]
+    },
+    "specialRules": "À cheval, augmentez de +10 le ND de tous les jets d’attaque.",
+    "groupRules": "La tradition veut qu’on transporte les arcs sans leur corde. Comparez la Force de l’arc à celle de l’archer. Ajoutez la plus faible des deux valeurs au nombre de dés lancés pour les dégâts de la flèche. Un yumi de Force 3 qui tire une feuille de saule inflige 5k2 de dégâts si la Force de l’archer est suffisante. La portée indiquée est la distance maximale de tir sans pénalité. On peut tirer jusqu’au double de cette portée en appliquant au jet d’attaque un malus de −1k0 par tranche de 50 pieds au-delà de la portée indiquée. Si la cible est à portée de mêlée de l’archer, appliquez un malus de −10 au total du jet d’attaque.",
+    "groupSourcePageStart": 199
+  },
+  {
+    "id": "l5r-4e-core-equipment-yumi",
+    "slug": "yumi",
+    "name": "Yumi",
+    "category": "WEAPON",
+    "description": "C’est l’arc de base des archers de l’infanterie et des samurai qui voyagent à l’écart des armées et des autres grands groupes. Puissant, quoique moins que le dai-kyu, il se manie difficilement à cheval en raison de sa courbure.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 200,
+    "price": {
+      "type": "FIXED",
+      "amount": 20,
+      "currency": "KOKU"
+    },
+    "priceText": "20 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "yumi",
+      "attacks": [
+        {
+          "type": "BOW",
+          "skillSlug": "kyujutsu",
+          "attributes": ["REFLEXES"],
+          "rangeFeet": 250,
+          "bowStrength": 3,
+          "ammunitionCategory": "AMMUNITION",
+          "strengthLimitedByArcher": true,
+          "attackTnModifier": {
+            "condition": "MOUNTED",
+            "increase": 10
+          }
+        }
+      ]
+    },
+    "specialRules": "À cheval, augmentez de +10 le ND de tous les jets d’attaque.",
+    "groupRules": "La tradition veut qu’on transporte les arcs sans leur corde. Comparez la Force de l’arc à celle de l’archer. Ajoutez la plus faible des deux valeurs au nombre de dés lancés pour les dégâts de la flèche. Un yumi de Force 3 qui tire une feuille de saule inflige 5k2 de dégâts si la Force de l’archer est suffisante. La portée indiquée est la distance maximale de tir sans pénalité. On peut tirer jusqu’au double de cette portée en appliquant au jet d’attaque un malus de −1k0 par tranche de 50 pieds au-delà de la portée indiquée. Si la cible est à portée de mêlée de l’archer, appliquez un malus de −10 au total du jet d’attaque.",
+    "groupSourcePageStart": 199
+  },
+  {
+    "id": "l5r-4e-core-equipment-kusarigama",
+    "slug": "kusarigama",
+    "name": "Kusarigama",
+    "category": "WEAPON",
+    "description": "Le kusarigama, la plus courante des armes à chaîne, est particulièrement prisé des samurai du Clan de la Mante. Il s’agit d’un kama (voir Couteaux) dont la base du manche est fixée à une chaîne de cinq à six pieds. À l’autre extrémité se trouve un poids, généralement un cylindre ou une sphère de métal.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 200,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "KOKU"
+    },
+    "priceText": "5 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "kusarigama",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "chain-weapons",
+          "attributes": ["AGILITY"],
+          "variant": "KAMA",
+          "damage": {
+            "rolled": 0,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        },
+        {
+          "type": "MELEE",
+          "skillSlug": "chain-weapons",
+          "attributes": ["AGILITY"],
+          "variant": "WEIGHT",
+          "damage": {
+            "rolled": 0,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-kyoketsu-shogi",
+    "slug": "kyoketsu-shogi",
+    "name": "Kyoketsu-shogi",
+    "category": "WEAPON",
+    "description": "Le kyoketsu-shogi est davantage un outil qu’une arme, mais on peut s’en servir sans grande difficulté pour attaquer un adversaire. Prisé des ninja et autres criminels, il se compose d’un grappin métallique fixé à une chaîne ou, plus souvent, à une corde de soie. Un poids à l’autre bout de la corde la stabilise pendant qu’on y grimpe pour rejoindre le point d’ancrage du grappin.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 200,
+    "price": {
+      "type": "FIXED",
+      "amount": 9,
+      "currency": "BU"
+    },
+    "priceText": "9 bu",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "kyoketsu-shogi",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "chain-weapons",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 0,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ],
+      "armorBonusMultiplier": 2
+    },
+    "specialRules": "Doublez le bonus au ND d’armure que l’adversaire tire de son armure."
+  },
+  {
+    "id": "l5r-4e-core-equipment-manrikikusari",
+    "slug": "manrikikusari",
+    "name": "Manrikikusari",
+    "category": "WEAPON",
+    "description": "Cette arme peu coûteuse se compose d’une chaîne lestée aux deux extrémités. Les poids sont traditionnellement de petits ou moyens cylindres. Sur les terres du Crabe, les gros poids sphériques ont récemment gagné en popularité.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 200,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "KOKU"
+    },
+    "priceText": "3 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "manrikikusari",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "chain-weapons",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 1,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-dai-tsuchi",
+    "slug": "dai-tsuchi",
+    "name": "Dai Tsuchi",
+    "category": "WEAPON",
+    "description": "Cet imposant marteau de guerre à deux mains est très apprécié dans le Clan du Crabe. Le dai tsuchi est l’une des armes les plus efficaces dont disposent les samurai de Rokugan face aux grandes créatures cuirassées de l’Outremonde qui menacent parfois l’Empire. Entre des mains expertes, il concentre toute la puissance du coup sur une très petite surface et brise sans grand mal les armures ou la peau épaisse des démons.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 201,
+    "price": {
+      "type": "FIXED",
+      "amount": 15,
+      "currency": "KOKU"
+    },
+    "priceText": "15 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "dai-tsuchi",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "heavy-weapons",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 5,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    },
+    "groupRules": "La catégorie des armes lourdes rassemble diverses armes qui se distinguent surtout par leur taille et par l’importance des dégâts qu’elles peuvent infliger. Il faut les manier à deux mains pour en tirer pleinement parti.",
+    "groupSourcePageStart": 200
+  },
+  {
+    "id": "l5r-4e-core-equipment-masakari",
+    "slug": "masakari",
+    "name": "Masakari",
+    "category": "WEAPON",
+    "description": "Le masakari est en réalité une hache à une main, dérivée des haches des forestiers et des bûcherons de tout l’Empire. Il est nettement plus petit que les autres armes lourdes, mais se manie de façon très semblable, d’où sa place dans cette catégorie.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 201,
+    "price": {
+      "type": "FIXED",
+      "amount": 8,
+      "currency": "KOKU"
+    },
+    "priceText": "8 koku",
+    "rules": {
+      "size": "MEDIUM",
+      "keywords": [],
+      "emphasisSlug": "masakari",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "heavy-weapons",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 2,
+            "kept": 3,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    },
+    "groupRules": "La catégorie des armes lourdes rassemble diverses armes qui se distinguent surtout par leur taille et par l’importance des dégâts qu’elles peuvent infliger. Il faut les manier à deux mains pour en tirer pleinement parti.",
+    "groupSourcePageStart": 200,
+    "sourceNote": "Les armes lourdes exigent deux mains pour être maniées efficacement (p. 200), mais le masakari est décrit comme une hache à une main (p. 201). Aucune exception mécanique n’est précisée."
+  },
+  {
+    "id": "l5r-4e-core-equipment-ono",
+    "slug": "ono",
+    "name": "Ono",
+    "category": "WEAPON",
+    "description": "L’ono est une grande hache à deux mains qui permet d’abattre un arbre ou de trancher un membre avec la même facilité. La puissance que concentre son mince tranchant lors d’un coup porté de haut en bas en fait peut-être l’arme individuelle la plus dévastatrice entre les mains d’un guerrier aguerri.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 201,
+    "price": {
+      "type": "FIXED",
+      "amount": 20,
+      "currency": "KOKU"
+    },
+    "priceText": "20 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "ono",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "heavy-weapons",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 0,
+            "kept": 4,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    },
+    "groupRules": "La catégorie des armes lourdes rassemble diverses armes qui se distinguent surtout par leur taille et par l’importance des dégâts qu’elles peuvent infliger. Il faut les manier à deux mains pour en tirer pleinement parti.",
+    "groupSourcePageStart": 200
+  },
+  {
+    "id": "l5r-4e-core-equipment-tetsubo",
+    "slug": "tetsubo",
+    "name": "Tetsubo",
+    "category": "WEAPON",
+    "description": "Arme de prédilection de nombreux héros du Clan du Crabe, notamment durant la guerre des Clans, le tetsubo est devenu un véritable symbole pour bien des jeunes qui aspirent à rejoindre les rangs des guerriers Hida. Il s’agit d’une massue de métal garnie sur toute sa longueur de clous d’acier ou, plus rarement, de jade. Cette arme de conception simple n’a pas son pareil pour briser les armures et autres protections rigides.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 201,
+    "price": {
+      "type": "FIXED",
+      "amount": 20,
+      "currency": "KOKU"
+    },
+    "priceText": "20 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "tetsubo",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "heavy-weapons",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 3,
+            "kept": 3,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    },
+    "groupRules": "La catégorie des armes lourdes rassemble diverses armes qui se distinguent surtout par leur taille et par l’importance des dégâts qu’elles peuvent infliger. Il faut les manier à deux mains pour en tirer pleinement parti.",
+    "groupSourcePageStart": 200
+  },
+  {
+    "id": "l5r-4e-core-equipment-aiguchi",
+    "slug": "aiguchi",
+    "name": "Aiguchi",
+    "category": "WEAPON",
+    "description": "L’aiguchi et le tanto sont deux couteaux très simples qui ne diffèrent guère que par la garde, présente sur l’aiguchi et absente du tanto. De nombreux samurai portent un tanto pour leur toilette.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 201,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "KOKU"
+    },
+    "priceText": "1 koku",
+    "rules": {
+      "size": "SMALL",
+      "keywords": [],
+      "emphasisSlug": "aiguchi",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "knives",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 1,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        },
+        {
+          "type": "THROWN",
+          "skillSlug": "athletics",
+          "attributes": ["STRENGTH"],
+          "rangeFeet": 20,
+          "damage": {
+            "rolled": 1,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    },
+    "groupRules": "Les couteaux sont de petites lames faciles à dissimuler. Les individus sans honneur les apprécient, car ils peuvent les introduire en cachette dans des lieux où les armes sont interdites. Les gens plus honorables en gardent volontiers un à portée de main pour les tâches quotidiennes qui déshonoreraient un katana ou un wakizashi. On peut lancer un couteau jusqu’à vingt pieds.",
+    "groupSourcePageStart": 201
+  },
+  {
+    "id": "l5r-4e-core-equipment-tanto",
+    "slug": "tanto",
+    "name": "Tanto",
+    "category": "WEAPON",
+    "description": "L’aiguchi et le tanto sont deux couteaux très simples qui ne diffèrent guère que par la garde, présente sur l’aiguchi et absente du tanto. De nombreux samurai portent un tanto pour leur toilette.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 201,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "KOKU"
+    },
+    "priceText": "1 koku",
+    "rules": {
+      "size": "SMALL",
+      "keywords": [],
+      "emphasisSlug": "tanto",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "knives",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 1,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        },
+        {
+          "type": "THROWN",
+          "skillSlug": "athletics",
+          "attributes": ["STRENGTH"],
+          "rangeFeet": 20,
+          "damage": {
+            "rolled": 1,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    },
+    "groupRules": "Les couteaux sont de petites lames faciles à dissimuler. Les individus sans honneur les apprécient, car ils peuvent les introduire en cachette dans des lieux où les armes sont interdites. Les gens plus honorables en gardent volontiers un à portée de main pour les tâches quotidiennes qui déshonoreraient un katana ou un wakizashi. On peut lancer un couteau jusqu’à vingt pieds.",
+    "groupSourcePageStart": 201
+  },
+  {
+    "id": "l5r-4e-core-equipment-jitte",
+    "slug": "jitte",
+    "name": "Jitte",
+    "category": "WEAPON",
+    "description": "Issus d’outils agricoles aux premiers temps de l’Empire, le jitte et le sai ont peu à peu gagné la faveur de la caste des samurai. Le jitte, en particulier, est un insigne reconnu de la fonction de magistrat. Tous deux se composent d’une tige cylindrique en acier d’environ un pied, munie d’une courte poignée et d’une pointe émoussée. À la jonction de la poignée et de la lame, le jitte porte une branche métallique et le sai en porte deux, symétriques. Les samurai ont surtout adopté ces armes parce qu’elles permettent de désarmer quelqu’un sans le blesser grièvement.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 201,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "BU"
+    },
+    "priceText": "5 bu",
+    "rules": {
+      "size": "SMALL",
+      "keywords": [],
+      "emphasisSlug": "jitte",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "knives",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 1,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        },
+        {
+          "type": "THROWN",
+          "skillSlug": "athletics",
+          "attributes": ["STRENGTH"],
+          "rangeFeet": 20,
+          "damage": {
+            "rolled": 1,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    },
+    "groupRules": "Les couteaux sont de petites lames faciles à dissimuler. Les individus sans honneur les apprécient, car ils peuvent les introduire en cachette dans des lieux où les armes sont interdites. Les gens plus honorables en gardent volontiers un à portée de main pour les tâches quotidiennes qui déshonoreraient un katana ou un wakizashi. On peut lancer un couteau jusqu’à vingt pieds.",
+    "groupSourcePageStart": 201
+  },
+  {
+    "id": "l5r-4e-core-equipment-sai",
+    "slug": "sai",
+    "name": "Sai",
+    "category": "WEAPON",
+    "description": "Issus d’outils agricoles aux premiers temps de l’Empire, le jitte et le sai ont peu à peu gagné la faveur de la caste des samurai. Le jitte, en particulier, est un insigne reconnu de la fonction de magistrat. Tous deux se composent d’une tige cylindrique en acier d’environ un pied, munie d’une courte poignée et d’une pointe émoussée. À la jonction de la poignée et de la lame, le jitte porte une branche métallique et le sai en porte deux, symétriques. Les samurai ont surtout adopté ces armes parce qu’elles permettent de désarmer quelqu’un sans le blesser grièvement.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 201,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "BU"
+    },
+    "priceText": "5 bu",
+    "rules": {
+      "size": "SMALL",
+      "keywords": [],
+      "emphasisSlug": "sai",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "knives",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 1,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        },
+        {
+          "type": "THROWN",
+          "skillSlug": "athletics",
+          "attributes": ["STRENGTH"],
+          "rangeFeet": 20,
+          "damage": {
+            "rolled": 1,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    },
+    "groupRules": "Les couteaux sont de petites lames faciles à dissimuler. Les individus sans honneur les apprécient, car ils peuvent les introduire en cachette dans des lieux où les armes sont interdites. Les gens plus honorables en gardent volontiers un à portée de main pour les tâches quotidiennes qui déshonoreraient un katana ou un wakizashi. On peut lancer un couteau jusqu’à vingt pieds.",
+    "groupSourcePageStart": 201
+  },
+  {
+    "id": "l5r-4e-core-equipment-kama",
+    "slug": "kama",
+    "name": "Kama",
+    "category": "WEAPON",
+    "description": "Le kama dérive d’une sorte de faucille. Dans l’Empire, la grande majorité des kama servent encore aux paysans pour les récoltes. Le kama est cependant devenu l’arme de prédilection de nombreux samurai de la Mante, en particulier dans la famille Yoritomo. On le considère donc généralement comme une arme, même s’il est parfaitement admis que les paysans en possèdent.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 201,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "BU"
+    },
+    "priceText": "5 bu",
+    "rules": {
+      "size": "SMALL",
+      "keywords": ["PEASANT"],
+      "emphasisSlug": "kama",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "knives",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 0,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        },
+        {
+          "type": "THROWN",
+          "skillSlug": "athletics",
+          "attributes": ["STRENGTH"],
+          "rangeFeet": 20,
+          "damage": {
+            "rolled": 0,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    },
+    "groupRules": "Les couteaux sont de petites lames faciles à dissimuler. Les individus sans honneur les apprécient, car ils peuvent les introduire en cachette dans des lieux où les armes sont interdites. Les gens plus honorables en gardent volontiers un à portée de main pour les tâches quotidiennes qui déshonoreraient un katana ou un wakizashi. On peut lancer un couteau jusqu’à vingt pieds.",
+    "groupSourcePageStart": 201
+  },
+  {
+    "id": "l5r-4e-core-equipment-blowgun",
+    "slug": "blowgun",
+    "name": "Sarbacane",
+    "category": "WEAPON",
+    "description": "Les ninja apprécient la sarbacane pour son faible coût et sa simplicité d’emploi. Hors du combat, elle permet aussi de respirer sous l’eau, une situation plus fréquente qu’on ne le croirait pour un ninja. On introduit de petites fléchettes dans le tube, puis on souffle avec force pour les propulser vers la cible. Les fléchettes n’infligent presque aucun dégât, mais on les enduit généralement de poison, ce qui fait tout l’intérêt de cette arme. La portée efficace d’une sarbacane est de cinquante pieds.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 201,
+    "price": {
+      "type": "FIXED",
+      "amount": 8,
+      "currency": "ZENI"
+    },
+    "priceText": "8 zeni",
+    "rules": {
+      "size": "MEDIUM",
+      "keywords": [],
+      "emphasisSlug": "blowgun",
+      "attacks": [
+        {
+          "type": "RANGED",
+          "skillSlug": "ninjutsu",
+          "attributes": ["AGILITY", "REFLEXES"],
+          "rangeFeet": 50,
+          "damage": {
+            "fixedWounds": 1
+          },
+          "damageByRank": [
+            {
+              "rank": 3,
+              "damage": {
+                "rolled": 1,
+                "kept": 1
+              }
+            },
+            {
+              "rank": 7,
+              "damage": {
+                "rolled": 2,
+                "kept": 1
+              }
+            }
+          ],
+          "armorBonusMultiplier": 3,
+          "reloadAction": "FREE"
+        }
+      ]
+    },
+    "sourcePageEnd": 202,
+    "specialRules": "Triplez le bonus au ND d’armure que l’adversaire tire de son armure. Grâce au bonus de dégâts de la compétence de ninjutsu, la sarbacane inflige 1k1 de dégâts au rang 3 et 2k1 au rang 7. Recharger une sarbacane est une action gratuite.",
+    "groupRules": "Jamais un samurai honorable ne songerait à se servir d’une arme aussi répugnante que celles des ninja. Ces ignobles instruments sont l’apanage de lâches sans honneur, dépourvus du courage et du talent nécessaires pour affronter leurs ennemis l’épée à la main. Ces armes offrent pourtant des avantages indéniables, qui tiennent d’ailleurs bien davantage à un entraînement poussé qu’aux armes elles-mêmes. L’emploi d’une arme de ninjutsu, comme celui d’une arme portant le mot-clé Paysan, relève d’une compétence dégradante.",
+    "groupSourcePageStart": 201,
+    "sourceNote": "Pour comparer les dégâts de la sarbacane (p. 202) aux capacités de maîtrise générales du ninjutsu (p. 142), reprendre la progression propre à l’arme telle qu’elle est imprimée. Les dégâts sont exprimés différemment dans les deux passages. Le livre ne précise pas qu’il faut cumuler les deux progressions."
+  },
+  {
+    "id": "l5r-4e-core-equipment-shuriken",
+    "slug": "shuriken",
+    "name": "Shuriken",
+    "category": "WEAPON",
+    "description": "Le shuriken est peut-être l’instrument le plus emblématique des ninja. Il trahit aussitôt la profession de celui qui le porte. Il s’agit d’un petit disque métallique aux bords tranchants ou hérissé de pointes plates qui rayonnent depuis son centre. Les shuriken coûtent peu, se dissimulent ou se camouflent aisément et se fabriquent sans peine en grand nombre. On peut donc les abandonner après usage. Il est possible, et même courant, de les enduire de poison. En raison de leur petite taille, les shuriken employés à distance n’ajoutent pas la Force du lanceur à leur VD et leurs dés de dégâts n’explosent pas.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 202,
+    "price": {
+      "type": "FIXED",
+      "amount": 2,
+      "currency": "BU"
+    },
+    "priceText": "2 bu",
+    "rules": {
+      "size": "SMALL",
+      "keywords": [],
+      "emphasisSlug": "shuriken",
+      "attacks": [
+        {
+          "type": "THROWN",
+          "skillSlug": "ninjutsu",
+          "attributes": ["AGILITY", "REFLEXES"],
+          "rangeFeet": 25,
+          "damage": {
+            "rolled": 1,
+            "kept": 1
+          },
+          "explodeTens": false
+        }
+      ]
+    },
+    "specialRules": "On peut lancer un shuriken jusqu’à vingt-cinq pieds.",
+    "groupRules": "Jamais un samurai honorable ne songerait à se servir d’une arme aussi répugnante que celles des ninja. Ces ignobles instruments sont l’apanage de lâches sans honneur, dépourvus du courage et du talent nécessaires pour affronter leurs ennemis l’épée à la main. Ces armes offrent pourtant des avantages indéniables, qui tiennent d’ailleurs bien davantage à un entraînement poussé qu’aux armes elles-mêmes. L’emploi d’une arme de ninjutsu, comme celui d’une arme portant le mot-clé Paysan, relève d’une compétence dégradante.",
+    "groupSourcePageStart": 201
+  },
+  {
+    "id": "l5r-4e-core-equipment-tsubute",
+    "slug": "tsubute",
+    "name": "Tsubute",
+    "category": "WEAPON",
+    "description": "À bien des égards, les tsubute sont tout le contraire des shuriken. Ce sont de petites pierres émoussées, taillées en disques pour servir de projectiles. Un ninja rompu à leur maniement peut aisément les remplacer s’il n’en a pas sous la main. N’importe quelle pierre ronde fait l’affaire. Les tsubute ont peu de valeur offensive et servent surtout à distraire ou à harceler l’adversaire. En raison de leur petite taille, les tsubute employés à distance n’ajoutent pas la Force du lanceur à leur VD et leurs dés de dégâts n’explosent pas.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 202,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "1 bu",
+    "rules": {
+      "size": "SMALL",
+      "keywords": [],
+      "emphasisSlug": "tsubute",
+      "attacks": [
+        {
+          "type": "THROWN",
+          "skillSlug": "ninjutsu",
+          "attributes": ["AGILITY", "REFLEXES"],
+          "rangeFeet": 30,
+          "damage": {
+            "rolled": 1,
+            "kept": 1
+          },
+          "explodeTens": false
+        }
+      ]
+    },
+    "specialRules": "On peut lancer un tsubute jusqu’à trente pieds.",
+    "groupRules": "Jamais un samurai honorable ne songerait à se servir d’une arme aussi répugnante que celles des ninja. Ces ignobles instruments sont l’apanage de lâches sans honneur, dépourvus du courage et du talent nécessaires pour affronter leurs ennemis l’épée à la main. Ces armes offrent pourtant des avantages indéniables, qui tiennent d’ailleurs bien davantage à un entraînement poussé qu’aux armes elles-mêmes. L’emploi d’une arme de ninjutsu, comme celui d’une arme portant le mot-clé Paysan, relève d’une compétence dégradante.",
+    "groupSourcePageStart": 201
+  },
+  {
+    "id": "l5r-4e-core-equipment-bisento",
+    "slug": "bisento",
+    "name": "Bisento",
+    "category": "WEAPON",
+    "description": "Le bisento se compose d’une hampe en bois surmontée d’une lourde lame d’épée. Plus lourde que celle d’un katana ou d’un nagamaki, cette lame déséquilibre dangereusement l’arme entre des mains inexpérimentées. Le bisento est prisé de certaines sectes de sohei, les moines guerriers, mais reste rare en dehors de leurs rangs.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 202,
+    "price": {
+      "type": "FIXED",
+      "amount": 12,
+      "currency": "KOKU"
+    },
+    "priceText": "12 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "bisento",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "polearms",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 3,
+            "kept": 3,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-nagamaki",
+    "slug": "nagamaki",
+    "name": "Nagamaki",
+    "category": "WEAPON",
+    "description": "Le nagamaki se compose d’une lame d’épée, de facture moins soignée que celle d’un katana, fixée à une courte hampe de bois. Conçu comme une arme plus légère à manier d’une main, il allie les qualités de l’épée à l’effet de levier d’une arme à hampe.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 202,
+    "price": {
+      "type": "FIXED",
+      "amount": 8,
+      "currency": "KOKU"
+    },
+    "priceText": "8 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "nagamaki",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "polearms",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 2,
+            "kept": 3,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-naginata",
+    "slug": "naginata",
+    "name": "Naginata",
+    "category": "WEAPON",
+    "description": "La naginata est la plus respectée des armes à hampe de Rokugan. Les samurai-ko et les guerriers du Clan du Phénix l’apprécient particulièrement. Comme le bisento, elle se compose d’une lame d’épée fixée à l’extrémité d’une hampe de lance. Elle est plus légère que le bisento et plus longue que le nagamaki.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 202,
+    "price": {
+      "type": "FIXED",
+      "amount": 10,
+      "currency": "KOKU"
+    },
+    "priceText": "10 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": ["SAMURAI"],
+      "emphasisSlug": "naginata",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "polearms",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 3,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-sasumata",
+    "slug": "sasumata",
+    "name": "Sasumata",
+    "category": "WEAPON",
+    "description": "Le sasumata doit son surnom d’« attrape-homme » à sa vocation première, qui était de maîtriser quelqu’un sans le blesser grièvement. Sa hampe de bois de quatre pieds se termine par une lame en croissant garnie de barbelures. Elle permet de plaquer l’adversaire au sol ou contre un mur sans le blesser, à condition qu’il ne se débatte pas. Les magistrats et leurs adjoints s’en servent pour maîtriser les samurai ivres ou turbulents.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 202,
+    "price": {
+      "type": "FIXED",
+      "amount": 6,
+      "currency": "KOKU"
+    },
+    "priceText": "6 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "sasumata",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "polearms",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 0,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ],
+      "canInitiateAndMaintainGrapple": true
+    },
+    "specialRules": "Le sasumata permet d’engager et de maintenir une lutte."
+  },
+  {
+    "id": "l5r-4e-core-equipment-sodegarami",
+    "slug": "sodegarami",
+    "name": "Sodegarami",
+    "category": "WEAPON",
+    "description": "Là où le sasumata immobilise sa cible en la plaquant contre une surface, le sodegarami l’entrave en s’accrochant à ses vêtements. Sa hampe en bois de quatre pieds porte une tête de métal en T couverte de crochets et de barbelures, qui permet de saisir facilement les vêtements de l’adversaire et de le retenir.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 203,
+    "price": {
+      "type": "FIXED",
+      "amount": 6,
+      "currency": "KOKU"
+    },
+    "priceText": "6 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "sodegarami",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "polearms",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 1,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ],
+      "canInitiateAndMaintainGrapple": true
+    },
+    "specialRules": "Le sodegarami permet d’engager et de maintenir une lutte."
+  },
+  {
+    "id": "l5r-4e-core-equipment-kumade",
+    "slug": "kumade",
+    "name": "Kumade",
+    "category": "WEAPON",
+    "description": "Même le Clan de la Mante n’a jamais vraiment adopté le kumade comme arme. C’est en fait un râteau dont le manche en bois porte une pointe de métal acérée à un bout et une série de crochets métalliques à l’autre. Les crochets servent à arracher les souches ou les mauvaises herbes. Avec la pointe semblable à celle d’une lance, on pousse ou on pique les objets qui gênent le passage pour les écarter et les ramasser plus tard. C’est surtout à cause de sa fragilité que la famille Yoritomo n’a pas adopté le kumade comme arme.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 203,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "BU"
+    },
+    "priceText": "3 bu",
+    "rules": {
+      "size": "LARGE",
+      "keywords": ["PEASANT"],
+      "emphasisSlug": "kumade",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "spears",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 1,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ],
+      "breaksAboveWoundsPerAttack": 25
+    },
+    "specialRules": "Si le kumade inflige plus de 25 Blessures en une seule attaque, il se brise."
+  },
+  {
+    "id": "l5r-4e-core-equipment-mai-chong",
+    "slug": "mai-chong",
+    "name": "Mai Chong",
+    "category": "WEAPON",
+    "description": "Le mai chong est une arme singulière que les samurai du Clan du Sanglier ont mise au point au cœur des monts du Crépuscule et dont ils ont presque l’exclusivité. Quelques voyageurs de passage sur leurs terres l’ont adoptée et en ont transmis le maniement à leurs enfants ou à leurs élèves. Il arrive donc qu’on rencontre un samurai armé d’un mai chong hors de la province du Sanglier, mais c’est extrêmement rare. La hampe de bois de huit pieds porte un fer d’un pied à trois pointes, l’une dirigée vers l’avant et les deux autres à angle droit de la première. Deux ergots métalliques saillent également de part et d’autre de la pointe avant, permettant de frapper de taille comme d’estoc.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 203,
+    "price": {
+      "type": "FIXED",
+      "amount": 20,
+      "currency": "KOKU"
+    },
+    "priceText": "20 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "mai-chong",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "spears",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 0,
+            "kept": 3,
+            "addAttribute": "STRENGTH"
+          }
+        },
+        {
+          "type": "THROWN",
+          "skillSlug": "spears",
+          "attributes": ["AGILITY"],
+          "rangeFeet": 25,
+          "damage": {
+            "rolled": 0,
+            "kept": 3,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    },
+    "specialRules": "On peut lancer le mai chong avec précision jusqu’à 25 pieds."
+  },
+  {
+    "id": "l5r-4e-core-equipment-lance",
+    "slug": "lance",
+    "name": "Lance",
+    "category": "WEAPON",
+    "description": "Empruntée aux cultures gaijin, la lance ne se rencontre pratiquement que chez les samurai de la Licorne ou du Bœuf. Elle s’emploie exclusivement à cheval. Le cavalier la cale sous son épaule, pointe vers l’avant, puis lance sa monture au galop et dirige la pointe acérée de la longue hampe en bois vers sa cible. Les effets peuvent être dévastateurs, bien que la plupart des lances se brisent à l’impact. En dehors de la charge, la lance est pratiquement inutile au combat.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 203,
+    "price": {
+      "type": "FIXED",
+      "amount": 20,
+      "currency": "KOKU"
+    },
+    "priceText": "20 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "lance",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "spears",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 1,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          },
+          "mountedAfterMoveDamage": {
+            "rolled": 3,
+            "kept": 4,
+            "addAttribute": "STRENGTH"
+          },
+          "attackTnIncreaseWithoutMove": {
+            "mounted": 5,
+            "onFoot": 10
+          }
+        }
+      ],
+      "breaksAboveWoundsPerAttack": 30
+    },
+    "specialRules": "La VD indiquée ne s’applique qu’à une attaque portée à cheval immédiatement après une action de mouvement. Dans tous les autres cas, la VD est de 1k2. En mêlée, sans action de mouvement, la lance augmente le ND de tous les jets d’attaque de +5 à cheval et de +10 à pied. Elle se brise si elle inflige plus de 30 Blessures en une seule attaque.",
+    "sourceNote": "La description réserve son usage au combat à cheval, mais les règles spéciales prévoient aussi une pénalité d’attaque à pied (p. 203). Les deux indications sont conservées."
+  },
+  {
+    "id": "l5r-4e-core-equipment-nage-yari",
+    "slug": "nage-yari",
+    "name": "Nage-yari",
+    "category": "WEAPON",
+    "description": "Le nage-yari est une sorte de javelot, plus court et légèrement plus lourd que le yari. Long d’environ 3 à 4 pieds et muni d’une pointe métallique, il est efficace en mêlée et peut se lancer à courte distance.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 203,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "KOKU"
+    },
+    "priceText": "3 koku",
+    "rules": {
+      "size": "MEDIUM",
+      "keywords": [],
+      "emphasisSlug": "nage-yari",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "spears",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 1,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        },
+        {
+          "type": "THROWN",
+          "skillSlug": "spears",
+          "attributes": ["AGILITY"],
+          "rangeFeet": 50,
+          "damage": {
+            "rolled": 1,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    },
+    "specialRules": "On peut lancer le nage-yari avec précision jusqu’à 50 pieds."
+  },
+  {
+    "id": "l5r-4e-core-equipment-yari",
+    "slug": "yari",
+    "name": "Yari",
+    "category": "WEAPON",
+    "description": "Le yari est une lance ordinaire de six à huit pieds. On le manie à deux mains à pied et à une main à cheval. Il équipe généralement les légions d’ashigaru et les troupes chargées de contrer la cavalerie. Comme le nage-yari, on peut le lancer à courte distance avec une précision limitée.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 203,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "KOKU"
+    },
+    "priceText": "5 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "yari",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "spears",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 2,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        },
+        {
+          "type": "THROWN",
+          "skillSlug": "spears",
+          "attributes": ["AGILITY"],
+          "rangeFeet": 30,
+          "damage": {
+            "rolled": 1,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    },
+    "specialRules": "On peut lancer le yari jusqu’à 30 pieds. Sa VD est alors de 1k2."
+  },
+  {
+    "id": "l5r-4e-core-equipment-bo",
+    "slug": "bo",
+    "name": "Bo",
+    "category": "WEAPON",
+    "description": "Arme la plus simple et la plus répandue de l’Empire, le bo est un bâton de bois de 5 à 6 pieds. Les voyageurs et les moines s’en servent comme bâton de marche. Les plus hardis en font aussi une arme. Comme la plupart des bâtons, le bo est presque impuissant face aux armures.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 204,
+    "price": {
+      "type": "FIXED",
+      "amount": 2,
+      "currency": "BU"
+    },
+    "priceText": "2 bu",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "bo",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "staves",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 1,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ],
+      "armorBonusMultiplier": 2
+    },
+    "groupRules": "Les bâtons sont faciles à fabriquer et à manier. Les paysans les apprécient parce qu’on ne les considère généralement pas comme des armes, mais aussi parce que les moines de la Confrérie de Shinsei, qu’ils vénèrent et admirent, les affectionnent. Légers et contondants, les bâtons sont particulièrement inefficaces contre la plupart des adversaires en armure. Lors d’une attaque avec un ou plusieurs bâtons, doublez le bonus au ND d’armure que l’adversaire tire de son armure.",
+    "groupSourcePageStart": 203
+  },
+  {
+    "id": "l5r-4e-core-equipment-jo",
+    "slug": "jo",
+    "name": "Jo",
+    "category": "WEAPON",
+    "description": "Le jo est en quelque sorte un demi-bo, un bâton court d’environ 3 pieds. On manie souvent les jo par paire pour asséner une succession rapide de coups étourdissants.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 204,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "1 bu",
+    "rules": {
+      "size": "MEDIUM",
+      "keywords": [],
+      "emphasisSlug": "jo",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "staves",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 0,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ],
+      "armorBonusMultiplier": 2
+    },
+    "groupRules": "Les bâtons sont faciles à fabriquer et à manier. Les paysans les apprécient parce qu’on ne les considère généralement pas comme des armes, mais aussi parce que les moines de la Confrérie de Shinsei, qu’ils vénèrent et admirent, les affectionnent. Légers et contondants, les bâtons sont particulièrement inefficaces contre la plupart des adversaires en armure. Lors d’une attaque avec un ou plusieurs bâtons, doublez le bonus au ND d’armure que l’adversaire tire de son armure.",
+    "groupSourcePageStart": 203
+  },
+  {
+    "id": "l5r-4e-core-equipment-machi-kanshisha",
+    "slug": "machi-kanshisha",
+    "name": "Machi-kanshisha",
+    "category": "WEAPON",
+    "description": "Cette arme des plus insolites est, à peu de chose près, une pipe métallique. Sa taille et sa forme en font une arme efficace. Ce tube de métal creux d’environ trois pieds permet aussi bien de fumer que d’étourdir un adversaire d’un coup sec à la tête. La pipe machi-kanshisha se rencontre presque exclusivement entre les mains des membres de la famille Kaeru, qui gouverne la cité de la Grenouille Riche.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 204,
+    "price": {
+      "type": "FIXED",
+      "amount": 20,
+      "currency": "KOKU"
+    },
+    "priceText": "20 koku",
+    "rules": {
+      "size": "MEDIUM",
+      "keywords": [],
+      "emphasisSlug": "machi-kanshisha",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "staves",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 0,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ],
+      "armorBonusMultiplier": 2
+    },
+    "groupRules": "Les bâtons sont faciles à fabriquer et à manier. Les paysans les apprécient parce qu’on ne les considère généralement pas comme des armes, mais aussi parce que les moines de la Confrérie de Shinsei, qu’ils vénèrent et admirent, les affectionnent. Légers et contondants, les bâtons sont particulièrement inefficaces contre la plupart des adversaires en armure. Lors d’une attaque avec un ou plusieurs bâtons, doublez le bonus au ND d’armure que l’adversaire tire de son armure.",
+    "groupSourcePageStart": 203
+  },
+  {
+    "id": "l5r-4e-core-equipment-nunchaku",
+    "slug": "nunchaku",
+    "name": "Nunchaku",
+    "category": "WEAPON",
+    "description": "Dérivé d’un fléau à battre le grain, le nunchaku est simple à fabriquer et étonnamment efficace. Il se compose de deux poignées de bois d’un pied chacune, reliées par une chaîne d’un pied. C’est une arme bien médiocre entre des mains inexpérimentées. En revanche, un combattant qui la maîtrise offre un spectacle magnifique tout en faisant pleuvoir les coups sur son adversaire.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 204,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "BU"
+    },
+    "priceText": "3 bu",
+    "rules": {
+      "size": "SMALL",
+      "keywords": ["PEASANT"],
+      "emphasisSlug": "nunchaku",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "staves",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 1,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ],
+      "armorBonusMultiplier": 2
+    },
+    "groupRules": "Les bâtons sont faciles à fabriquer et à manier. Les paysans les apprécient parce qu’on ne les considère généralement pas comme des armes, mais aussi parce que les moines de la Confrérie de Shinsei, qu’ils vénèrent et admirent, les affectionnent. Légers et contondants, les bâtons sont particulièrement inefficaces contre la plupart des adversaires en armure. Lors d’une attaque avec un ou plusieurs bâtons, doublez le bonus au ND d’armure que l’adversaire tire de son armure.",
+    "groupSourcePageStart": 203
+  },
+  {
+    "id": "l5r-4e-core-equipment-sang-kauw",
+    "slug": "sang-kauw",
+    "name": "Sang Kauw",
+    "category": "WEAPON",
+    "description": "Lame en croissant et bouclier. Le sang kauw est une arme singulière que seuls manient les adeptes de styles de combat exotiques. Il se compose d’une hampe en bois de trois à quatre pieds munie d’une pointe métallique à chaque extrémité. Dans la première variante, une lame en croissant fixée au milieu de la hampe permet de repousser les assaillants. La seconde porte un bouclier de métal qui renforce la protection du porteur.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 204,
+    "price": {
+      "type": "FIXED",
+      "amount": 10,
+      "currency": "KOKU"
+    },
+    "priceText": "10 koku",
+    "rules": {
+      "size": "MEDIUM",
+      "keywords": [],
+      "emphasisSlug": "sang-kauw",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "staves",
+          "attributes": ["AGILITY"],
+          "variant": "CRESCENT_BLADE",
+          "damage": {
+            "rolled": 1,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        },
+        {
+          "type": "MELEE",
+          "skillSlug": "staves",
+          "attributes": ["AGILITY"],
+          "variant": "SHIELD",
+          "damage": {
+            "rolled": 2,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ],
+      "armorBonusMultiplier": 2
+    },
+    "groupRules": "Les bâtons sont faciles à fabriquer et à manier. Les paysans les apprécient parce qu’on ne les considère généralement pas comme des armes, mais aussi parce que les moines de la Confrérie de Shinsei, qu’ils vénèrent et admirent, les affectionnent. Légers et contondants, les bâtons sont particulièrement inefficaces contre la plupart des adversaires en armure. Lors d’une attaque avec un ou plusieurs bâtons, doublez le bonus au ND d’armure que l’adversaire tire de son armure.",
+    "groupSourcePageStart": 203
+  },
+  {
+    "id": "l5r-4e-core-equipment-tonfa",
+    "slug": "tonfa",
+    "name": "Tonfa",
+    "category": "WEAPON",
+    "description": "Le tonfa était à l’origine la poignée d’une meule. Il se compose d’un bâton de bois à peu près aussi long qu’un avant-bras, muni d’une poignée latérale qui permet de le tenir le long de l’avant-bras. Il offre ainsi une défense efficace, mais on peut aussi le faire pivoter pour frapper.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 204,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "BU"
+    },
+    "priceText": "5 bu",
+    "rules": {
+      "size": "MEDIUM",
+      "keywords": ["PEASANT"],
+      "emphasisSlug": "tonfa",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "staves",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 0,
+            "kept": 3,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ],
+      "armorBonusMultiplier": 2
+    },
+    "groupRules": "Les bâtons sont faciles à fabriquer et à manier. Les paysans les apprécient parce qu’on ne les considère généralement pas comme des armes, mais aussi parce que les moines de la Confrérie de Shinsei, qu’ils vénèrent et admirent, les affectionnent. Légers et contondants, les bâtons sont particulièrement inefficaces contre la plupart des adversaires en armure. Lors d’une attaque avec un ou plusieurs bâtons, doublez le bonus au ND d’armure que l’adversaire tire de son armure.",
+    "groupSourcePageStart": 203
+  },
+  {
+    "id": "l5r-4e-core-equipment-katana",
+    "slug": "katana",
+    "name": "Katana",
+    "category": "WEAPON",
+    "description": "Le katana est l’arme par excellence de la caste des samurai. Il représente l’âme de celui qui le porte. Si seuls les bushi et ceux qui ont appris à le manier le portent généralement en permanence, tout samurai en possède en principe un, quitte à le laisser chez lui. Les courtisans et les shugenja ne portent habituellement pas de katana, car ils laisseraient ainsi entendre qu’ils savent le manier et l’on attendrait alors d’eux qu’ils se défendent seuls. Le katana reste le plus souvent dans la famille et se transmet de génération en génération. L’aîné de chaque génération reçoit la lame de son grand-père. Un samurai qui sert bien son seigneur peut toutefois posséder plusieurs katana. À la lame de son grand-père peuvent s’ajouter une lame reçue en récompense de sa bravoure, une autre remise lors de sa nomination au poste de magistrat impérial, et ainsi de suite.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 204,
+    "price": {
+      "type": "NOT_NORMALLY_SOLD"
+    },
+    "priceText": "en raison de la valeur symbolique du katana et de la difficulté à produire l’acier replié qui compose sa lame, on ne le trouve généralement pas à la vente.",
+    "rules": {
+      "size": "MEDIUM",
+      "keywords": ["SAMURAI"],
+      "emphasisSlug": "katana",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "kenjutsu",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 3,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ],
+      "voidDamageBonus": {
+        "cost": 1,
+        "maximumUsesPerRoll": 1,
+        "rolled": 1,
+        "kept": 1
+      }
+    },
+    "specialRules": "Un personnage peut dépenser un point de Vide pour ajouter 1k1 à un jet de dégâts effectué avec un katana. En temps normal, les points de Vide ne permettent pas d’améliorer les jets de dégâts. Le personnage ne peut dépenser qu’un seul point de Vide de cette manière, même si une capacité lui permet d’en dépenser plusieurs par round."
+  },
+  {
+    "id": "l5r-4e-core-equipment-ninja-to",
+    "slug": "ninja-to",
+    "name": "Ninja-to",
+    "category": "WEAPON",
+    "description": "Aussi méprisé que le katana est révéré, le ninja-to est l’arme de prédilection des ninja. Outre le combat, ceux-ci réservent souvent à leur lame des usages insolites, comme l’escalade. Contrairement aux autres épées, les ninja-to sont de facture grossière, disgracieux et fragiles. Un ninja qui perd son arme peut aisément la remplacer à peu de frais.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 204,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "KOKU"
+    },
+    "priceText": "5 koku",
+    "rules": {
+      "size": "MEDIUM",
+      "keywords": ["NINJA"],
+      "emphasisSlug": "ninja-to",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "kenjutsu",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 2,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ],
+      "breaksAboveWoundsPerAttack": 40,
+      "concealmentSize": "SMALL"
+    },
+    "sourcePageEnd": 205,
+    "specialRules": "Le ninja-to est une arme moyenne, mais il compte comme une petite arme lorsqu’il s’agit de le dissimuler. S’il inflige plus de 40 Blessures en une seule attaque, sa lame se brise."
+  },
+  {
+    "id": "l5r-4e-core-equipment-no-dachi",
+    "slug": "no-dachi",
+    "name": "No-dachi",
+    "category": "WEAPON",
+    "description": "Le no-dachi est peut-être la plus grande arme d’usage courant chez les samurai. Il ressemble au katana à presque tous les égards, si ce n’est qu’il mesure de 5 à 7 pieds. Il a surtout été conçu pour combattre la cavalerie, rôle dans lequel il excelle. Les bushi téméraires ou très entraînés s’en servent aussi en mêlée. Cet usage est difficile à maîtriser, mais d’une grande efficacité.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 30,
+      "currency": "KOKU"
+    },
+    "priceText": "30 koku",
+    "rules": {
+      "size": "LARGE",
+      "keywords": [],
+      "emphasisSlug": "no-dachi",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "kenjutsu",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 3,
+            "kept": 3,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-parangu",
+    "slug": "parangu",
+    "name": "Parangu",
+    "category": "WEAPON",
+    "description": "Le parangu est une sorte de machette à fine lame d’acier non replié. On s’en sert à grands coups pour défricher un terrain ou se frayer un chemin dans la végétation sauvage. À bord des navires de la Mante, on apprécie de pouvoir couper cordages et étoffes sans risquer d’abîmer son katana. Les parangu sont généralement fabriqués avec des chutes de métal et risquent fort de se briser au combat contre une véritable lame.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 10,
+      "currency": "BU"
+    },
+    "priceText": "10 bu",
+    "rules": {
+      "size": "MEDIUM",
+      "keywords": ["PEASANT"],
+      "emphasisSlug": "parangu",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "kenjutsu",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 2,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ],
+      "breaksAboveWoundsPerAttack": 30
+    },
+    "specialRules": "Si le parangu inflige plus de 30 Blessures en une seule attaque, sa lame se brise."
+  },
+  {
+    "id": "l5r-4e-core-equipment-scimitar",
+    "slug": "scimitar",
+    "name": "Cimeterre",
+    "category": "WEAPON",
+    "description": "Lame lourde et courbe originaire de contrées situées bien au-delà des frontières de l’Empire d’Émeraude, le cimeterre a été rapporté à Rokugan par le Clan de la Licorne après huit siècles d’errance à travers le monde. Rarement forgé en acier replié, il est moins durable que le katana. Seuls les samurai de la Licorne l’utilisent, principalement ceux de la famille Moto.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 20,
+      "currency": "KOKU"
+    },
+    "priceText": "20 koku",
+    "rules": {
+      "size": "MEDIUM",
+      "keywords": [],
+      "emphasisSlug": "scimitar",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "kenjutsu",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 2,
+            "kept": 3,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-wakizashi",
+    "slug": "wakizashi",
+    "name": "Wakizashi",
+    "category": "WEAPON",
+    "description": "Si le katana représente l’âme du samurai, le wakizashi incarne son honneur. Tout membre de la caste des samurai, même le plus pieux des shugenja ou le plus délicat des artisans, possède un wakizashi qui témoigne de son rang. Si ces personnes ne le portent pas toujours, elles le gardent à proximité et l’emportent systématiquement en voyage. C’est avec le wakizashi que l’on accomplit le rituel du seppuku, en raison de sa valeur symbolique pour l’honneur de son porteur.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 15,
+      "currency": "KOKU"
+    },
+    "priceText": "15 koku",
+    "rules": {
+      "size": "MEDIUM",
+      "keywords": ["SAMURAI"],
+      "emphasisSlug": "wakizashi",
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "kenjutsu",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 2,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        },
+        {
+          "type": "THROWN",
+          "skillSlug": "athletics",
+          "attributes": ["STRENGTH"],
+          "rangeFeet": 20,
+          "damage": {
+            "rolled": 2,
+            "kept": 2,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    },
+    "specialRules": "On peut lancer un wakizashi jusqu’à 20 pieds pour attaquer à distance."
+  },
+  {
+    "id": "l5r-4e-core-equipment-war-fan",
+    "slug": "war-fan",
+    "name": "Éventail de guerre (tessen)",
+    "category": "WEAPON",
+    "description": "On trouve dans tout l’Empire de nombreuses variétés d’éventails de guerre, aussi appelés tessen. La faveur dont jouit chaque modèle varie selon les Clans, mais c’est sur les terres du Lion et de la Grue que ces armes sont les plus appréciées. Certains modèles, de courtes tiges métalliques auxquelles sont fixées de petites plaques de métal circulaires ou découpées en diverses formes, ne ressemblent que de loin à des éventails.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "KOKU"
+    },
+    "priceText": "5 koku",
+    "rules": {
+      "size": "SMALL",
+      "keywords": [],
+      "attacks": [
+        {
+          "type": "MELEE",
+          "skillSlug": "war-fan",
+          "attributes": ["AGILITY"],
+          "damage": {
+            "rolled": 0,
+            "kept": 1,
+            "addAttribute": "STRENGTH"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-backpack",
+    "slug": "backpack",
+    "name": "Sac à dos",
+    "category": "MISCELLANEOUS",
+    "description": "Les sacs à dos rokugani sont montés sur une armature d’osier qui les rend assez rigides.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "ZENI"
+    },
+    "priceText": "3 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-ball-kemari",
+    "slug": "ball-kemari",
+    "name": "Balle de kemari",
+    "category": "MISCELLANEOUS",
+    "description": "Balle en cuir utilisée pour le kemari, un jeu populaire.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "ZENI"
+    },
+    "priceText": "5 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-baskets",
+    "slug": "baskets",
+    "name": "Paniers",
+    "category": "MISCELLANEOUS",
+    "description": "Récipients en osier très répandus. On les porte parfois en guise de chapeau.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "RANGE",
+      "minimum": {
+        "amount": 1,
+        "currency": "ZENI"
+      },
+      "maximum": {
+        "amount": 5,
+        "currency": "ZENI"
+      }
+    },
+    "priceText": "1 à 5 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-blacksmiths-hammer",
+    "slug": "blacksmiths-hammer",
+    "name": "Marteau de forgeron",
+    "category": "MISCELLANEOUS",
+    "description": "Indispensable aux artisans qui fabriquent armes et armures.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "BU"
+    },
+    "priceText": "3 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-blanket",
+    "slug": "blanket",
+    "name": "Couverture",
+    "category": "MISCELLANEOUS",
+    "description": "Couverture grossière adaptée aux voyages. On en superpose souvent plusieurs pour se tenir chaud.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "1 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-bottle-of-bleach-dye",
+    "slug": "bottle-of-bleach-dye",
+    "name": "Bouteille de décolorant ou de teinture",
+    "category": "MISCELLANEOUS",
+    "description": "Sert surtout à la confection de vêtements et à la coloration des cheveux.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "1 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-bottle-of-sake",
+    "slug": "bottle-of-sake",
+    "name": "Bouteille de sake",
+    "category": "MISCELLANEOUS",
+    "description": "Vin de riz très apprécié des bushi.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "1 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-bottle-of-shochu",
+    "slug": "bottle-of-shochu",
+    "name": "Bouteille de shochu",
+    "category": "MISCELLANEOUS",
+    "description": "Boisson alcoolisée distillée, très forte.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 2,
+      "currency": "BU"
+    },
+    "priceText": "2 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-bottle-empty",
+    "slug": "bottle-empty",
+    "name": "Bouteille vide",
+    "category": "MISCELLANEOUS",
+    "description": "En terre cuite ou, plus rarement, en verre importé. Sert à transporter des liquides en voyage.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "ZENI"
+    },
+    "priceText": "1 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-books-and-scrolls",
+    "slug": "books-and-scrolls",
+    "name": "Livres et parchemins",
+    "category": "MISCELLANEOUS",
+    "description": "Supports résistants pour tenir un journal ou consigner de nouvelles informations.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "RANGE",
+      "minimum": {
+        "amount": 1,
+        "currency": "BU"
+      },
+      "maximum": {
+        "amount": 10,
+        "currency": "BU"
+      }
+    },
+    "priceText": "1 à 10 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-bowyers-kit",
+    "slug": "bowyers-kit",
+    "name": "Nécessaire d’entretien d’arc",
+    "category": "MISCELLANEOUS",
+    "description": "Sert à entretenir l’arc et les flèches.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 2,
+      "currency": "BU"
+    },
+    "priceText": "2 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-brazier",
+    "slug": "brazier",
+    "name": "Brasero",
+    "category": "MISCELLANEOUS",
+    "description": "Récipient destiné à contenir des matières en combustion ou à chauffer des liquides.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "1 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-bucket",
+    "slug": "bucket",
+    "name": "Seau",
+    "category": "MISCELLANEOUS",
+    "description": "Récipient métallique muni d’une anse, surtout utilisé pour transporter de l’eau.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "ZENI"
+    },
+    "priceText": "1 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-candle",
+    "slug": "candle",
+    "name": "Chandelle",
+    "category": "MISCELLANEOUS",
+    "description": "Simple chandelle fabriquée à la main par trempage.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "1 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-chest",
+    "slug": "chest",
+    "name": "Coffre",
+    "category": "MISCELLANEOUS",
+    "description": "Coffre en bois muni d’une serrure pour mettre les objets précieux en sûreté.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "VARIANTS",
+      "options": [
+        {
+          "material": "WOOD",
+          "amount": 2,
+          "currency": "BU"
+        },
+        {
+          "material": "METAL",
+          "amount": 8,
+          "currency": "BU"
+        }
+      ]
+    },
+    "priceText": "2 bu (bois), 8 bu (métal)"
+  },
+  {
+    "id": "l5r-4e-core-equipment-chopsticks",
+    "slug": "chopsticks",
+    "name": "Baguettes",
+    "category": "MISCELLANEOUS",
+    "description": "Ustensiles pour manger.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "ZENI"
+    },
+    "priceText": "1 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-cloth-silk-bolt",
+    "slug": "cloth-silk-bolt",
+    "name": "Pièce de soie",
+    "category": "MISCELLANEOUS",
+    "description": "Sert entre autres à raccommoder les vêtements ou à envelopper des objets pour les protéger.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 2,
+      "currency": "KOKU"
+    },
+    "priceText": "2 koku"
+  },
+  {
+    "id": "l5r-4e-core-equipment-coin-purse",
+    "slug": "coin-purse",
+    "name": "Bourse",
+    "category": "MISCELLANEOUS",
+    "description": "Petit sac facile à dissimuler.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "ZENI"
+    },
+    "priceText": "3 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-daisho-stand",
+    "slug": "daisho-stand",
+    "name": "Présentoir à daisho",
+    "category": "MISCELLANEOUS",
+    "description": "Ce support pour exposer le daisho et le tanto se démonte et se transporte facilement.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "KOKU"
+    },
+    "priceText": "1 koku"
+  },
+  {
+    "id": "l5r-4e-core-equipment-dice-and-dice-cup",
+    "slug": "dice-and-dice-cup",
+    "name": "Dés et cornet",
+    "category": "MISCELLANEOUS",
+    "description": "Servent surtout aux jeux d’argent.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 205,
+    "price": {
+      "type": "FIXED",
+      "amount": 25,
+      "currency": "ZENI"
+    },
+    "priceText": "25 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-divination-kit",
+    "slug": "divination-kit",
+    "name": "Nécessaire de divination",
+    "category": "MISCELLANEOUS",
+    "description": "Ensemble de pièces ou de baguettes sculptées servant à la divination.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "1 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-finger-of-jade",
+    "slug": "finger-of-jade",
+    "name": "Doigt de jade",
+    "category": "MISCELLANEOUS",
+    "description": "Objet rare qui protège de l’Outremonde.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "KOKU"
+    },
+    "priceText": "1 koku, si l’on parvient à en trouver"
+  },
+  {
+    "id": "l5r-4e-core-equipment-fishing-kit",
+    "slug": "fishing-kit",
+    "name": "Nécessaire de pêche",
+    "category": "MISCELLANEOUS",
+    "description": "Comprend un hameçon, une ligne solide, un petit filet et un couteau pour vider le poisson.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 10,
+      "currency": "ZENI"
+    },
+    "priceText": "10 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-flint-and-steel",
+    "slug": "flint-and-steel",
+    "name": "Silex et briquet d’acier",
+    "category": "MISCELLANEOUS",
+    "description": "Permettent de produire des étincelles pour allumer un feu.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "ZENI"
+    },
+    "priceText": "1 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-furoshiki-sack",
+    "slug": "furoshiki-sack",
+    "name": "Sac furoshiki",
+    "category": "MISCELLANEOUS",
+    "description": "Sac de soie solide fermé par un cordon coulissant.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "ZENI"
+    },
+    "priceText": "1 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-games-traveling",
+    "slug": "games-traveling",
+    "name": "Jeux de voyage",
+    "category": "MISCELLANEOUS",
+    "description": "Versions miniatures du go, du shogi ou d’autres jeux.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "MINIMUM",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "à partir de 1 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-grapple-hook",
+    "slug": "grapple-hook",
+    "name": "Grappin",
+    "category": "MISCELLANEOUS",
+    "description": "Crochet de fer à fixer à une corde pour l’escalade.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "1 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-kiseru",
+    "slug": "kiseru",
+    "name": "Kiseru",
+    "category": "MISCELLANEOUS",
+    "description": "Simple pipe.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "ZENI"
+    },
+    "priceText": "3 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-kubi-bukuro",
+    "slug": "kubi-bukuro",
+    "name": "Kubi bukuro",
+    "category": "MISCELLANEOUS",
+    "description": "Sac en filet pour transporter et exhiber la tête tranchée d’un ennemi.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 2,
+      "currency": "ZENI"
+    },
+    "priceText": "2 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-lanterns",
+    "slug": "lanterns",
+    "name": "Lanternes",
+    "category": "MISCELLANEOUS",
+    "description": "Servent à la décoration et à l’éclairage.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "VARIANTS",
+      "options": [
+        {
+          "material": "PAPER",
+          "amount": 1,
+          "currency": "BU"
+        },
+        {
+          "material": "METAL",
+          "amount": 4,
+          "currency": "BU"
+        }
+      ]
+    },
+    "priceText": "1 bu (papier), 4 bu (métal)"
+  },
+  {
+    "id": "l5r-4e-core-equipment-lantern-oil",
+    "slug": "lantern-oil",
+    "name": "Huile de lanterne",
+    "category": "MISCELLANEOUS",
+    "description": "Une fiole contient assez d’huile pour deux heures d’éclairage.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "ZENI",
+      "per": {
+        "quantity": 1,
+        "unit": "FLASK"
+      }
+    },
+    "priceText": "3 zeni la fiole",
+    "rules": {
+      "hoursPerFlask": 2
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-lucky-cricket",
+    "slug": "lucky-cricket",
+    "name": "Grillon porte-bonheur",
+    "category": "MISCELLANEOUS",
+    "description": "Petit grillon en cage.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 4,
+      "currency": "BU"
+    },
+    "priceText": "4 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-medicine-kit",
+    "slug": "medicine-kit",
+    "name": "Nécessaire de médecine",
+    "category": "MISCELLANEOUS",
+    "description": "Aiguille et fil, bandages en tissu et désinfectants à base de plantes (10 utilisations).",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "MINIMUM",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "à partir de 1 bu",
+    "rules": {
+      "uses": 10
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-mirrors",
+    "slug": "mirrors",
+    "name": "Miroirs",
+    "category": "MISCELLANEOUS",
+    "description": "En verre ou en métal, polis jusqu’à briller.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "RANGE",
+      "minimum": {
+        "amount": 3,
+        "currency": "BU"
+      },
+      "maximum": {
+        "amount": 2,
+        "currency": "KOKU"
+      }
+    },
+    "priceText": "3 bu à 2 koku"
+  },
+  {
+    "id": "l5r-4e-core-equipment-mortar-pestle",
+    "slug": "mortar-pestle",
+    "name": "Mortier et pilon",
+    "category": "MISCELLANEOUS",
+    "description": "Servent à broyer et à mélanger les ingrédients.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 2,
+      "currency": "BU"
+    },
+    "priceText": "2 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-musical-instruments",
+    "slug": "musical-instruments",
+    "name": "Instruments de musique",
+    "category": "MISCELLANEOUS",
+    "description": "Les plus courants sont le samisen, le biwa, la flûte et le tambour.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "RANGE",
+      "minimum": {
+        "amount": 1,
+        "currency": "BU"
+      },
+      "maximum": {
+        "amount": 5,
+        "currency": "BU"
+      }
+    },
+    "priceText": "1 à 5 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-palanquin",
+    "slug": "palanquin",
+    "name": "Palanquin",
+    "category": "MISCELLANEOUS",
+    "description": "Chaise à porteurs richement ouvragée que transportent des serviteurs.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 10,
+      "currency": "KOKU"
+    },
+    "priceText": "10 koku"
+  },
+  {
+    "id": "l5r-4e-core-equipment-paper",
+    "slug": "paper",
+    "name": "Papier",
+    "category": "MISCELLANEOUS",
+    "description": "Idéal pour écrire des parchemins ou des « livres ».",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU",
+      "per": {
+        "quantity": 5,
+        "unit": "SHEET"
+      }
+    },
+    "priceText": "1 bu les 5 feuilles"
+  },
+  {
+    "id": "l5r-4e-core-equipment-parchment-charcoal",
+    "slug": "parchment-charcoal",
+    "name": "Parchemin et fusain",
+    "category": "MISCELLANEOUS",
+    "description": "Solution plus économique que le pinceau et l’encre.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "ZENI",
+      "per": {
+        "quantity": 10,
+        "unit": "EACH"
+      }
+    },
+    "priceText": "3 zeni pour 10 de chaque"
+  },
+  {
+    "id": "l5r-4e-core-equipment-personal-seal-or-chop",
+    "slug": "personal-seal-or-chop",
+    "name": "Sceau personnel ou cachet",
+    "category": "MISCELLANEOUS",
+    "description": "Sert à signer des documents officiels et à vérifier les identités.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 4,
+      "currency": "BU"
+    },
+    "priceText": "4 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-pet",
+    "slug": "pet",
+    "name": "Animal de compagnie",
+    "category": "MISCELLANEOUS",
+    "description": "Chien, chat, oiseau chanteur, singe ou autre animal. Incapable de combattre.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "KOKU"
+    },
+    "priceText": "1 koku"
+  },
+  {
+    "id": "l5r-4e-core-equipment-pillow-book",
+    "slug": "pillow-book",
+    "name": "Livre de chevet",
+    "category": "MISCELLANEOUS",
+    "description": "Petit livre à reliure souple contenant des récits d’amour, d’aventure ou des poèmes.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "RANGE",
+      "minimum": {
+        "amount": 3,
+        "currency": "ZENI"
+      },
+      "maximum": {
+        "amount": 1,
+        "currency": "KOKU"
+      }
+    },
+    "priceText": "3 zeni à 1 koku"
+  },
+  {
+    "id": "l5r-4e-core-equipment-pot-iron",
+    "slug": "pot-iron",
+    "name": "Marmite en fer",
+    "category": "MISCELLANEOUS",
+    "description": "Sert à cuisiner en voyage.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 15,
+      "currency": "ZENI"
+    },
+    "priceText": "15 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-quiver",
+    "slug": "quiver",
+    "name": "Carquois",
+    "category": "MISCELLANEOUS",
+    "description": "Sac en tissu pouvant contenir jusqu’à 60 flèches.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 20,
+      "currency": "ZENI"
+    },
+    "priceText": "20 zeni",
+    "rules": {
+      "arrowCapacity": 60
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-rope",
+    "slug": "rope",
+    "name": "Corde",
+    "category": "MISCELLANEOUS",
+    "description": "En chanvre, en crin ou en soie, de qualité variable.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "ZENI",
+      "per": {
+        "quantity": 1,
+        "unit": "FOOT"
+      }
+    },
+    "priceText": "5 zeni le pied de corde de qualité convenable"
+  },
+  {
+    "id": "l5r-4e-core-equipment-sake-cup",
+    "slug": "sake-cup",
+    "name": "Coupe à sake",
+    "category": "MISCELLANEOUS",
+    "description": "Les invités apportent souvent leur propre coupe aux réceptions.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "1 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-shovel",
+    "slug": "shovel",
+    "name": "Pelle",
+    "category": "MISCELLANEOUS",
+    "description": "Outil simple pour creuser.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "ZENI"
+    },
+    "priceText": "5 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-small-back-banner",
+    "slug": "small-back-banner",
+    "name": "Petite bannière dorsale",
+    "category": "MISCELLANEOUS",
+    "description": "Indique le nom, le rang, la famille et le Clan du porteur.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "KOKU"
+    },
+    "priceText": "1 koku"
+  },
+  {
+    "id": "l5r-4e-core-equipment-small-folding-stool",
+    "slug": "small-folding-stool",
+    "name": "Petit tabouret pliant",
+    "category": "MISCELLANEOUS",
+    "description": "Les soldats l’emportent pour ménager leurs forces.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "BU"
+    },
+    "priceText": "3 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-small-knife",
+    "slug": "small-knife",
+    "name": "Petit couteau",
+    "category": "MISCELLANEOUS",
+    "description": "Sert à sculpter ou à faire sa toilette.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "ZENI"
+    },
+    "priceText": "5 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-small-painting-or-sculpture",
+    "slug": "small-painting-or-sculpture",
+    "name": "Petite peinture ou sculpture",
+    "category": "MISCELLANEOUS",
+    "description": "Souvenir personnel ou cadeau à offrir.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "BU"
+    },
+    "priceText": "3 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-small-statue-of-fortune-ancestor",
+    "slug": "small-statue-of-fortune-ancestor",
+    "name": "Petite statue d’une Fortune ou d’un ancêtre",
+    "category": "MISCELLANEOUS",
+    "description": "On la garde sur soi par attachement ou pour attirer la chance.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "KOKU"
+    },
+    "priceText": "1 koku"
+  },
+  {
+    "id": "l5r-4e-core-equipment-spices",
+    "slug": "spices",
+    "name": "Épices",
+    "category": "MISCELLANEOUS",
+    "description": "Servent à relever les plats en voyage ou de monnaie d’échange.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "RANGE",
+      "minimum": {
+        "amount": 1,
+        "currency": "BU"
+      },
+      "maximum": {
+        "amount": 5,
+        "currency": "BU"
+      },
+      "per": {
+        "quantity": 1,
+        "unit": "SMALL_BOTTLE"
+      }
+    },
+    "priceText": "1 à 5 bu le petit flacon"
+  },
+  {
+    "id": "l5r-4e-core-equipment-sweets",
+    "slug": "sweets",
+    "name": "Friandises",
+    "category": "MISCELLANEOUS",
+    "description": "Petits gâteaux, bonbons, petits pains et riz au miel figurent parmi les plus appréciés.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU",
+      "per": {
+        "quantity": 4,
+        "unit": "SERVING"
+      }
+    },
+    "priceText": "1 bu les 4 portions"
+  },
+  {
+    "id": "l5r-4e-core-equipment-tatami-mat",
+    "slug": "tatami-mat",
+    "name": "Tatami",
+    "category": "MISCELLANEOUS",
+    "description": "Natte sur laquelle on s’assoit ou dort à même le sol.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 2,
+      "currency": "ZENI"
+    },
+    "priceText": "2 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-tattoo-needles",
+    "slug": "tattoo-needles",
+    "name": "Aiguilles de tatouage",
+    "category": "MISCELLANEOUS",
+    "description": "En acier ou en bambou.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU",
+      "per": {
+        "quantity": 1,
+        "unit": "SET"
+      }
+    },
+    "priceText": "1 bu le jeu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-tea-set",
+    "slug": "tea-set",
+    "name": "Service à thé",
+    "category": "MISCELLANEOUS",
+    "description": "Indispensable à la cérémonie sacrée du thé.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "KOKU"
+    },
+    "priceText": "1 koku"
+  },
+  {
+    "id": "l5r-4e-core-equipment-tent-chomchog",
+    "slug": "tent-chomchog",
+    "name": "Tente chomchog",
+    "category": "MISCELLANEOUS",
+    "description": "Grande tente ouvragée prisée de la Licorne.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 20,
+      "currency": "KOKU"
+    },
+    "priceText": "20 koku"
+  },
+  {
+    "id": "l5r-4e-core-equipment-tent-small",
+    "slug": "tent-small",
+    "name": "Petite tente",
+    "category": "MISCELLANEOUS",
+    "description": "Peut accueillir deux personnes.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "KOKU"
+    },
+    "priceText": "1 koku"
+  },
+  {
+    "id": "l5r-4e-core-equipment-tent-yurt",
+    "slug": "tent-yurt",
+    "name": "Yourte",
+    "category": "MISCELLANEOUS",
+    "description": "Plus petite que le chomchog, elle reste plus grande que la moyenne. La Licorne l’apprécie particulièrement.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 10,
+      "currency": "KOKU"
+    },
+    "priceText": "10 koku"
+  },
+  {
+    "id": "l5r-4e-core-equipment-traveling-rations",
+    "slug": "traveling-rations",
+    "name": "Rations de voyage",
+    "category": "MISCELLANEOUS",
+    "description": "Riz ou poisson séché enveloppé dans du papier.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 5,
+      "currency": "ZENI",
+      "per": {
+        "quantity": 1,
+        "unit": "MEAL"
+      }
+    },
+    "priceText": "5 zeni par repas"
+  },
+  {
+    "id": "l5r-4e-core-equipment-umbrella",
+    "slug": "umbrella",
+    "name": "Parapluie",
+    "category": "MISCELLANEOUS",
+    "description": "En osier et en soie, il protège des intempéries.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 2,
+      "currency": "BU"
+    },
+    "priceText": "2 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-walking-stick",
+    "slug": "walking-stick",
+    "name": "Bâton de marche",
+    "category": "MISCELLANEOUS",
+    "description": "Simple canne qui facilite la marche. Ne convient pas comme arme.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "ZENI"
+    },
+    "priceText": "1 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-whetstone",
+    "slug": "whetstone",
+    "name": "Pierre à aiguiser",
+    "category": "MISCELLANEOUS",
+    "description": "Sert à affûter les armes, à l’exception du katana et du wakizashi.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "ZENI"
+    },
+    "priceText": "1 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-writing-box",
+    "slug": "writing-box",
+    "name": "Écritoire",
+    "category": "MISCELLANEOUS",
+    "description": "La boîte de sumi-e contient des pinceaux, des pierres à encre, un bol d’eau et du sable.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "1 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-cap-courtiers",
+    "slug": "cap-courtiers",
+    "name": "Coiffe de courtisan",
+    "category": "CLOTHING",
+    "description": "Coiffe à pointe prisée des courtisans et des bureaucrates.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 2,
+      "currency": "BU"
+    },
+    "priceText": "2 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-fan-courtiers",
+    "slug": "fan-courtiers",
+    "name": "Éventail de courtisan",
+    "category": "CLOTHING",
+    "description": "Éventail de papier aux motifs personnalisés.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "MINIMUM",
+      "amount": 40,
+      "currency": "ZENI"
+    },
+    "priceText": "à partir de 40 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-hakama",
+    "slug": "hakama",
+    "name": "Hakama",
+    "category": "CLOTHING",
+    "description": "Pantalon qui descend jusqu’aux genoux.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 75,
+      "currency": "ZENI"
+    },
+    "priceText": "75 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-haori",
+    "slug": "haori",
+    "name": "Haori",
+    "category": "CLOTHING",
+    "description": "Vêtement semblable à une veste qui se porte sur un kimono.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 25,
+      "currency": "ZENI"
+    },
+    "priceText": "25 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-kataginu",
+    "slug": "kataginu",
+    "name": "Kataginu",
+    "category": "CLOTHING",
+    "description": "Vêtement semblable à un gilet qui se porte sur le kimono pour accentuer la carrure.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 40,
+      "currency": "ZENI"
+    },
+    "priceText": "40 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-kimono",
+    "slug": "kimono",
+    "name": "Kimono",
+    "category": "CLOTHING",
+    "description": "Robe de base de tous les samurai, fournie avec sa ceinture (obi).",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "MINIMUM",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "à partir de 1 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-makeup-kit",
+    "slug": "makeup-kit",
+    "name": "Nécessaire de maquillage",
+    "category": "CLOTHING",
+    "description": "Poudres et fards pour le visage.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "KOKU"
+    },
+    "priceText": "1 koku"
+  },
+  {
+    "id": "l5r-4e-core-equipment-mask",
+    "slug": "mask",
+    "name": "Masque",
+    "category": "CLOTHING",
+    "description": "De soie ou de métal (mempo), entre autres. Souvent orné de motifs complexes.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "BU"
+    },
+    "priceText": "3 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-netsuke",
+    "slug": "netsuke",
+    "name": "Netsuke",
+    "category": "CLOTHING",
+    "description": "Bijou tel qu’une boucle d’oreille, une bague ou un bracelet.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU"
+    },
+    "priceText": "1 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-obi-pouch",
+    "slug": "obi-pouch",
+    "name": "Pochette d’obi",
+    "category": "CLOTHING",
+    "description": "Petite bourse qui se fixe à la ceinture.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 25,
+      "currency": "ZENI"
+    },
+    "priceText": "25 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-perfume",
+    "slug": "perfume",
+    "name": "Parfum",
+    "category": "CLOTHING",
+    "description": "Préparé à partir de diverses herbes et de substances courantes.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 2,
+      "currency": "BU",
+      "per": {
+        "quantity": 1,
+        "unit": "SMALL_BOTTLE"
+      }
+    },
+    "priceText": "2 bu le petit flacon"
+  },
+  {
+    "id": "l5r-4e-core-equipment-sandals",
+    "slug": "sandals",
+    "name": "Sandales",
+    "category": "CLOTHING",
+    "description": "Les chaussures les plus simples et les plus répandues.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 50,
+      "currency": "ZENI"
+    },
+    "priceText": "50 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-snow-shoes",
+    "slug": "snow-shoes",
+    "name": "Raquettes à neige",
+    "category": "CLOTHING",
+    "description": "Leur large armature empêche de s’enfoncer dans la neige.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 2,
+      "currency": "BU"
+    },
+    "priceText": "2 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-traveling-cloak",
+    "slug": "traveling-cloak",
+    "name": "Manteau de voyage",
+    "category": "CLOTHING",
+    "description": "Épais manteau porté par-dessus les vêtements en voyage.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 75,
+      "currency": "ZENI"
+    },
+    "priceText": "75 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-wide-brimmed-straw-hat",
+    "slug": "wide-brimmed-straw-hat",
+    "name": "Chapeau de paille à larges bords",
+    "category": "CLOTHING",
+    "description": "Protège le visage du soleil.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "ZENI"
+    },
+    "priceText": "1 zeni"
+  },
+  {
+    "id": "l5r-4e-core-equipment-war-paint-vial",
+    "slug": "war-paint-vial",
+    "name": "Fiole de peinture de guerre",
+    "category": "CLOTHING",
+    "description": "Très appréciée des guerriers du Crabe, de la Licorne et du Lion.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 3,
+      "currency": "BU"
+    },
+    "priceText": "3 bu"
+  },
+  {
+    "id": "l5r-4e-core-equipment-wig",
+    "slug": "wig",
+    "name": "Perruque",
+    "category": "CLOTHING",
+    "description": "Sert à se déguiser ou à attirer l’attention à la cour.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "price": {
+      "type": "FIXED",
+      "amount": 1,
+      "currency": "BU",
+      "per": {
+        "quantity": 1,
+        "unit": "ITEM"
+      }
+    },
+    "priceText": "1 bu pièce"
+  },
+  {
+    "id": "l5r-4e-core-equipment-rokugani-pony",
+    "slug": "rokugani-pony",
+    "name": "Poney rokugani",
+    "category": "MOUNT",
+    "description": "Un cheval est un bien précieux pour tout samurai. En dehors du Clan de la Licorne, rares sont pourtant les samurai qui en possèdent un, à moins d’être particulièrement fortunés. Le Livre du Vide présente les règles et les capacités des chevaux. Le plus souvent, le seigneur fournit une monture au samurai lorsque sa mission l’exige, notamment pour tout déplacement important. Si un personnage souhaite acquérir son propre cheval, les prix suivants donnent un ordre de grandeur. L’entretien de chaque cheval coûte environ un koku par mois pour la nourriture, l’écurie et les autres frais.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 25,
+      "currency": "KOKU"
+    },
+    "priceText": "25 koku",
+    "rules": {
+      "approximateMonthlyUpkeep": {
+        "amount": 1,
+        "currency": "KOKU"
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-gaijin-riding-horse",
+    "slug": "gaijin-riding-horse",
+    "name": "Cheval de selle gaijin",
+    "category": "MOUNT",
+    "description": "Un cheval est un bien précieux pour tout samurai. En dehors du Clan de la Licorne, rares sont pourtant les samurai qui en possèdent un, à moins d’être particulièrement fortunés. Le Livre du Vide présente les règles et les capacités des chevaux. Le plus souvent, le seigneur fournit une monture au samurai lorsque sa mission l’exige, notamment pour tout déplacement important. Si un personnage souhaite acquérir son propre cheval, les prix suivants donnent un ordre de grandeur. L’entretien de chaque cheval coûte environ un koku par mois pour la nourriture, l’écurie et les autres frais.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "FIXED",
+      "amount": 75,
+      "currency": "KOKU"
+    },
+    "priceText": "75 koku",
+    "rules": {
+      "approximateMonthlyUpkeep": {
+        "amount": 1,
+        "currency": "KOKU"
+      }
+    }
+  },
+  {
+    "id": "l5r-4e-core-equipment-utaku-war-horse",
+    "slug": "utaku-war-horse",
+    "name": "Destrier Utaku",
+    "category": "MOUNT",
+    "description": "Un cheval est un bien précieux pour tout samurai. En dehors du Clan de la Licorne, rares sont pourtant les samurai qui en possèdent un, à moins d’être particulièrement fortunés. Le Livre du Vide présente les règles et les capacités des chevaux. Le plus souvent, le seigneur fournit une monture au samurai lorsque sa mission l’exige, notamment pour tout déplacement important. Si un personnage souhaite acquérir son propre cheval, les prix suivants donnent un ordre de grandeur. L’entretien de chaque cheval coûte environ un koku par mois pour la nourriture, l’écurie et les autres frais.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 206,
+    "price": {
+      "type": "MINIMUM",
+      "amount": 250,
+      "currency": "KOKU"
+    },
+    "priceText": "250 koku au minimum",
+    "rules": {
+      "approximateMonthlyUpkeep": {
+        "amount": 1,
+        "currency": "KOKU"
+      }
+    },
+    "specialRules": "Qu’une personne étrangère au Clan de la Licorne possède l’un de ces chevaux passe généralement pour un affront à l’honneur du Clan et risque fort de provoquer des duels."
+  },
+  {
+    "id": "l5r-4e-core-equipment-traveling-pack",
+    "slug": "traveling-pack",
+    "name": "Paquetage de voyage",
+    "category": "PACK",
+    "description": "La plupart des écoles, sinon toutes, incluent un paquetage de voyage dans l’équipement de départ. Que contient-il exactement ? Tout dépend de la famille, de l’école et de la personne. Il s’agit essentiellement d’un sac de voyage, souvent appelé furoshiki, rempli d’objets qui peuvent intéresser son propriétaire. À la création du personnage, choisissez dix éléments dans la liste suivante pour constituer son paquetage.",
+    "sourcebookId": "l5r-4e-core",
+    "sourcePageStart": 207,
+    "rules": {
+      "choose": 10,
+      "options": [
+        {
+          "slug": "basket",
+          "name": "Panier",
+          "equipmentSlug": "baskets"
+        },
+        {
+          "slug": "blacksmith-s-hammer",
+          "name": "Marteau de forgeron",
+          "equipmentSlug": "blacksmiths-hammer"
+        },
+        {
+          "slug": "blanket",
+          "name": "Couverture",
+          "equipmentSlug": "blanket"
+        },
+        {
+          "slug": "bottle-of-bleach-dye",
+          "name": "Bouteille de décolorant ou de teinture",
+          "equipmentSlug": "bottle-of-bleach-dye"
+        },
+        {
+          "slug": "bottle-of-sake",
+          "name": "Bouteille de sake",
+          "equipmentSlug": "bottle-of-sake"
+        },
+        {
+          "slug": "bottle-of-shochu",
+          "name": "Bouteille de shochu",
+          "equipmentSlug": "bottle-of-shochu"
+        },
+        {
+          "slug": "bottle-of-water",
+          "name": "Bouteille d’eau"
+        },
+        {
+          "slug": "bucket",
+          "name": "Seau",
+          "equipmentSlug": "bucket"
+        },
+        {
+          "slug": "candles-6",
+          "name": "Chandelles (6)",
+          "quantity": 6,
+          "equipmentSlug": "candle"
+        },
+        {
+          "slug": "chopsticks",
+          "name": "Baguettes",
+          "equipmentSlug": "chopsticks"
+        },
+        {
+          "slug": "coin-purse",
+          "name": "Bourse",
+          "equipmentSlug": "coin-purse"
+        },
+        {
+          "slug": "cooking-pot",
+          "name": "Marmite"
+        },
+        {
+          "slug": "daisho-stand",
+          "name": "Présentoir à daisho",
+          "equipmentSlug": "daisho-stand"
+        },
+        {
+          "slug": "divination-kit-kawaru-coins",
+          "name": "Nécessaire de divination (pièces de kawaru)",
+          "equipmentSlug": "divination-kit"
+        },
+        {
+          "slug": "divination-kit-yarrow-sticks",
+          "name": "Nécessaire de divination (baguettes d’achillée)",
+          "equipmentSlug": "divination-kit"
+        },
+        {
+          "slug": "fan",
+          "name": "Éventail"
+        },
+        {
+          "slug": "fishing-net-or-pole",
+          "name": "Filet ou canne à pêche"
+        },
+        {
+          "slug": "flint-and-tinder",
+          "name": "Silex et amadou"
+        },
+        {
+          "slug": "grapple-hook",
+          "name": "Grappin",
+          "equipmentSlug": "grapple-hook"
+        },
+        {
+          "slug": "incense-brazier",
+          "name": "Brasero à encens"
+        },
+        {
+          "slug": "ink-brush-kit",
+          "name": "Nécessaire de pinceaux à encre"
+        },
+        {
+          "slug": "jewelry-or-accessory",
+          "name": "Bijou ou accessoire"
+        },
+        {
+          "slug": "lantern",
+          "name": "Lanterne",
+          "equipmentSlug": "lanterns"
+        },
+        {
+          "slug": "lucky-cricket-in-cage",
+          "name": "Grillon porte-bonheur (en cage)",
+          "equipmentSlug": "lucky-cricket"
+        },
+        {
+          "slug": "makeup-kit",
+          "name": "Nécessaire de maquillage",
+          "equipmentSlug": "makeup-kit"
+        },
+        {
+          "slug": "mask",
+          "name": "Masque",
+          "equipmentSlug": "mask"
+        },
+        {
+          "slug": "miniature-go-or-shogi-set",
+          "name": "Jeu de go ou de shogi miniature",
+          "equipmentSlug": "games-traveling"
+        },
+        {
+          "slug": "mortar-and-pestle",
+          "name": "Mortier et pilon",
+          "equipmentSlug": "mortar-pestle"
+        },
+        {
+          "slug": "musical-instrument",
+          "name": "Instrument de musique",
+          "equipmentSlug": "musical-instruments"
+        },
+        {
+          "slug": "parchment-and-charcoal-10",
+          "name": "Parchemin et fusain (10)",
+          "quantityEach": 10,
+          "equipmentSlug": "parchment-charcoal"
+        },
+        {
+          "slug": "perfume",
+          "name": "Parfum",
+          "equipmentSlug": "perfume"
+        },
+        {
+          "slug": "personal-seal-or-chop",
+          "name": "Sceau personnel ou cachet",
+          "equipmentSlug": "personal-seal-or-chop"
+        },
+        {
+          "slug": "pet-dog-cat-monkey-songbird-two-items",
+          "name": "Animal de compagnie (chien, chat, singe, oiseau chanteur (deux éléments))",
+          "equipmentSlug": "pet"
+        },
+        {
+          "slug": "pillow-book",
+          "name": "Livre de chevet",
+          "equipmentSlug": "pillow-book"
+        },
+        {
+          "slug": "rope-50",
+          "name": "Corde (50 pieds)",
+          "lengthFeet": 50,
+          "equipmentSlug": "rope"
+        },
+        {
+          "slug": "sake-cup",
+          "name": "Coupe à sake",
+          "equipmentSlug": "sake-cup"
+        },
+        {
+          "slug": "set-of-dice",
+          "name": "Jeu de dés"
+        },
+        {
+          "slug": "shovel",
+          "name": "Pelle",
+          "equipmentSlug": "shovel"
+        },
+        {
+          "slug": "small-back-banner",
+          "name": "Petite bannière dorsale",
+          "equipmentSlug": "small-back-banner"
+        },
+        {
+          "slug": "small-folding-stool",
+          "name": "Petit tabouret pliant",
+          "equipmentSlug": "small-folding-stool"
+        },
+        {
+          "slug": "small-hand-mirror",
+          "name": "Petit miroir à main"
+        },
+        {
+          "slug": "small-knife-non-combat",
+          "name": "Petit couteau (hors combat)",
+          "equipmentSlug": "small-knife"
+        },
+        {
+          "slug": "small-statue",
+          "name": "Petite statue"
+        },
+        {
+          "slug": "small-tent",
+          "name": "Petite tente",
+          "equipmentSlug": "tent-small"
+        },
+        {
+          "slug": "smoking-pipe",
+          "name": "Pipe"
+        },
+        {
+          "slug": "snowshoes",
+          "name": "Raquettes à neige",
+          "equipmentSlug": "snow-shoes"
+        },
+        {
+          "slug": "spare-kimono-and-sandals",
+          "name": "Kimono et sandales de rechange",
+          "contents": ["kimono", "sandals"]
+        },
+        {
+          "slug": "spices",
+          "name": "Épices",
+          "equipmentSlug": "spices"
+        },
+        {
+          "slug": "straw-cloak",
+          "name": "Cape de paille"
+        },
+        {
+          "slug": "sweets",
+          "name": "Friandises",
+          "equipmentSlug": "sweets"
+        },
+        {
+          "slug": "tatami-mat",
+          "name": "Tatami",
+          "equipmentSlug": "tatami-mat"
+        },
+        {
+          "slug": "tattoo-needles",
+          "name": "Aiguilles de tatouage",
+          "equipmentSlug": "tattoo-needles"
+        },
+        {
+          "slug": "tea-set",
+          "name": "Service à thé",
+          "equipmentSlug": "tea-set"
+        },
+        {
+          "slug": "vial-of-paint",
+          "name": "Fiole de peinture"
+        },
+        {
+          "slug": "walking-stick",
+          "name": "Bâton de marche",
+          "equipmentSlug": "walking-stick"
+        },
+        {
+          "slug": "weeks-rations",
+          "name": "Rations pour une semaine"
+        },
+        {
+          "slug": "whetstone",
+          "name": "Pierre à aiguiser",
+          "equipmentSlug": "whetstone"
+        },
+        {
+          "slug": "wicker-umbrella",
+          "name": "Parapluie en osier",
+          "equipmentSlug": "umbrella"
+        },
+        {
+          "slug": "wide-brimmed-straw-hat",
+          "name": "Chapeau de paille à larges bords",
+          "equipmentSlug": "wide-brimmed-straw-hat"
+        },
+        {
+          "slug": "wig",
+          "name": "Perruque",
+          "equipmentSlug": "wig"
+        }
+      ]
+    },
+    "sourceNote": "Conserver la liste des choix séparément des tableaux de prix. La bouteille d’eau, la cape de paille et les rations pour une semaine, par exemple, n’ont pas de prix distinct sous ces noms. Conserver la parenthèse « deux éléments » de l’entrée « Animal de compagnie ». Sa portée reste ambiguë."
+  }
+]

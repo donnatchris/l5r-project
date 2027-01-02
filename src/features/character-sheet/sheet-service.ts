@@ -1,3 +1,4 @@
+import { skillOption, skillOptionFields } from "../catalog/queries";
 import {
   applySheetTraits,
   sheetTraitOptions,
@@ -65,11 +66,19 @@ export async function sheetSkillOptions(
 ): Promise<DraftSkill[]> {
   const skills = await db.skill.findMany({
     where: { supersededById: null, sourcebook: { isCore: true } },
-    select: draftSkillFields,
+    select: {
+      ...skillOptionFields,
+      ...draftSkillFields,
+      masteries: {
+        ...skillOptionFields.masteries,
+        select: { ...skillOptionFields.masteries.select, effects: true },
+      },
+    },
     orderBy: { name: "asc" },
   });
   return skills.map((skill) => ({
     ...skill,
+    ...skillOption(skill),
     masteries: skill.masteries.map(({ effects, ...mastery }) => ({
       ...mastery,
       effects: skillMasteryEffectsSchema.nullable().safeParse(effects).data ?? undefined,
@@ -656,43 +665,47 @@ export async function changeSpellSlot(
 export async function spendSpellCast(
   ownerId: string,
   characterId: string,
+  request: SpendSpellCastRequest,
+): Promise<SheetEditResult> {
+  return prisma.$transaction((tx) => applySpellCast(tx, ownerId, characterId, request));
+}
+
+export async function applySpellCast(
+  tx: Prisma.TransactionClient,
+  ownerId: string,
+  characterId: string,
   { spellId, element, slotRing, useVoid }: SpendSpellCastRequest,
 ): Promise<SheetEditResult> {
   if (!getSpellSlotReserves(element).includes(slotRing)) {
     return { error: "Cette réserve ne peut pas servir à lancer ce sort." };
   }
 
-  return prisma.$transaction(async (tx) => {
-    const lock = await lockSheetResources(tx, ownerId, characterId);
-    if (lock.error) return { error: lock.error };
-
-    const character = await readCharacter(ownerId, characterId, tx);
-    if (
-      !character?.canUseSpellSlots ||
-      !character.spells.some(({ id, rings }) => id === spellId && rings.includes(element))
-    ) {
-      return { error: "Ce sort est indisponible pour cet élément." };
-    }
-
-    const capacity = getSpellSlotCapacity(character.summary?.rings[slotRing]);
-    const usedPositions = character.spellSlotUses
-      .filter(({ ring }) => ring === slotRing)
-      .map(({ position }) => position);
-    const position = getNextSpellSlot(capacity, usedPositions);
-    if (position === null) return { error: "Cette réserve n’a plus d’emplacement disponible." };
-    if (useVoid && (character.voidPoints ?? 0) < 1) {
-      return { error: "Il ne reste aucun point de Vide pour améliorer ce jet." };
-    }
-
-    await tx.characterSpellSlotUse.create({ data: { characterId, ring: slotRing, position } });
-    if (useVoid) {
-      await tx.character.update({
-        where: { id: characterId },
-        data: { voidPoints: { decrement: 1 }, updatedAt: lock.updatedAt },
-      });
-    }
-    return {};
-  });
+  const lock = await lockSheetResources(tx, ownerId, characterId);
+  if (lock.error) return { error: lock.error };
+  const character = await readCharacter(ownerId, characterId, tx);
+  if (
+    !character?.canUseSpellSlots ||
+    !character.spells.some(({ id, rings }) => id === spellId && rings.includes(element))
+  ) {
+    return { error: "Ce sort est indisponible pour cet élément." };
+  }
+  const capacity = getSpellSlotCapacity(character.summary?.rings[slotRing]);
+  const usedPositions = character.spellSlotUses
+    .filter(({ ring }) => ring === slotRing)
+    .map(({ position }) => position);
+  const position = getNextSpellSlot(capacity, usedPositions);
+  if (position === null) return { error: "Cette réserve n’a plus d’emplacement disponible." };
+  if (useVoid && (character.voidPoints ?? 0) < 1) {
+    return { error: "Il ne reste aucun point de Vide pour améliorer ce jet." };
+  }
+  await tx.characterSpellSlotUse.create({ data: { characterId, ring: slotRing, position } });
+  if (useVoid) {
+    await tx.character.update({
+      where: { id: characterId },
+      data: { voidPoints: { decrement: 1 }, updatedAt: lock.updatedAt },
+    });
+  }
+  return {};
 }
 
 export async function changeHealth(

@@ -47,3 +47,19 @@ test("les rangs des techniques sont triés et se combinent avec la recherche par
   assert.deepEqual(filterCatalog(techniques, "", "UNRANKED"), [techniques[0]]);
   assert.equal(filterCatalog(techniques, "").length, techniques.length);
 });
+
+test("les compétences se filtrent par catégorie et spécialisation, y compris sans accents", () => {
+  const options = [
+    { name: "Kenjutsu", category: "BUGEI", subtitle: "Agilité · Spécialisations — Katana" },
+    { name: "Étiquette", category: "HIGH" },
+    { name: "Commerce", category: "MERCHANT" },
+    { name: "Discrétion", category: "LOW", subtitle: "Agilité" },
+    { name: "Autre", category: null },
+  ] satisfies Parameters<typeof filterCatalog>[0];
+  assert.deepEqual(filterCatalog(options, "agilite", "LOW"), [options[3]]);
+  assert.deepEqual(filterCatalog(options, "katana", "BUGEI"), [options[0]]);
+  assert.deepEqual(filterCatalog(options, "etiquette", "HIGH"), [options[1]]);
+  assert.deepEqual(filterCatalog(options, "", "MERCHANT"), [options[2]]);
+  assert.deepEqual(filterCatalog(options, "katana", "HIGH"), []);
+  assert.equal(filterCatalog(options, "").length, options.length);
+});

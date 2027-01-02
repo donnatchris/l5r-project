@@ -1,3 +1,4 @@
+import { limitDice } from "./dice";
 export type InitiativeInput = {
   reflexes: number;
   insightRank: number;
@@ -90,14 +91,9 @@ export function getInitiative(input: InitiativeInput, selected: string[] = []) {
     reminders.push(
       "Chaque chose en son temps · Avant le premier tour du round, vous pouvez sacrifier 5 d’initiative pour +1g0 aux attaques et dégâts du round (p. 225).",
     );
-  const extra = Math.max(0, rolled - 10);
-  const converted = Math.min(Math.floor(extra / 2), Math.max(0, 10 - kept));
-  kept += converted;
-  if (kept >= 10) modifier += 2 * (extra - 2 * converted + kept - 10);
-  if (extra) details.push("Limite de dix dés (p. 77)");
+  if (rolled > 10) details.push("Limite de dix dés (p. 77)");
   return {
-    pool: { rolled: Math.min(rolled, 10), kept: Math.min(kept, 10) },
-    modifier,
+    ...limitDice(rolled, kept, modifier),
     options,
     details,
     reminders,

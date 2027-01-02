@@ -122,12 +122,14 @@
   gap: 0.4rem;
 }
 .stepper,
-.trait select {
+.trait :is(select, input) {
   border: 1px solid #bcb8ac;
   border-radius: 0.35rem;
   background: #fffef9;
 }
-.trait select {
+.trait :is(select, input) {
+  min-width: 0;
+  max-width: 100%;
   padding: 0.6rem;
   font-weight: 400;
   font-size: 1rem;

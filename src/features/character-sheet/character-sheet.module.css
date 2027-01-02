@@ -2135,3 +2135,29 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.masteries {
+  margin-block: 0.65rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.masteries li {
+  border-inline-start: 2px solid #d7d2c6;
+  padding-inline-start: 0.7rem;
+  color: #535b59;
+}
+.masteries strong {
+  display: block;
+  font-size: 0.8rem;
+}
+.masteries li[data-active="true"] {
+  border-color: #922f29;
+  color: #202627;
+}
+.masteries li[data-active="true"] strong {
+  color: #922f29;
+}
+.masteries li small {
+  display: inline;
+  white-space: nowrap;
+}

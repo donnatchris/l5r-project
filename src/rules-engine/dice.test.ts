@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  diceNotationSchema,
   customPoolSchema,
   getRankPool,
   getSkillDiceOptions,
@@ -91,4 +92,21 @@ test("un point de Vide ajoute un dé lancé et un dé gardé pour ce jet seuleme
   );
   assert.equal(result.total, 33);
   assert.deepEqual(withVoidBonus("3g3"), { rolled: 4, kept: 4 });
+});
+
+test("les jets modifiables acceptent un bonus ou un malus", () => {
+  for (const [notation, modifier] of [
+    ["4g2", 0],
+    ["4G2+5", 5],
+    ["4g2 − 10", -10],
+    ["4g2-2", -2],
+  ] as const) {
+    assert.deepEqual(diceNotationSchema.parse(notation), {
+      pool: { rolled: 4, kept: 2 },
+      modifier,
+    });
+  }
+  for (const invalid of ["", "3g4", "0g0", "3g2+", "3g2+1g0", "101g2", "3g2+1.5"]) {
+    assert.equal(diceNotationSchema.safeParse(invalid).success, false);
+  }
 });

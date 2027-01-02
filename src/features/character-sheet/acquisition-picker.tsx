@@ -15,43 +15,30 @@ import {
 import { CatalogList, type Option } from "../catalog/catalog-list";
 import styles from "./character-sheet.module.css";
 
-type RankedOption = Option & ({ masteryLevel: number } | { schoolRank: number });
-
-type AcquisitionProps<T extends RankedOption> = {
+type AcquisitionProps<T extends Option> = {
   confirm: string;
   options: T[];
   pending: boolean;
-  details: (option: T) => ReactNode;
+  details?: (option: T) => ReactNode;
   unavailable?: (option: T) => string | undefined;
-  acquire: (option: T) => boolean;
 };
 
-export function AcquisitionPicker<T extends RankedOption>({
+export function AcquisitionPicker<T extends Option>({
   title,
   hint,
-  confirm,
-  options,
-  pending,
-  details,
-  unavailable,
   acquire,
-}: AcquisitionProps<T> & { title: string; hint: string }) {
+  ...props
+}: AcquisitionProps<T> & { title: string; hint: string; acquire: (option: T) => boolean }) {
   const [open, setOpen] = useState(false);
-  const group = useId();
-  const [choice, setChoice] = useState("");
-  const selected = options.find((option) => option.id === choice);
-  if (!options.length) return null;
+  if (!props.options.length) return null;
   return (
     <>
       <button
         type="button"
         className={styles.actionButton}
-        disabled={pending}
+        disabled={props.pending}
         aria-haspopup="dialog"
-        onClick={() => {
-          setChoice("");
-          setOpen(true);
-        }}
+        onClick={() => setOpen(true)}
       >
         <Plus size={16} aria-hidden />
         {title}
@@ -62,42 +49,69 @@ export function AcquisitionPicker<T extends RankedOption>({
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>{hint}</DialogDescription>
           </DialogHeader>
-          <CatalogList
-            options={options}
-            details={details}
-            unavailable={unavailable}
-            control={(option) => (
-              <input
-                type="radio"
-                name={group}
-                value={option.id}
-                checked={choice === option.id}
-                disabled={!!unavailable?.(option)}
-                onChange={() => setChoice(option.id)}
-                className="size-4 shrink-0 accent-primary"
-              />
-            )}
-          />
-          <DialogFooter className="sm:flex-wrap sm:items-center">
-            {selected && (
-              <strong role="status" className="mr-auto min-w-0 wrap-anywhere">
-                {selected.name}
-              </strong>
-            )}
-            <Button variant="outline" onClick={() => setOpen(false)}>
-              Annuler
-            </Button>
-            <Button
-              disabled={!selected || !!unavailable?.(selected) || pending}
-              onClick={() => {
-                if (selected && acquire(selected)) setOpen(false);
+          {open && (
+            <AcquisitionSelection
+              {...props}
+              onConfirm={(option) => {
+                if (acquire(option)) setOpen(false);
               }}
-            >
-              {confirm}
-            </Button>
-          </DialogFooter>
+              close={() => setOpen(false)}
+            />
+          )}
         </DialogContent>
       </Dialog>
+    </>
+  );
+}
+
+export function AcquisitionSelection<T extends Option>({
+  confirm,
+  options,
+  pending,
+  details,
+  unavailable,
+  onConfirm,
+  close,
+}: AcquisitionProps<T> & { close: () => void; onConfirm: (option: T) => void }) {
+  const group = useId();
+  const [choice, setChoice] = useState("");
+  const selected = options.find((option) => option.id === choice);
+  return (
+    <>
+      <CatalogList
+        options={options}
+        details={details}
+        unavailable={unavailable}
+        control={(option) => (
+          <input
+            type="radio"
+            name={group}
+            value={option.id}
+            checked={choice === option.id}
+            disabled={!!unavailable?.(option)}
+            onChange={() => setChoice(option.id)}
+            className="size-4 shrink-0 accent-primary"
+          />
+        )}
+      />
+      <DialogFooter className="sm:flex-wrap sm:items-center">
+        {selected && (
+          <strong role="status" className="mr-auto min-w-0 wrap-anywhere">
+            {selected.name}
+          </strong>
+        )}
+        <Button variant="outline" onClick={close}>
+          Annuler
+        </Button>
+        <Button
+          disabled={!selected || !!unavailable?.(selected) || pending}
+          onClick={() => {
+            if (selected) onConfirm(selected);
+          }}
+        >
+          {confirm}
+        </Button>
+      </DialogFooter>
     </>
   );
 }

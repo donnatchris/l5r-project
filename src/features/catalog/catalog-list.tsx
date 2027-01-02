@@ -3,6 +3,10 @@
 import { useState, type ReactNode } from "react";
 import { Tabs } from "@base-ui/react/tabs";
 import {
+  GraduationCap,
+  Swords,
+  Store,
+  VenetianMask,
   Wind,
   Mountain,
   Waves,
@@ -23,6 +27,7 @@ import { SourceNote, ringLabels } from "@/features/character-builder/components/
 import type { Technique } from "@/generated/prisma/client";
 import type { Source } from "@/rules-engine/creation/character-catalog";
 import { cn } from "@/lib/utils";
+import { skillCategories } from "../skill-categories";
 import { rankHeading } from "../character-sheet/acquisition-order";
 
 import {
@@ -41,6 +46,13 @@ const elements = [
   { key: "WATER", icon: Waves },
   { key: "FIRE", icon: Flame },
   { key: "VOID", icon: CircleDot },
+] as const;
+
+const skillTypes = [
+  { key: "HIGH", icon: GraduationCap },
+  { key: "BUGEI", icon: Swords },
+  { key: "MERCHANT", icon: Store },
+  { key: "LOW", icon: VenetianMask },
 ] as const;
 
 const traitTypes = [
@@ -91,17 +103,20 @@ export function CatalogList<T extends Option>({
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<TabKey>("ALL");
   const ranks = control || showElements ? [] : catalogRanks(options);
+  const skills = skillTypes.filter(({ key }) => options.some((o) => o.category === key));
   const tabs = showElements
     ? elements.map((item) => ({ ...item, label: ringLabels[item.key] }))
-    : ranks.length
-      ? ranks.map((rank) => ({
-          key: rank ?? ("UNRANKED" as const),
-          label: rank == null ? "Non précisé" : `Rang ${rank}`,
-          icon: rank == null ? CircleHelp : Layers,
-        }))
-      : traitTypes
-          .filter(({ key }) => options.some((option) => option.subtype === key))
-          .map((item) => ({ ...item, label: subtypes[item.key] }));
+    : skills.length
+      ? skills.map((item) => ({ ...item, label: skillCategories[item.key] }))
+      : ranks.length
+        ? ranks.map((rank) => ({
+            key: rank ?? ("UNRANKED" as const),
+            label: rank == null ? "Non précisé" : `Rang ${rank}`,
+            icon: rank == null ? CircleHelp : Layers,
+          }))
+        : traitTypes
+            .filter(({ key }) => options.some((option) => option.subtype === key))
+            .map((item) => ({ ...item, label: subtypes[item.key] }));
   const active = tabs.some(({ key }) => key === selected) ? selected : "ALL";
   const visible = filterCatalog(options, search, active === "ALL" ? undefined : active);
   const input = (
@@ -157,7 +172,7 @@ export function CatalogList<T extends Option>({
         <div className={listClass}>{list}</div>
       </div>
     );
-  const filters = [all, ...tabs];
+  const filters = [skills.length ? { ...all, label: "Toutes" } : all, ...tabs];
   return (
     <Tabs.Root
       value={active}
@@ -166,7 +181,9 @@ export function CatalogList<T extends Option>({
     >
       <div data-catalog-filters={control ? undefined : ""} className={filtersClass}>
         <Tabs.List
-          aria-label={showElements ? "Élément" : ranks.length ? "Rang" : "Type"}
+          aria-label={
+            showElements ? "Élément" : skills.length ? "Catégorie" : ranks.length ? "Rang" : "Type"
+          }
           className={cn("border-b", showElements ? "grid grid-cols-6" : "flex flex-wrap")}
         >
           {filters.map(({ key, icon: Icon, label }) => (
@@ -175,7 +192,7 @@ export function CatalogList<T extends Option>({
               value={key}
               className={cn(
                 "flex cursor-pointer flex-col items-center justify-center gap-1 border-b-2 border-transparent py-2 text-xs font-medium text-muted-foreground hover:bg-muted focus-visible:ring-2 sm:text-sm data-active:border-primary data-active:bg-primary/5 data-active:text-primary",
-                showElements ? "sm:flex-row sm:gap-2" : "grow basis-20 lg:flex-row",
+                showElements ? "sm:flex-row sm:gap-2" : "grow basis-20 px-1 lg:flex-row",
               )}
             >
               <Icon size={16} aria-hidden />

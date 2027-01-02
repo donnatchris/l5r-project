@@ -121,6 +121,16 @@ const topics = {
     description:
       "Une compétence mesure votre entraînement dans un domaine, du rang 1 au rang 10. La fiche indique le Trait habituel, mais le MJ peut en choisir un autre selon la situation.",
   },
+  armorTn: {
+    title: "ND d’armure",
+    description:
+      "Le nombre de difficulté (ND) d’armure est le seuil à atteindre pour vous toucher. Si le jet d’attaque adverse égale ou dépasse ce nombre, l’attaque touche.",
+  },
+  reduction: {
+    title: "Réduction",
+    description:
+      "Lorsqu’une attaque vous touche, soustrayez votre Réduction aux dégâts avant de compter vos blessures.",
+  },
   combat: {
     title: "Combat",
     description:
@@ -378,12 +388,30 @@ export function SheetHelp({
           </p>
           <p>
             Les capacités de maîtrise se débloquent le plus souvent aux rangs 3, 5 et 7.
-            Au rang 10, vous gagnez une Augmentation gratuite à chaque jet de cette compétence.
+            Survolez le nom de la compétence ou ouvrez-le pour consulter tous les rangs.
+            Au rang 10, chaque jet de cette compétence bénéficie d’une Augmentation gratuite.
+            Dans le lanceur, vous pouvez la consacrer à un effet ou réduire le ND de 5.
           </p>
           <p className="mt-3 border-t pt-2 text-xs">
             Livre de base, 4e édition, p. 79–80, 104 et 133.
           </p>
         </>
+      )}
+      {topic === "armorTn" && (
+        <p>
+          Votre ND de base vaut <strong>5 + 5 × Réflexes</strong>. Ajoutez le bonus de votre
+          armure et les autres modificateurs applicables. Avec 3 en Réflexes et une armure
+          qui donne +5, votre ND est de <strong>25</strong>.
+        </p>
+      )}
+      {topic === "reduction" && (
+        <p>
+          Par exemple, si vous subissez 12 points de dégâts et que votre Réduction est de 3,
+          vous encaissez <strong>9 blessures</strong>.
+        </p>
+      )}
+      {(topic === "armorTn" || topic === "reduction") && (
+        <p className="mt-3 border-t pt-2 text-xs">Livre de base, 4e édition, p. 81–85 et 198.</p>
       )}
       {topic === "combat" && (
         <>

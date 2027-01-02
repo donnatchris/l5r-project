@@ -130,7 +130,6 @@ export function InitiativePanel(
         label="Initiative"
         explodeTens
         rerollOnes={false}
-        allowChoice
         className={`${styles.roll} ${styles.initiativeRoll}`}
       >
         {notation}

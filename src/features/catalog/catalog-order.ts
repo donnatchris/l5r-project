@@ -1,5 +1,5 @@
 import { ringLabels } from "@/features/character-builder/components/fields";
-import type { CharacterTraitSubtype, Ring } from "@/generated/prisma/enums";
+import type { CharacterTraitSubtype, Ring, SkillCategory } from "@/generated/prisma/enums";
 
 import { compareByRank } from "../character-sheet/acquisition-order";
 
@@ -12,12 +12,24 @@ export const subtypes = {
   VARIES: "Variable",
 } satisfies Record<CharacterTraitSubtype, string>;
 
+export function traitSubtitle(trait: {
+  subtype: CharacterTraitSubtype;
+  basePoints: number | null;
+}) {
+  const points = trait.basePoints;
+  return (
+    subtypes[trait.subtype] +
+    (points == null ? "" : ` · Base de ${points} pt${points > 1 ? "s" : ""}`)
+  );
+}
+
 export function normalizeSearch(text: string) {
   return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 }
 
 export type Searchable = {
   name: string;
+  category?: SkillCategory | null;
   subtype?: CharacterTraitSubtype;
   ring?: Ring;
   rings?: Ring[];
@@ -53,13 +65,17 @@ export function catalogRanks(options: Searchable[]) {
     .sort((a, b) => (a ?? Infinity) - (b ?? Infinity));
 }
 
-export type CatalogFilter = Ring | CharacterTraitSubtype | number | "UNRANKED";
+export type CatalogFilter = Ring | SkillCategory | CharacterTraitSubtype | number | "UNRANKED";
 
 function matchesTab(item: Searchable, tab?: CatalogFilter) {
   if (tab === undefined) return true;
   if (typeof tab === "number") return item.rank === tab;
   if (tab === "UNRANKED") return item.rank === null;
-  return item.subtype === tab || elementsOf(item).some((ring) => ring === tab);
+  return (
+    item.category === tab ||
+    item.subtype === tab ||
+    elementsOf(item).some((ring) => ring === tab)
+  );
 }
 
 export function filterCatalog<T extends Searchable>(
