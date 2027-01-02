@@ -17,3 +17,11 @@ src/generated/prisma
 !prisma/
 prisma/*
 !prisma/schema.prisma
+# Données importées par src/rules-engine/core-combat.ts pendant next build
+!prisma/data/l5r-4e-core/combat-actions.json
+!prisma/data/l5r-4e-core/fr/character-traits.json
+!prisma/data/l5r-4e-core/fr/katas.json
+!prisma/data/l5r-4e-core/fr/kihos.json
+!prisma/data/l5r-4e-core/fr/spells.json
+!prisma/data/l5r-4e-core/fr/tattoos.json
+!prisma/data/l5r-4e-core/fr/techniques.json
